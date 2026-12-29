@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "14.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v14.apk",
-  "notes": "مهامك انت اللي بتكتبها: اكتب مهمتك وحدد يومها وعدّل وامسح، وبتتحفظ على جهازك",
+  "versionCode": 15,
+  "versionName": "15.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v15.apk",
+  "notes": "تحليل صوت الحصة اتصلح: بيبدّل محرك التعرف الصوتي لوحده ولو المنصة منعت الصوت هيقولك صراحة. شلنا المنصات المثال، ومسابقات الصحاب بقت بكود دعوة وكود نتيجة",
   "force": false
 }
