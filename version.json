@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "9.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v9.apk",
-  "notes": "تقدمك وبياناتك كلها بتتحفظ على جهازك",
+  "versionCode": 10,
+  "versionName": "10.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v10.apk",
+  "notes": "تحليل الحصة بقى حقيقي ولايف من نص الحصة نفسها",
   "force": false
 }
