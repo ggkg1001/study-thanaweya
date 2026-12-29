@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "5.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v5.apk",
-  "notes": "التحديثات بقت توصل من GitHub",
+  "versionCode": 6,
+  "versionName": "6.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v6.apk",
+  "notes": "تقدم حقيقي من صفر، أسئلة جديدة لكل درس، تحليل دروس يوتيوب",
   "force": false
 }
