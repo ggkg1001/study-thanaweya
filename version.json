@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "12.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v12.apk",
-  "notes": "زرار واحد: الذكاء الاصطناعي يحضر الحصة لوحده ويجيب الملخص والتقرير والأسئلة",
+  "versionCode": 13,
+  "versionName": "13.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v13.apk",
+  "notes": "الذكاء الاصطناعي يخلّص الحصة في أقل وقت: ترجمة فورية أو تسريع ×3/×2 مع الالتقاط",
   "force": false
 }
