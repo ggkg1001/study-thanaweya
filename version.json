@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "18.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v18.apk",
-  "notes": "كود دعوة المسابقة بقى صغير ومتحدد للنسخ، ومش هتضيف نفسك بكودك، والتحديث مش هيظهر تاني بعد ما تحدث",
+  "versionCode": 19,
+  "versionName": "19.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v19.apk",
+  "notes": "تحليل صوت الحصة من جوه بيبدأ لوحده مع تشغيل الفيديو والعداد بيعد وقت الصوت الحقيقي بس، ومسابقة الصحاب على نقط كل حاجة في البرنامج من صفر وقت بداية المسابقة",
   "force": false
 }
