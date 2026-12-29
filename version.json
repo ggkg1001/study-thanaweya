@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "15.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v15.apk",
-  "notes": "تحليل صوت الحصة اتصلح: بيبدّل محرك التعرف الصوتي لوحده ولو المنصة منعت الصوت هيقولك صراحة. شلنا المنصات المثال، ومسابقات الصحاب بقت بكود دعوة وكود نتيجة",
+  "versionCode": 16,
+  "versionName": "16.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v16.apk",
+  "notes": "صوت الحصة بيتلقط من جوه التلفون نفسه زي تسجيل الشاشة، حتى لو لابس سماعات أو بلوتوث، ومن غير مايك خالص",
   "force": false
 }
