@@ -1,0 +1,49 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دعم قمة</title>
+<style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}#status{font-weight:800;margin:10px 0}</style></head>
+<body><main><h1>دعم قمة</h1><div id="status">جاري التحميل…</div>
+<section id="login" class="card hidden"><p>ادخل بحساب جوجل بتاعك.</p><button id="google">الدخول بجوجل</button></section>
+<section id="claim" class="card hidden"><h2>تفعيل صفحتك</h2><p class="muted">أول مرة بس: اكتب كود التفعيل اللي وصلك.</p><input id="code" autocomplete="off" placeholder="كود التفعيل"><button id="activate">تفعيل</button></section>
+<section id="app" class="hidden"><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="list"></div></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM",
+  authDomain:"study-thanaweya.firebaseapp.com",
+  projectId:"study-thanaweya",
+  storageBucket:"study-thanaweya.firebasestorage.app",
+  messagingSenderId:"1073653365207",
+  appId:"1:1073653365207:web:427db3b5a46d7127c6b392"
+});
+const auth=firebase.auth(),db=firebase.firestore();
+const $=id=>document.getElementById(id);let user=null,rows=[],unsub=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
+function show(id){['login','claim','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function fail(e){console.error(e);$('status').textContent=e&&e.code==='permission-denied'?'لسه قواعد الأمان محتاجة تتحدّث في Firebase.':'حصلت مشكلة، جرّب تاني.'}
+$('google').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+$('logout').onclick=()=>auth.signOut();
+$('activate').onclick=async()=>{try{await db.collection('admins').doc('owner').set({uid:user.uid,email:user.email||'',setupCode:$('code').value.trim(),createdAt:Date.now()});check()}catch(e){fail(e)}};
+async function check(){try{const d=await db.collection('admins').doc('owner').get();
+ if(d.exists&&d.data().uid===user.uid){show('app');$('status').textContent='أهلًا '+ (user.displayName||'');listen()}
+ else if(!d.exists){show('claim');$('status').textContent='فعّل الصفحة أول مرة بس.'}
+ else{show('login');$('status').textContent='الحساب ده مش حساب صاحب الدعم.'}
+}catch(e){show('login');fail(e)}}
+auth.onAuthStateChanged(u=>{user=u;if(unsub){unsub();unsub=null}if(!u){show('login');$('status').textContent='';return}check()});
+function listen(){if(unsub)unsub();unsub=db.collection('users').orderBy('supportUpdatedAt','desc').limit(100).onSnapshot(s=>{rows=[];s.forEach(doc=>{const d=doc.data()||{};(d.supportTickets||[]).forEach(t=>rows.push({uid:doc.id,name:d.name||'طالب',ticket:t}))});rows.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));render()},fail)}
+$('refresh').onclick=listen;$('search').oninput=render;
+function render(){const q=$('search').value.trim();const data=rows.filter(r=>!q||(r.name+' '+r.ticket.code).includes(q));
+ $('list').innerHTML=data.length?data.map((r,i)=>{const t=r.ticket,waiting=t.status!=='answered';
+ return `<article class="card"><div class="row"><b>${esc(r.name)}</b><span class="muted">${esc(t.code)}</span><span class="sp"></span><span class="badge ${waiting?'':'ok'}">${waiting?'مستني رد':'اترد عليه'}</span></div>
+ <div class="muted">${esc(when(t.createdAt))}</div><div class="msg">${esc(t.message)}</div>
+ ${(t.studentReplies||[]).map(x=>`<div class="msg"><b>الطالب:</b> ${esc(x.text)}</div>`).join('')}
+ ${(t.replies||[]).map(x=>`<div class="msg reply"><b>ردك:</b> ${esc(x.text)}</div>`).join('')}
+ <textarea id="reply-${i}" placeholder="اكتب ردك هنا"></textarea><button onclick="sendReply(${i})">ابعت الرد</button></article>`}).join(''):'<div class="card">مفيش رسايل دعم لسه.</div>';
+ window._data=data}
+window.sendReply=async i=>{const r=window._data[i],text=$('reply-'+i).value.trim();if(!text)return;const ref=db.collection('users').doc(r.uid);
+ try{await db.runTransaction(async tx=>{const doc=await tx.get(ref),d=doc.data()||{};let found=false;
+ const arr=(d.supportTickets||[]).map(t=>{if(t.code!==r.ticket.code)return t;found=true;return {...t,status:'answered',replies:[...(t.replies||[]).slice(-19),{text:text.slice(0,1500),at:Date.now(),from:'support'}]}});
+ if(!found)throw new Error('notfound');tx.set(ref,{supportTickets:arr,supportUpdatedAt:Date.now()},{merge:true})});
+ $('status').textContent='الرد اتبعت وهيظهر للطالب في إشعارات التطبيق.'}catch(e){fail(e)}};
+</script></body></html>
