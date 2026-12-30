@@ -6,7 +6,7 @@
 <section id="app" class="hidden"><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
-function loadScript(src){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),12000);
+function loadScript(src){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),20000);
  const el=document.createElement('script');el.src=src;
  el.onload=()=>{clearTimeout(t);res()};el.onerror=()=>{clearTimeout(t);rej(new Error('load'))};
  document.head.appendChild(el)})}
@@ -15,8 +15,10 @@ async function loadFirebase(){
  const files=['firebase-app-compat','firebase-auth-compat','firebase-firestore-compat'];
  let lastErr=null;
  for(const base of bases){try{
-   for(const f of files) await loadScript(base+f+(base.includes('cdnjs')?'.min.js':'.js'));
-   if(window.firebase) return;
+   const ext=base.includes('cdnjs')?'.min.js':'.js';
+   await loadScript(base+files[0]+ext);
+   await Promise.all(files.slice(1).map(f=>loadScript(base+f+ext)));
+   if(window.firebase&&firebase.auth&&firebase.firestore) return;
  }catch(e){lastErr=e}}
  throw lastErr||new Error('firebase')}
 function bootFail(){ $('status').textContent='الاتصال بطيء أو الخدمة مش واصلة. دوس حاول تاني.';
@@ -36,11 +38,23 @@ let user=null,rows=[],unsub=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
 function show(id){['login','claim','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function fail(e){console.error(e);$('status').textContent=e&&e.code==='permission-denied'?'لسه قواعد الأمان محتاجة تتحدّث في Firebase.':'حصلت مشكلة، جرّب تاني.'}
-$('google').disabled=false;
+function fail(e){console.error(e);const c=(e&&e.code)||'';
+ $('google').disabled=false;
+ $('status').textContent=
+  c==='permission-denied'?'لسه قواعد الأمان محتاجة تتحدّث في Firebase.':
+  c==='auth/unauthorized-domain'?'الدومين '+location.hostname+' مش مضاف في Firebase Authorized domains.':
+  c==='auth/popup-closed-by-user'?'نافذة جوجل اتقفلت قبل ما تكمّل. دوس الدخول بجوجل تاني.':
+  c==='auth/network-request-failed'?'النت قطع وانت بتدخل. اتأكد من النت ودوس تاني.':
+  'حصلت مشكلة'+(c?' ('+c+')':'')+'، جرّب تاني.'}
+$('google').disabled=false;$('status').textContent='';
 $('google').onclick=async()=>{const pr=new firebase.auth.GoogleAuthProvider();
+ $('google').disabled=true;$('retry').classList.add('hidden');
+ $('status').textContent='جاري فتح جوجل…';
  try{await auth.signInWithPopup(pr)}
- catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){try{await auth.signInWithRedirect(pr)}catch(e2){fail(e2)}}else fail(e)}};
+ catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){
+   $('status').textContent='جاري تحويلك لجوجل…';
+   try{await auth.signInWithRedirect(pr)}catch(e2){fail(e2)}
+ }else fail(e)}};
 $('logout').onclick=()=>auth.signOut();
 $('activate').onclick=async()=>{try{await db.collection('admins').doc('owner').set({uid:user.uid,email:user.email||'',setupCode:$('code').value.trim(),createdAt:Date.now()});check()}catch(e){fail(e)}};
 async function check(){try{const d=await db.collection('admins').doc('owner').get();
@@ -48,8 +62,9 @@ async function check(){try{const d=await db.collection('admins').doc('owner').ge
  else if(!d.exists){show('claim');$('status').textContent='فعّل الصفحة أول مرة بس.'}
  else{show('login');$('status').textContent='الحساب ده مش حساب صاحب الدعم.'}
 }catch(e){show('login');fail(e)}}
-let authSeen=false;setTimeout(()=>{if(!authSeen)bootFail()},15000);
-auth.onAuthStateChanged(u=>{authSeen=true;user=u;if(unsub){unsub();unsub=null}if(!u){show('login');$('status').textContent='';return}check()});
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+auth.getRedirectResult().catch(fail);
+auth.onAuthStateChanged(u=>{user=u;if(unsub){unsub();unsub=null}if(!u){show('login');if(!$('google').disabled)$('status').textContent='';return}check()});
 function listen(){if(unsub)unsub();unsub=db.collection('users').orderBy('supportUpdatedAt','desc').limit(100).onSnapshot(s=>{rows=[];s.forEach(doc=>{const d=doc.data()||{};(d.supportTickets||[]).forEach(t=>rows.push({uid:doc.id,name:d.name||'طالب',ticket:t}))});rows.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));render()},fail)}
 $('refresh').onclick=listen;$('search').oninput=render;
 function render(){const q=$('search').value.trim();const data=rows.filter(r=>!q||(r.name+' '+r.ticket.code).includes(q));
