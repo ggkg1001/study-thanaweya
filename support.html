@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دعم قمة</title>
 <style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}#status{font-weight:800;margin:10px 0}</style></head>
 <body><main><h1>دعم قمة</h1><div id="status">جاري التحميل…</div>
-<section id="login" class="card"><p>ادخل بحساب جوجل بتاعك.</p><button id="google" disabled>الدخول بجوجل</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
+<section id="login" class="card"><p>ادخل بحساب جوجل بتاعك.</p><div id="gisbtn" style="display:flex;justify-content:center;min-height:44px;margin:8px 0"></div><p class="muted" style="font-size:14px">لو زرار جوجل اللي فوق مفتحش، جرّب الطريقة التانية:</p><button id="google" class="alt" disabled>الدخول بجوجل (طريقة تانية)</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
 <section id="claim" class="card hidden"><h2>تفعيل صفحتك</h2><p class="muted">أول مرة بس: اكتب كود التفعيل اللي وصلك.</p><input id="code" autocomplete="off" placeholder="كود التفعيل"><button id="activate">تفعيل</button></section>
 <section id="app" class="hidden"><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="list"></div></section></main>
 <script>/* firebase app 10.14.1 compat, مضمّنة عشان الصفحة تشتغل من غير CDN */
@@ -54,14 +54,18 @@ function fail(e){console.error(e);const c=(e&&e.code)||'';
   c==='auth/network-request-failed'?'النت قطع وانت بتدخل. اتأكد من النت ودوس تاني.':
   'حصلت مشكلة'+(c?' ('+c+')':'')+'، جرّب تاني.'}
 $('google').disabled=false;$('status').textContent='';
-$('google').onclick=async()=>{const pr=new firebase.auth.GoogleAuthProvider();
+$('google').onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();
  $('google').disabled=true;$('retry').classList.add('hidden');
  $('status').textContent='جاري فتح جوجل…';
- try{await auth.signInWithPopup(pr)}
- catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){
-   $('status').textContent='جاري تحويلك لجوجل…';
-   try{await auth.signInWithRedirect(pr)}catch(e2){fail(e2)}
- }else fail(e)}};
+ let settled=false;
+ const watchdog=setTimeout(()=>{if(settled)return;settled=true;$('google').disabled=false;
+  $('status').textContent='نافذة جوجل مفتحتش على الموبايل ده. ادخل بزرار جوجل اللي فوق.'},12000);
+ auth.signInWithPopup(pr).then(()=>{settled=true;clearTimeout(watchdog)})
+ .catch(e=>{if(settled)return;settled=true;clearTimeout(watchdog);
+  if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/operation-not-supported-in-this-environment')){
+   $('google').disabled=false;
+   $('status').textContent='المتصفح منع نافذة جوجل. ادخل بزرار جوجل اللي فوق.';
+  }else fail(e)})};
 $('logout').onclick=()=>auth.signOut();
 $('activate').onclick=async()=>{try{await db.collection('admins').doc('owner').set({uid:user.uid,email:user.email||'',setupCode:$('code').value.trim(),createdAt:Date.now()});check()}catch(e){fail(e)}};
 async function check(){try{const d=await db.collection('admins').doc('owner').get();
@@ -69,8 +73,15 @@ async function check(){try{const d=await db.collection('admins').doc('owner').ge
  else if(!d.exists){show('claim');$('status').textContent='فعّل الصفحة أول مرة بس.'}
  else{show('login');$('status').textContent='الحساب ده مش حساب صاحب الدعم.'}
 }catch(e){show('login');fail(e)}}
-auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 auth.getRedirectResult().catch(fail);
+window.gisReady=()=>{try{
+ google.accounts.id.initialize({client_id:'1073653365207-e5aje13jndessm5icfihe69kssrdg5a0.apps.googleusercontent.com',
+  ux_mode:'popup',auto_select:false,
+  callback:r=>{if(!r||!r.credential)return;$('status').textContent='جاري الدخول…';
+   auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential)).catch(fail)}});
+ google.accounts.id.renderButton($('gisbtn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'center',width:300,locale:'ar'});
+}catch(e){console.error(e)}};
 auth.onAuthStateChanged(u=>{user=u;if(unsub){unsub();unsub=null}if(!u){show('login');if(!$('google').disabled)$('status').textContent='';return}check()});
 function listen(){if(unsub)unsub();unsub=db.collection('users').orderBy('supportUpdatedAt','desc').limit(100).onSnapshot(s=>{rows=[];s.forEach(doc=>{const d=doc.data()||{};(d.supportTickets||[]).forEach(t=>rows.push({uid:doc.id,name:d.name||'طالب',ticket:t}))});rows.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));render()},fail)}
 $('refresh').onclick=listen;$('search').oninput=render;
@@ -88,4 +99,4 @@ window.sendReply=async i=>{const r=window._data[i],text=$('reply-'+i).value.trim
  if(!found)throw new Error('notfound');tx.set(ref,{supportTickets:arr,supportUpdatedAt:Date.now()},{merge:true})});
  $('status').textContent='الرد اتبعت وهيظهر للطالب في إشعارات التطبيق.'}catch(e){fail(e)}};
 }else bootFail();
-</script></body></html>
+</script><script src="https://accounts.google.com/gsi/client" async defer onload="gisReady&&gisReady()"></script></body></html>
