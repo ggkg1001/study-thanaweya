@@ -1,7 +1,7 @@
 {
-  "versionCode": 41,
-  "versionName": "41.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v41.apk",
-  "notes": "حساب ثابت بالإيميل أو جوجل: الاسم بس بيبان ونقطك وتقدمك محفوظين، وإصلاح اتصال الورك سبيس ومنع الغش بمهلة دقيقة",
+  "versionCode": 42,
+  "versionName": "42.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v42.apk",
+  "notes": "الدخول بجوجل من التطبيق نفسه، واسمك في الورك سبيس ولوحة الصدارة هو اسم حساب جوجل",
   "force": false
 }
