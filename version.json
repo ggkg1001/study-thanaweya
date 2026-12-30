@@ -1,7 +1,7 @@
 {
-  "versionCode": 53,
-  "versionName": "53.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v53.apk",
-  "notes": "إصلاح تحليل صوت المنصات من غير ترجمة",
+  "versionCode": 54,
+  "versionName": "54.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v54.apk",
+  "notes": "تحليل المنصات بالمايك أوتوماتيك على أندرويد أقل من 13",
   "force": false
 }
