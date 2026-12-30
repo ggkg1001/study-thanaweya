@@ -1,7 +1,7 @@
 {
-  "versionCode": 43,
-  "versionName": "43.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v43.apk",
-  "notes": "اسمك ونقطك وساعاتك باينين في لوحة الصدارة، وإيميلك سرّي",
+  "versionCode": 44,
+  "versionName": "44.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v44.apk",
+  "notes": "إصلاح الدخول بجوجل",
   "force": false
 }
