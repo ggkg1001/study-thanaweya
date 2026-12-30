@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "26.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v26.apk",
-  "notes": "إصلاح كل روابط الامتحانات والاسترشادية والكتب الواقعة بروابط شغالة",
+  "versionCode": 27,
+  "versionName": "27.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v27.apk",
+  "notes": "قائمة مراجعة 591 ورقة رسمية وإزالة أسماء وروابط المواقع من خانة الامتحانات",
   "force": false
 }
