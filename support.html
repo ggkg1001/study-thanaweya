@@ -79,11 +79,12 @@ async function check(){try{const d=await withTimeout(db.collection('admins').doc
 const persistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
 const GOOGLE_CLIENT_ID='1073653365207-e5aje13jndessm5icfihe69kssrdg5a0.apps.googleusercontent.com';
 function randToken(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
-$('googleMain').onclick=()=>{try{
- const state=randToken();
- try{sessionStorage.setItem('qimma_google_state',state)}catch(e){}
- try{localStorage.setItem('qimma_google_state',state)}catch(e){}
- const q=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid email profile',state,prompt:'select_account'});
+async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('googleMain').onclick=async()=>{try{
+ const state=randToken(),rawNonce=randToken(),nonce=await sha256Hex(rawNonce);
+ try{sessionStorage.setItem('qimma_google_state',state);sessionStorage.setItem('qimma_google_raw_nonce',rawNonce)}catch(e){}
+ try{localStorage.setItem('qimma_google_state',state);localStorage.setItem('qimma_google_raw_nonce',rawNonce)}catch(e){}
+ const q=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid email profile',state,nonce,prompt:'select_account'});
  $('status').textContent='جاري تحويلك لجوجل…';
  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+q.toString();
 }catch(e){fail(e)}};
@@ -99,17 +100,20 @@ async function handleGoogleReturn(){
  if(err){handlingReturn=false;$('status').textContent='دخول جوجل مكملش ('+err+'). دوس الدخول بجوجل تاني.';return}
  try{
   $('status').textContent='رجعنا من جوجل، جاري الدخول…';
-  let savedState=null;
-  try{savedState=sessionStorage.getItem('qimma_google_state')}catch(e){}
+  let savedState=null,rawNonce=null;
+  try{savedState=sessionStorage.getItem('qimma_google_state');rawNonce=sessionStorage.getItem('qimma_google_raw_nonce')}catch(e){}
   if(!savedState){try{savedState=localStorage.getItem('qimma_google_state')}catch(e){}}
-  try{sessionStorage.removeItem('qimma_google_state');localStorage.removeItem('qimma_google_state')}catch(e){}
+  if(!rawNonce){try{rawNonce=localStorage.getItem('qimma_google_raw_nonce')}catch(e){}}
+  try{sessionStorage.removeItem('qimma_google_state');sessionStorage.removeItem('qimma_google_raw_nonce');localStorage.removeItem('qimma_google_state');localStorage.removeItem('qimma_google_raw_nonce')}catch(e){}
   if(savedState&&h.get('state')&&h.get('state')!==savedState)throw {code:'state-mismatch'};
   const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
   const padded=part+'='.repeat((4-part.length%4)%4);
   const payload=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded),c=>c.charCodeAt(0))));
   if(payload.aud!==GOOGLE_CLIENT_ID)throw {code:'aud-mismatch'};
+  if(!rawNonce||!payload.nonce||payload.nonce!==await sha256Hex(rawNonce))throw {code:'auth/missing-or-invalid-nonce'};
   await Promise.race([persistenceReady,new Promise(r=>setTimeout(r,5000))]);
-  await withTimeout(auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(token)),25000);
+  const credential=new firebase.auth.OAuthProvider('google.com').credential({idToken:token,rawNonce});
+  await withTimeout(auth.signInWithCredential(credential),25000);
   $('status').textContent='دخلت، جاري فتح صفحة الدعم…';
  }catch(e){console.error(e);
   $('status').textContent='دخول جوجل مكملش'+(e&&e.code?' ('+e.code+')':'')+'. دوس الدخول بجوجل تاني.';
