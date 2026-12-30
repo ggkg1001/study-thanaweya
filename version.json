@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "23.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v23.apk",
-  "notes": "مصحح الإجابة المقالية بقى مربوط بالمادة والدرس اللي اخترتهم، وسؤاله من نقط الدرس نفسه",
+  "versionCode": 24,
+  "versionName": "24.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v24.apk",
+  "notes": "النماذج الاسترشادية الرسمية على المادة كلها بعددها الحقيقي وروابط الوزارة، والامتحانات الحقيقية من الأرشيف",
   "force": false
 }
