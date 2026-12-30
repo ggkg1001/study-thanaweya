@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "32.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v32.apk",
-  "notes": "امتحانات 2025 و2026 منقولة جوه التطبيق سؤال سؤال باختيارات أ ب ج د وصح/غلط، وفيديوهات استرشادية 2026 بتشتغل جوه التطبيق",
+  "versionCode": 33,
+  "versionName": "33.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v33.apk",
+  "notes": "إصلاح أداة مواعيد الامتحانات والعد التنازلي: الإضافة والحذف والحفظ بعد القفل",
   "force": false
 }
