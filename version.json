@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "39.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v39.apk",
-  "notes": "إصلاح اتصال الورك سبيس: نقل لقناة اتصال شغالة، ومبقتش تظهر رسالة النت فصل",
+  "versionCode": 40,
+  "versionName": "40.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v40.apk",
+  "notes": "إصلاح اتصال الورك سبيس بقنوات بديلة، ولو خرجت من التطبيق أكتر من دقيقة العداد بيقف ووقت الخروج مبيتحسبش",
   "force": false
 }
