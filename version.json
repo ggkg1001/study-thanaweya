@@ -1,7 +1,7 @@
 {
-  "versionCode": 52,
-  "versionName": "52.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v52.apk",
-  "notes": "نجوم المعاينة وإصلاح فيديوهات المنصات والتحليل",
+  "versionCode": 53,
+  "versionName": "53.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v53.apk",
+  "notes": "إصلاح تحليل صوت المنصات من غير ترجمة",
   "force": false
 }
