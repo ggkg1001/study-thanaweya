@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "38.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v38.apk",
-  "notes": "الورك سبيس: تحديد الدرس من فهرس كتاب الامتحان 2027 (والإنجليزي من المعاصر 2027)، 50 دقيقة مذاكرة و10 راحة إجباري والتايمر صافي، والسؤال المفاجئ على نفس الدرس",
+  "versionCode": 39,
+  "versionName": "39.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v39.apk",
+  "notes": "إصلاح اتصال الورك سبيس: نقل لقناة اتصال شغالة، ومبقتش تظهر رسالة النت فصل",
   "force": false
 }
