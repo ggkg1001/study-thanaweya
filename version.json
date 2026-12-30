@@ -1,7 +1,7 @@
 {
-  "versionCode": 28,
-  "versionName": "28.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v28.apk",
-  "notes": "408 ورقة رسمية بقى ليها زرار شغال: استرشادية 2026 و2025 و2023 وأسئلة وإجابات 2023 من الوزارة جوه التطبيق",
+  "versionCode": 29,
+  "versionName": "29.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v29.apk",
+  "notes": "408 ورقة رسمية بزرار شغال، منهم 40 نموذج استرشادي PDF مباشر من ملفات الوزارة وإجابات 2023 PDF رسمية",
   "force": false
 }
