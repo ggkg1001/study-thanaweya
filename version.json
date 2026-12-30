@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "20.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v20.apk",
-  "notes": "أسئلة الدرس بمستوى الامتحان: أهم 15 سؤال تطبيق وفهم ومقارنة، وكل جولة أسئلة جديدة من نفس الدرس مش بتتكرر، ونطق بنك الكلمات بقى شغال بصوت التلفون، وشلنا تكرار اختبار سريع",
+  "versionCode": 21,
+  "versionName": "21.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v21.apk",
+  "notes": "خانة كتب الوزارة في القايمة: كتاب الوزارة الرسمي المجاني لكل مادة من المكتبة الإلكترونية للوزارة، والتحية بقت على الوقت: صباح الخير من ١٢ بالليل ل١٢ الضهر ومساء الخير بعد كده",
   "force": false
 }
