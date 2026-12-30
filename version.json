@@ -1,7 +1,7 @@
 {
-  "versionCode": 55,
-  "versionName": "55.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v55.apk",
-  "notes": "مساعد قمة والدعم والإشعارات وإصلاح تقطيع المنصة والحصة",
+  "versionCode": 56,
+  "versionName": "56.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v56.apk",
+  "notes": "إصلاح خروج الحصة قبل التقرير وحفظ نصها على الجهاز",
   "force": false
 }
