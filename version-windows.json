@@ -1,7 +1,7 @@
 {
-  "versionCode": 65,
-  "versionName": "65.0",
-  "zipUrl": "https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v65/Qimma-windows-v65.zip",
-  "sha256": "5cfd4ebc371bee14d464013a059eb0bec79a504680c2672adb1ffb664d9383fc",
-  "notes": "إصلاحات مراجعة شاملة: أمان وتصميم ودعم"
+  "versionCode": 66,
+  "versionName": "66.0",
+  "zipUrl": "https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v66/Qimma-windows-v66.zip",
+  "sha256": "7547e93060568d2b67488bb69ab4d93ed42dc68e128442a8b815a5a32b7cfd62",
+  "notes": "شريط تنقل موبايل جديد: 6 عناصر والمزيد"
 }
