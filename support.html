@@ -1,13 +1,13 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دعم قمة</title>
-<style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}#status{font-weight:800;margin:10px 0}</style></head>
+<style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:#eeeaff;color:#342a7a}.tabs button.on{background:#4f46c8;color:#fff}select{border:1.5px solid #d9d2f5;border-radius:12px;padding:10px;font:inherit;background:#fff}.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.acts button{padding:9px 12px}.danger{background:#be123c}.warnb{background:#d97706}#status{font-weight:800;margin:10px 0}</style></head>
 <body><main><h1>دعم قمة</h1><div id="status">جاري التحميل…</div>
 <section id="login" class="card"><p>اكتب كود التفعيل بتاعك.</p><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="كود التفعيل"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="list"></div></section></main>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button></div><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
 const FS='https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents';
-let rows=[],entering=false,poll=null;
+let rows=[],reports=[],mods=[],tab='problems',entering=false,poll=null;
 const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
 function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -111,8 +111,39 @@ async function listen(silent){
   rows=[];
   (d.documents||[]).forEach(doc=>{const f=doc.fields||{},uid=doc.name.split('/').pop(),name=dec(f.name)||'طالب';
    (dec(f.supportTickets)||[]).forEach(t=>rows.push({uid,name,ticket:t}))});
-  rows.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));render();
+  rows.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));
+  try{const r=await fs('/reports?pageSize=100');reports=(r.documents||[]).map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+   reports.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}catch(_){reports=[]}
+  try{const m=await fs('/moderation?pageSize=100');mods=(m.documents||[]).map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}))}catch(_){mods=[]}
+  render();
  }catch(e){if(!silent)fail(e)}
+}
+async function patchDoc(path,fields){
+ const mask='?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');
+ return fs(path+mask,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,enc(v)]))})});
+}
+async function setMod(uid,name,status,until,reason){
+ await patchDoc('/moderation/'+encodeURIComponent(uid),{name:name||'طالب',status,until:until||0,reason:reason||'',updatedAt:Date.now()});
+}
+async function warnUser(uid,text){
+ await fs('/users/'+encodeURIComponent(uid)+'/notifications',{method:'POST',body:JSON.stringify({fields:{title:enc('تحذير من دعم قمة'),text:enc(text),type:enc('warning'),at:enc(Date.now())}})});
+}
+window.actMod=async(uid,name,act)=>{
+ try{
+  if(act==='warn'){const t=prompt('اكتب التحذير اللي هيوصل للطالب في الإشعارات:');if(!t)return;await warnUser(uid,t);$('status').textContent='التحذير وصل للطالب في إشعاراته.'}
+  else if(act==='free'){await setMod(uid,name,'free',0,'');$('status').textContent='اتشال التقييد.'}
+  else if(act==='ban'){if(!confirm('تحظر '+name+' من الشات خالص؟'))return;await setMod(uid,name,'banned',0,'manual');await warnUser(uid,'اتحظرت من شات الورك سبيس.');$('status').textContent='اتحظر من الشات.'}
+  else{const mins=+act;await setMod(uid,name,'restricted',Date.now()+mins*60000,'manual');
+   await warnUser(uid,'اتقيدت من شات الورك سبيس لحد '+new Date(Date.now()+mins*60000).toLocaleString('ar-EG')+'.');
+   $('status').textContent='اتقيد ووصل له إشعار.'}
+  await listen(true);
+ }catch(e){fail(e)}
+};
+window.reviewReport=async id=>{try{await patchDoc('/reports/'+encodeURIComponent(id),{status:'reviewed'});await listen(true)}catch(e){fail(e)}};
+function modActs(uid,name){
+ const u=encodeURIComponent(uid),n=encodeURIComponent(name||'طالب');
+ const b=(act,label,cls='')=>`<button class="${cls}" onclick="actMod(decodeURIComponent('${u}'),decodeURIComponent('${n}'),'${act}')">${label}</button>`;
+ return `<div class="acts">${b('60','تقييد ساعة')}${b('1440','تقييد يوم')}${b('10080','تقييد أسبوع')}${b('ban','حظر خالص','danger')}${b('free','فك التقييد','alt')}${b('warn','ابعت تحذير','warnb')}</div>`;
 }
 $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
@@ -120,7 +151,30 @@ $('retry').onclick=()=>location.reload();
 $('logout').onclick=()=>{if(poll)clearInterval(poll);try{localStorage.removeItem('qimmaSupportSession')}catch(_){}show('login');$('status').textContent='خرجت. اكتب الكود عشان تدخل تاني.'};
 $('refresh').onclick=()=>listen();
 $('search').oninput=render;
-function render(){const q=$('search').value.trim();const data=rows.filter(r=>!q||(r.name+' '+r.ticket.code).includes(q));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render()});
+function render(){
+ document.querySelector('[data-tab="problems"]').textContent='المشاكل ('+rows.filter(r=>r.ticket.status!=='answered').length+')';
+ document.querySelector('[data-tab="reports"]').textContent='البلاغات ('+reports.filter(r=>r.status!=='reviewed').length+')';
+ const activeMods=mods.filter(m=>m.status==='banned'||(m.status==='restricted'&&m.until>Date.now()));
+ document.querySelector('[data-tab="restricted"]').textContent='المقيدين ('+activeMods.length+')';
+ const q=$('search').value.trim();
+ if(tab==='reports'){
+  const data=reports.filter(r=>!q||((r.targetName||'')+' '+(r.reporterName||'')+' '+(r.messageText||'')).includes(q));
+  const reasonAr={insult:'شتيمة (مراقبة)',spam:'سبام (مراقبة)',manual:'بلاغ طالب'};
+  $('list').innerHTML=data.length?data.map(r=>`<article class="card"><div class="row"><b>${esc(r.targetName||'طالب')}</b><span class="muted">${esc(reasonAr[r.reason]||r.reason||'')}</span><span class="sp"></span><span class="badge ${r.status==='reviewed'?'ok':''}">${r.status==='reviewed'?'اتراجع':'جديد'}</span></div>
+  <div class="muted">${esc(when(r.createdAt))} · بلّغ: ${esc(r.reporterName||'')} · ${r.room==='ALLSTUDENTS'?'شات كل الطلبة':'روم خاصة'}</div>
+  <div class="msg">${esc(r.messageText||'')}</div>${modActs(r.targetUid,r.targetName)}
+  <div class="acts"><button class="alt" onclick="reviewReport('${esc(r.id)}')">تمت المراجعة</button></div></article>`).join(''):'<div class="card">مفيش بلاغات.</div>';
+  return;
+ }
+ if(tab==='restricted'){
+  const data=activeMods.filter(m=>!q||(m.name||'').includes(q));
+  $('list').innerHTML=data.length?data.map(m=>`<article class="card"><div class="row"><b>${esc(m.name||'طالب')}</b><span class="sp"></span><span class="badge">${m.status==='banned'?'محظور خالص':'متقيد'}</span></div>
+  <div class="muted">${m.status==='banned'?'حظر دائم من الشات':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',spam:'سبام',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
+  ${modActs(m.uid,m.name)}</article>`).join(''):'<div class="card">مفيش حد متقيد دلوقتي.</div>';
+  return;
+ }
+ const data=rows.filter(r=>!q||(r.name+' '+r.ticket.code).includes(q));
  $('list').innerHTML=data.length?data.map((r,i)=>{const t=r.ticket,waiting=t.status!=='answered';
  return `<article class="card"><div class="row"><b>${esc(r.name)}</b><span class="muted">${esc(t.code)}</span><span class="sp"></span><span class="badge ${waiting?'':'ok'}">${waiting?'مستني رد':'اترد عليه'}</span></div>
  <div class="muted">${esc(when(t.createdAt))}</div><div class="msg">${esc(t.message)}</div>
