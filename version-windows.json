@@ -1,7 +1,7 @@
 {
-  "versionCode": 62,
-  "versionName": "62.0",
-  "zipUrl": "https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v62/Qimma-windows-v62.zip",
-  "sha256": "2f2dc6c13ad5aaac9cea67f32b53aa65832f2501170f758893cfb909f5eba6fd",
-  "notes": "نسخة الويندوز الأولى من قمة"
+  "versionCode": 63,
+  "versionName": "63.0",
+  "zipUrl": "https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v63/Qimma-windows-v63.zip",
+  "sha256": "ced99ae54b29aeb5baebbfc633d2120682085795e515920c6d088e030ac416c8",
+  "notes": "إصلاحات تدقيق شاملة"
 }
