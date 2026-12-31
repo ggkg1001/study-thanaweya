@@ -160,7 +160,7 @@ function render(){
  const q=$('search').value.trim();
  if(tab==='reports'){
   const data=reports.filter(r=>!q||((r.targetName||'')+' '+(r.reporterName||'')+' '+(r.messageText||'')).includes(q));
-  const reasonAr={insult:'شتيمة (مراقبة)',flirt:'حك وتعارف (مراقبة)',spam:'سبام (مراقبة)',manual:'بلاغ طالب'};
+  const reasonAr={insult:'شتيمة (مراقبة)',flirt:'حك وتعارف (مراقبة)',spam:'سبام (مراقبة)',offstudy:'كلام برا الدراسة (مراقبة)',manual:'بلاغ طالب'};
   $('list').innerHTML=data.length?data.map(r=>`<article class="card"><div class="row"><b>${esc(r.targetName||'طالب')}</b><span class="muted">${esc(reasonAr[r.reason]||r.reason||'')}</span><span class="sp"></span><span class="badge ${r.status==='reviewed'?'ok':''}">${r.status==='reviewed'?'اتراجع':'جديد'}</span></div>
   <div class="muted">${esc(when(r.createdAt))} · بلّغ: ${esc(r.reporterName||'')} · ${r.room==='ALLSTUDENTS'?'شات كل الطلبة':'روم خاصة'}</div>
   <div class="msg">${esc(r.messageText||'')}</div>${modActs(r.targetUid,r.targetName)}
@@ -170,7 +170,7 @@ function render(){
  if(tab==='restricted'){
   const data=activeMods.filter(m=>!q||(m.name||'').includes(q));
   $('list').innerHTML=data.length?data.map(m=>`<article class="card"><div class="row"><b>${esc(m.name||'طالب')}</b><span class="sp"></span><span class="badge">${m.status==='banned'?'محظور خالص':'متقيد'}</span></div>
-  <div class="muted">${m.status==='banned'?'حظر دائم من الشات':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
+  <div class="muted">${m.status==='banned'?'حظر دائم من الشات':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'كلام برا الدراسة',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
   ${modActs(m.uid,m.name)}</article>`).join(''):'<div class="card">مفيش حد متقيد دلوقتي.</div>';
   return;
  }
