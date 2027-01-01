@@ -29,22 +29,29 @@ textarea{min-height:76px;resize:vertical}select{width:auto;margin:0}
 label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:700}label.chk input{width:auto;margin:0}
 #login{max-width:420px;margin:26px auto;text-align:center}
 #login .logo{margin:0 auto 12px;width:66px;height:66px;font-size:38px}
-#enter{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:800;background:rgba(26,15,58,.8);border:1.5px solid #4a3496;color:#d9cfff;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .12s,box-shadow .15s,background .15s}label.chk:hover{transform:translateY(-2px)}label.chk input{position:absolute;opacity:0;width:0;height:0}label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#f5c542);color:#2b1a5e;border-color:#f5c542;box-shadow:0 8px 22px rgba(245,197,66,.45)}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.stat{background:linear-gradient(160deg,rgba(58,39,128,.55),rgba(30,18,63,.85));border:1px solid #4a3496;border-radius:22px;padding:20px 14px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.4)}.stat b{display:block;font-size:36px;line-height:1.15;color:#fff}.stat.gold b{color:#f5c542}.stat.pink b{color:#ff8fa8}.stat span{color:#c9bcf5;font-size:14px;font-weight:700}.bar-row{display:flex;align-items:center;gap:10px;padding:8px 0}.bar-row .day{min-width:86px;font-weight:700}.bar{flex:1;height:12px;border-radius:999px;background:rgba(26,15,58,.9);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e91e63,#f5c542);box-shadow:0 0 14px rgba(233,30,99,.55)}.bar-row b{min-width:38px;text-align:left}@media(max-width:420px){.stat b{font-size:29px}}</style></head>
-<body><main><header><div class="logo">ق</div><div><h1>قمة — الإدارة</h1></div></header><div id="status"></div><div id="alert" role="alert"></div>
+#enter{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:800;background:rgba(26,15,58,.8);border:1.5px solid #4a3496;color:#d9cfff;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .12s,box-shadow .15s,background .15s}label.chk:hover{transform:translateY(-2px)}label.chk input{position:absolute;opacity:0;width:0;height:0}label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#f5c542);color:#2b1a5e;border-color:#f5c542;box-shadow:0 8px 22px rgba(245,197,66,.45)}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.stat{background:linear-gradient(160deg,rgba(58,39,128,.55),rgba(30,18,63,.85));border:1px solid #4a3496;border-radius:22px;padding:20px 14px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.4)}.stat b{display:block;font-size:36px;line-height:1.15;color:#fff}.stat.gold b{color:#f5c542}.stat.pink b{color:#ff8fa8}.stat span{color:#c9bcf5;font-size:14px;font-weight:700}.bar-row{display:flex;align-items:center;gap:10px;padding:8px 0}.bar-row .day{min-width:86px;font-weight:700}.bar{flex:1;height:12px;border-radius:999px;background:rgba(26,15,58,.9);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e91e63,#f5c542);box-shadow:0 0 14px rgba(233,30,99,.55)}.bar-row b{min-width:38px;text-align:left}@media(max-width:420px){.stat b{font-size:29px}}
+#stars{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#stars i{position:absolute;border-radius:50%;background:#fff;opacity:.25;animation:twinkle ease-in-out infinite alternate,drift linear infinite}
+@keyframes twinkle{from{opacity:.12}to{opacity:.85}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){#stars i{animation:none}}
+</style></head>
+<body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة — الإدارة</h1></div></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">تنبيه المشاكل</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="list"></div></section></main>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">تنبيه المشاكل</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
 const FS='https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents';
 let rows=[],reports=[],mods=[],tab='problems',userCount=null,statsData=null,statsLoading=false,entering=false,poll=null,listenSeq=0,alertSource='',lastAuto=0;
-const lastLoad={users:0,reports:0,moderation:0,expTeachers:0,expAssistants:0,expBroadcasts:0,expTesters:0};
+const lastLoad={users:0,reports:0,moderation:0,expTeachers:0,expAssistants:0,expBroadcasts:0,expTesters:0,expDeviceAlerts:0,expLoginLog:0};
 const tabCollection={problems:'users',reports:'reports',restricted:'moderation',teachers:'expTeachers',assistants:'expAssistants',broadcast:'expBroadcasts',testers:'expTesters'};
-const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAssistants:false,expBroadcasts:false,expTesters:false};
+const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAssistants:false,expBroadcasts:false,expTesters:false,expDeviceAlerts:false,expLoginLog:false};
 const drafts={},sending=new Set();
 let bcTitle='',bcBody='',bcSending=false; /* مسودة الإشعار العام (تجريبي) */
 let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null,myName='';
-let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={};
+let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={},deviceAlerts=[],loginLog=[],asstSort='new',testerSort='new';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
 function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -146,6 +153,41 @@ function enc(v){
  if(Array.isArray(v))return {arrayValue:{values:v.map(enc)}};
  const f={};for(const k in v)f[k]=enc(v[k]);return {mapValue:{fields:f}};
 }
+const can=k=>role==='owner'||!!(myPerms&&myPerms[k]);
+/* قفل تلقائي بعد 15 دقيقة من غير استخدام */
+let lastActivity=Date.now(),idleTimer=null;
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastActivity=Date.now()},{passive:true}));
+function startIdleLock(){
+ if(idleTimer)clearInterval(idleTimer);
+ lastActivity=Date.now();
+ idleTimer=setInterval(()=>{
+  if($('app').classList.contains('hidden'))return;
+  if(Date.now()-lastActivity>=15*60000){$('logout').click();$('status').textContent='اتقفلت لعدم الاستخدام.'}
+ },30000);
+}
+async function logLogin(){
+ try{const s=session();if(!s)return;
+  await fs('/expLoginLog',{method:'POST',body:JSON.stringify({fields:{name:enc(role==='owner'?'محمد':(myName||'مساعد')),role:enc(role),uid:enc(s.uid),at:enc(Date.now())}})});
+ }catch(_){}
+}
+async function recordDeviceAlert(kind,name,refId){
+ try{await patchDoc('/expDeviceAlerts/'+encodeURIComponent(kind+'_'+refId),
+  {kind,name:String(name||'').slice(0,60),refId:String(refId).slice(0,128),at:Date.now()})}catch(_){}
+}
+window.dismissAlert=async id=>{
+ if(!confirm('تمسح التنبيه ده؟'))return;
+ try{await fs('/expDeviceAlerts/'+encodeURIComponent(id),{method:'DELETE'});
+  deviceAlerts=deviceAlerts.filter(a=>a.id!==id);renderDeviceAlerts();
+ }catch(e){fail(e,'مسح التنبيه ما كملش')}
+};
+function renderDeviceAlerts(){
+ const box=$('deviceAlerts');if(!box)return;
+ if(!can('deviceAlerts')||!deviceAlerts.length){box.innerHTML='';return}
+ box.innerHTML=deviceAlerts.map(a=>'<div class="card"><div class="row"><b>محاولة دخول من جهاز تاني</b><span class="sp"></span>'
+  +'<span class="badge">'+esc(a.kind==='assistant'?'مساعد':'مختبر')+'</span></div>'
+  +'<div class="muted">'+esc(a.name||'')+' · '+esc(when(a.at))+'</div>'
+  +'<div class="acts"><button class="danger" onclick="dismissAlert(decodeURIComponent(\''+encodeURIComponent(a.id)+'\'))">مسح التنبيه</button></div></div>').join('');
+}
 async function enter(){
  if(entering)return;
  const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
@@ -193,7 +235,7 @@ async function openApp(){
   if(!d.fields||dec(d.fields.uid)!==s.uid)throw {code:'PERMISSION_DENIED'};
   role='owner';myName='';myPerms=null;
  }
- applyRoleUI();
+ applyRoleUI();startIdleLock();logLogin();
  show('app');$('status').textContent=role==='assistant'?('أهلًا يا '+myName):'أهلًا بيك';$('list').innerHTML='<div class="card">جاري التحميل…</div>';
  await listen('all');lastAuto=Date.now();
  if(poll)clearInterval(poll);poll=setInterval(autoRefresh,30000);
@@ -238,9 +280,17 @@ async function listen(scope){
     assistants=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
     assistants.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   }],
-  ...(role==='owner'?[['expCodes','الأكواد',docs=>{
+  ...((role==='owner'||can('backup')||can('changeCodes'))?[['expCodes','الأكواد',docs=>{
     savedCodes={};docs.forEach(doc=>{const f=Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]));if(f.code)savedCodes[doc.name.split('/').pop()]=f.code});
   }]]:[]),
+  ['expDeviceAlerts','تنبيهات الجهاز',docs=>{
+    deviceAlerts=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    deviceAlerts.sort((a,b)=>(b.at||0)-(a.at||0));
+  }],
+  ['expLoginLog','سجل الدخول',docs=>{
+    loginLog=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    loginLog.sort((a,b)=>(b.at||0)-(a.at||0));
+  }],
   ['expTesters','المختبرين',docs=>{
     testers=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
     testers.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
@@ -250,8 +300,8 @@ async function listen(scope){
     broadcasts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }]
  ];
- const jobPerm={users:'problems',reports:'reports',moderation:'moderation',expTeachers:'teachers',expAssistants:'assistants',expTesters:'testers',expBroadcasts:'broadcast'};
- const allowedJobs=role==='owner'?allJobs:allJobs.filter(j=>myPerms&&myPerms[jobPerm[j[0]]]);
+ const jobPerm={users:'problems',reports:'reports',moderation:'moderation',expTeachers:'teachers',expAssistants:'assistants',expTesters:'testers',expBroadcasts:'broadcast',expDeviceAlerts:'deviceAlerts',expLoginLog:'loginLog',expCodes:'backup'};
+ const allowedJobs=role==='owner'?allJobs:allJobs.filter(j=>myPerms&&(myPerms[jobPerm[j[0]]]||(j[0]==='expCodes'&&myPerms.changeCodes)||(j[0]==='users'&&myPerms.problemsCount)));
  const jobs=(!scope||scope==='all')?allowedJobs:allowedJobs.filter(j=>j[0]===scope);
  const results=await Promise.allSettled(jobs.map(([collection])=>
   listAll(collection,collection==='users'?['name','supportTickets']:null)));
@@ -262,7 +312,7 @@ async function listen(scope){
   if(r.status==='fulfilled'){apply(r.value);loaded[collection]=true;lastLoad[collection]=Date.now()}
   else errors.push({collection,label,code:(r.reason&&r.reason.code)||'خطأ'});
  });
- render();
+ render();renderDeviceAlerts();
  $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');
  if(errors.length){
   const expDenied=role==='owner'&&errors.some(e=>e.collection.startsWith('exp')&&e.code==='PERMISSION_DENIED');
@@ -312,7 +362,7 @@ function modActs(uid,name){
 $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 $('retry').onclick=()=>location.reload();
-$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';lastAsstCode='';savedCodes={};shownCodes={};try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
+$('logout').onclick=()=>{if(poll)clearInterval(poll);if(idleTimer)clearInterval(idleTimer);deviceAlerts=[];loginLog=[];renderDeviceAlerts();role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';lastAsstCode='';savedCodes={};shownCodes={};try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
 $('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
 $('search').oninput=render;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
@@ -454,7 +504,7 @@ window.copyCode=async id=>{const c=savedCodes[id];if(!c)return;
  try{await navigator.clipboard.writeText(c);$('status').textContent='اتنسخ الكود.'}
  catch(_){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('status').textContent='اتنسخ الكود.'}catch(__){$('status').textContent='النسخ ما نفعش، انسخه بإيدك.'}t.remove()}};
 function codeRow(id){
- if(role!=='owner')return '';
+ if(!can('backup')&&!can('changeCodes'))return '';
  const c=savedCodes[id];
  if(!c)return '<div class="muted">الكود مش محفوظ (اتعمل قبل كده).</div>';
  return '<div class="row" style="margin:6px 0"><b style="direction:ltr">'+(shownCodes[id]?esc(c):'••••••••')+'</b>'
@@ -477,7 +527,7 @@ function newCodeBox(code,id){
    إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
    الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
    يقدر يسبقه وينشئه بكلمة سر تانية. */
-const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين'};
+const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج واللينكات',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة'};
 const PERM_KEYS=Object.keys(PERM_LABELS);
 const emptyPerms=()=>Object.fromEntries(PERM_KEYS.map(k=>[k,false]));
 async function assistantCreds(code){
@@ -497,7 +547,7 @@ function deviceId(){
 async function bindAssistantDevice(uid,f){
  const dh=await sha256Hex('qimma-device:'+deviceId());
  if(f.deviceHash){
-  if(f.deviceHash!==dh)throw {code:'device-bound-other'};
+  if(f.deviceHash!==dh){await recordDeviceAlert('assistant',f.name||'مساعد',uid);throw {code:'device-bound-other'}}
   return;
  }
  await patchDoc('/expAssistants/'+encodeURIComponent(uid),{deviceHash:dh,deviceAt:Date.now()});
@@ -528,6 +578,7 @@ function applyRoleUI(){
  }
  const tabPerm={problems:'problems',reports:'reports',restricted:'moderation',stats:'stats',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
  Object.entries(tabPerm).forEach(([t,k])=>showTab(t,!!(myPerms&&myPerms[k])));
+ showTab('stats',!!(myPerms&&(myPerms.stats||myPerms.statsExport||myPerms.backup||myPerms.loginLog||myPerms.appStatus||myPerms.updatesInfo||myPerms.problemsCount||myPerms.subjectStats||myPerms.peakTimes||myPerms.teacherFollows)));
  if(!document.querySelector('[data-tab="'+tab+'"]:not(.hidden)')){
   tab=Object.keys(tabPerm).find(t=>myPerms&&myPerms[tabPerm[t]])||'problems';
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
@@ -576,6 +627,7 @@ window.createAssistant=async btn=>{
  }finally{if(btn){btn.disabled=false;btn.textContent='إضافة'}}
 };
 window.toggleAssistant=async(uid,active)=>{
+ if(!active&&!confirm('توقف المساعد ده؟'))return;
  try{
   clearAlert();
   await patchDoc('/expAssistants/'+encodeURIComponent(uid),{active,updatedAt:Date.now()});
@@ -608,17 +660,125 @@ window.deleteAssistant=async(uid,name)=>{
   await listen('expAssistants');
  }catch(e){fail(e,'مسح المساعد ما كملش')}
 };
-function renderAssistants(){
+/* تغيير كود مساعد/مختبر + نسخة احتياطية (صلاحيات منفصلة) */
+function genCode(prefix){
+ const alpha='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const buf=new Uint8Array(20);crypto.getRandomValues(buf);
+ const raw=[...buf].map(b=>alpha[b%alpha.length]).join('');
+ return prefix+'-'+[0,5,10,15].map(i=>raw.slice(i,i+5)).join('-');
+}
+async function ensureAssistantAccount(code){
+ const {codeHash,email,password}=await assistantCreds(code);
+ const authUrl=a=>'https://identitytoolkit.googleapis.com/v1/accounts:'+a+'?key='+API_KEY;
+ const body=JSON.stringify({email,password,returnSecureToken:true});
+ let d;
+ try{d=await req(authUrl('signUp'),{method:'POST',headers:{'Content-Type':'application/json'},body})}
+ catch(e){
+  if(e.code!=='EMAIL_EXISTS')throw e;
+  d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body});
+ }
+ return {uid:d.localId,codeHash};
+}
+window.changeAssistantCode=async(uid,name)=>{
+ const a=assistants.find(x=>x.uid===uid);if(!a)return;
+ let code=prompt('الكود الجديد لـ«'+name+'» (سيبه فاضي = توليد تلقائي):','');
+ if(code===null)return;
+ code=code.trim().toUpperCase().replace(/\s+/g,'')||genCode('QAST');
+ if(code.length<8){$('status').textContent='الكود 8 حروف على الأقل.';return}
+ if(!confirm('تغيّر كود «'+name+'»؟ الكود القديم هيقف.'))return;
+ try{
+  clearAlert();
+  const {uid:newUid,codeHash}=await ensureAssistantAccount(code);
+  if(newUid===uid||assistants.some(x=>x.uid===newUid)){$('status').textContent='الكود مستخدم قبل كده.';return}
+  await fs('/expAssistants?documentId='+encodeURIComponent(newUid),{method:'POST',
+   body:JSON.stringify({fields:Object.fromEntries(Object.entries({name:a.name,codeId:codeHash.slice(0,32),uid:newUid,perms:a.perms||emptyPerms(),active:a.active===true,deviceHash:a.deviceHash||'',deviceAt:a.deviceAt||0,createdAt:a.createdAt||Date.now(),updatedAt:Date.now()}).map(([k,v])=>[k,enc(v)]))})});
+  await fs('/expAssistants/'+encodeURIComponent(uid),{method:'DELETE'});
+  await saveCode('assistant_'+newUid,code);
+  try{await fs('/expCodes/assistant_'+encodeURIComponent(uid),{method:'DELETE'})}catch(_){}
+  delete savedCodes['assistant_'+uid];lastAsstCode=code;shownCodes['assistant_'+newUid]=true;
+  $('status').textContent='اتغير كود «'+name+'». ابعتله الجديد.';
+  await listen('expAssistants');
+ }catch(e){fail(e,'تغيير الكود ما كملش')}
+};
+window.changeTesterCode=async(hash)=>{
+ const row=testerRows().find(t=>t.id===hash);if(!row)return;
+ let code=prompt('الكود الجديد لـ'+row.name+' (سيبه فاضي = توليد تلقائي):','');
+ if(code===null)return;
+ code=testerNorm(code)||genCode('QEXP');
+ if(testerNorm(code).length<12){$('status').textContent='الكود 12 حرف على الأقل.';return}
+ if(!confirm('تغيّر كود '+row.name+'؟ الكود القديم هيقف.'))return;
+ try{
+  clearAlert();
+  const newHash=await sha256Hex(testerNorm(code));
+  if(REMOVED_TESTERS.includes(newHash)||testerRows().some(t=>t.id===newHash)){$('status').textContent='الكود مستخدم قبل كده.';return}
+  await patchDoc('/expTesters/'+encodeURIComponent(newHash),
+   {name:row.name,hash:newHash,active:row.active,deviceHash:row.deviceHash||'',deviceAt:row.deviceAt||0,createdAt:row.createdAt||Date.now(),updatedAt:Date.now()});
+  await fs('/expTesters/'+encodeURIComponent(hash),{method:'DELETE'});
+  await saveCode('tester_'+newHash,code);
+  try{await fs('/expCodes/tester_'+encodeURIComponent(hash),{method:'DELETE'})}catch(_){}
+  delete savedCodes['tester_'+hash];lastTesterCode=code;shownCodes['tester_'+newHash]=true;
+  $('status').textContent='اتغير كود '+row.name+'. ابعتله الجديد.';
+  await listen('expTesters');
+ }catch(e){fail(e,'تغيير الكود ما كملش')}
+};
+function downloadFile(name,text,type){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+window.exportBackup=()=>{
+ const data={app:'qimma-admin-backup',version:1,exportedAt:new Date().toISOString(),
+  testers:testerRows().filter(t=>t.registered).map(t=>({name:t.name,hash:t.id,active:t.active,deviceHash:t.deviceHash||'',deviceAt:t.deviceAt||0,createdAt:t.createdAt||0,code:savedCodes['tester_'+t.id]||null})),
+  assistants:assistants.map(a=>({name:a.name,perms:a.perms||emptyPerms(),active:a.active===true,deviceHash:a.deviceHash||'',deviceAt:a.deviceAt||0,createdAt:a.createdAt||0,code:savedCodes['assistant_'+a.uid]||null}))};
+ downloadFile('qimma-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2));
+ $('status').textContent='النسخة الاحتياطية نزلت. خليها في مكان خاص، فيها الأكواد.';
+};
+window.importBackup=async input=>{
+ const f=input.files&&input.files[0];input.value='';if(!f)return;
+ let data;try{data=JSON.parse(await f.text())}catch(_){$('status').textContent='الملف مش نسخة احتياطية صح.';return}
+ if(!data||data.app!=='qimma-admin-backup'){$('status').textContent='الملف مش نسخة احتياطية صح.';return}
+ if(!confirm('تسترجع النسخة؟ هتضيف/تحدّث '+(data.testers||[]).length+' مختبر و'+(data.assistants||[]).length+' مساعد، ومش هتمسح حد موجود.'))return;
+ let okT=0,okA=0,skip=0;
+ try{
+  clearAlert();
+  for(const t of (data.testers||[])){
+   if(!t.hash||REMOVED_TESTERS.includes(t.hash)){skip++;continue}
+   await patchDoc('/expTesters/'+encodeURIComponent(t.hash),
+    {name:String(t.name||'مختبر').slice(0,60),hash:t.hash,active:t.active===true,deviceHash:t.deviceHash||'',deviceAt:t.deviceAt||0,createdAt:t.createdAt||Date.now(),updatedAt:Date.now()});
+   if(t.code)await saveCode('tester_'+t.hash,t.code);
+   okT++;
+  }
+  for(const a of (data.assistants||[])){
+   if(!a.code){skip++;continue}
+   const {uid,codeHash}=await ensureAssistantAccount(String(a.code).toUpperCase().replace(/\s+/g,''));
+   await patchDoc('/expAssistants/'+encodeURIComponent(uid),
+    {name:String(a.name||'مساعد').slice(0,60),codeId:codeHash.slice(0,32),uid,perms:{...emptyPerms(),...(a.perms||{})},active:a.active===true,deviceHash:a.deviceHash||'',deviceAt:a.deviceAt||0,createdAt:a.createdAt||Date.now(),updatedAt:Date.now()});
+   await saveCode('assistant_'+uid,a.code);
+   okA++;
+  }
+  $('status').textContent='اتسترجع '+okT+' مختبر و'+okA+' مساعد'+(skip?'، واتخطى '+skip+' من غير كود محفوظ':'')+'.';
+  await listen('all');
+ }catch(e){fail(e,'الاسترجاع ما كملش')}
+};
+const sortRows=(arr,mode)=>arr.slice().sort((a,b)=>
+ mode==='name'?String(a.name||'').localeCompare(String(b.name||''),'ar'):
+ mode==='old'?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
+const sortSelect=(id,val,fn)=>'<select onchange="'+fn+'(this.value)">'
+ +[['new','الأحدث'],['old','الأقدم'],['name','الاسم']].map(([v,l])=>'<option value="'+v+'"'+(val===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+window.setAsstSort=v=>{asstSort=v;render()};
+window.setTesterSort=v=>{testerSort=v;render()};
+function renderAssistants(q){
  const head='<div class="card"><b>مساعد جديد</b>'
   +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
   +'<input id="asst-code" placeholder="الكود (8+ حروف)" value="'+esc(asstCode)+'">'
   +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
-  +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button></div>'
+  +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button>'+sortSelect('asst-sort',asstSort,'setAsstSort')+'</div>'
   +(lastAsstCode&&role==='owner'?newCodeBox(lastAsstCode,Object.keys(savedCodes).find(k=>savedCodes[k]===lastAsstCode&&k.startsWith('assistant_'))||''):'')
   +'</div>';
  if(!loaded.expAssistants)return head+'<div class="card">دوس تحديث.</div>';
- if(!assistants.length)return head+'<div class="card">مفيش مساعدين.</div>';
- return head+assistants.map(a=>{
+ const list=sortRows(assistants.filter(a=>matchesQ(q,a.name)),asstSort);
+ if(!list.length)return head+'<div class="card">'+(assistants.length?'مفيش نتائج.':'مفيش مساعدين.')+'</div>';
+ return head+list.map(a=>{
   const perms={...emptyPerms(),...(a.perms||{})};
   return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
    +'<span class="badge '+(a.active?'ok':'')+'">'+(a.active?'شغال':'موقوف')+'</span></div>'
@@ -627,6 +787,7 @@ function renderAssistants(){
    +'<div class="row" style="margin:8px 0">'+Object.keys(PERM_LABELS).map(k=>
      '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
    +'<div class="acts"><button class="'+(a.active?'warnb':'')+'" onclick="toggleAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),'+(!a.active)+')">'+(a.active?'وقف المساعد ده':'فعّل المساعد ده')+'</button>'
+   +(can('changeCodes')?'<button class="alt" onclick="changeAssistantCode(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">تغيير الكود</button>':'')
    +(a.deviceHash?'<button class="alt" onclick="unbindAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">فك ربط الجهاز</button>':'')
    +'<button class="danger" onclick="deleteAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">مسح</button></div></article>';
  }).join('');
@@ -639,6 +800,7 @@ function renderAssistants(){
    المقترحة بعد نشرها. */
 window.setTeacherStatus=async(id,status,name)=>{
  if(status==='rejected'&&!confirm('ترفض المدرس «'+name+'»؟'))return;
+ if(status==='suspended'&&!confirm('توقف المدرس «'+name+'»؟'))return;
  try{
   clearAlert();
   await patchDoc('/expTeachers/'+encodeURIComponent(id),{status,updatedAt:Date.now()});
@@ -694,43 +856,167 @@ async function sumDocs(parentPath,collectionId,field){
 }
 const fmtMins=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;
  return h?(h+' ساعة'+(r?' و'+r+' دقيقة':'')):(r+' دقيقة')};
+const SUBJECT_NAMES={arabic:'اللغة العربية',english:'اللغة الإنجليزية',math:'الرياضيات البحتة',physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',history:'التاريخ',geography:'الجغرافيا',philosophy:'الفلسفة والمنطق',french:'اللغة الأجنبية الثانية',geology:'الجيولوجيا وعلوم البيئة',applied:'الرياضيات التطبيقية',psychology:'علم النفس والاجتماع',statistics:'الإحصاء',religion:'التربية الدينية',national:'التربية الوطنية',economics:'الاقتصاد',computer:'الحاسب الآلي'};
+async function sumFields(parentPath,collectionId,fields){
+ const d=await fs(parentPath+':runAggregationQuery',{method:'POST',retryable:true,
+  body:JSON.stringify({structuredAggregationQuery:{
+   structuredQuery:{from:[{collectionId}]},
+   aggregations:fields.map(f=>({alias:f,sum:{field:{fieldPath:f}}}))}})});
+ const row=Array.isArray(d)?d.find(x=>x&&x.result):null;
+ const out={};
+ fields.forEach(f=>{const v=row&&row.result.aggregateFields&&row.result.aggregateFields[f];out[f]=v?(dec(v)||0):0});
+ return out;
+}
 async function loadStats(){
  if(statsLoading)return;statsLoading=true;
  try{
   const days=[];
   for(let i=7;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
-  const counts=await Promise.all(days.map(async d=>({
-   date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices'),
-   minutes:await sumDocs('/statsUsage/'+dayKey(d),'devices','minutes').catch(()=>0),
-   usageDevices:await countDocs('/statsUsage/'+dayKey(d),'devices').catch(()=>0)
-  })));
-  statsData={counts,at:new Date()};
+  const data={days};
+  if(can('stats')||can('statsExport')){
+   data.counts=await Promise.all(days.map(async d=>({
+    date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices'),
+    minutes:await sumDocs('/statsUsage/'+dayKey(d),'devices','minutes').catch(()=>0),
+    usageDevices:await countDocs('/statsUsage/'+dayKey(d),'devices').catch(()=>0)
+   })));
+  }
+  if(can('subjectStats')){
+   const fields=Object.keys(SUBJECT_NAMES).map(k=>'s_'+k);
+   const perDay=await Promise.all(days.slice(1).map(d=>sumFields('/statsSubjects/'+dayKey(d),'devices',fields).catch(()=>({}))));
+   data.subjects=Object.keys(SUBJECT_NAMES).map(k=>({id:k,name:SUBJECT_NAMES[k],
+    opens:perDay.reduce((a,x)=>a+(x['s_'+k]||0),0)})).filter(x=>x.opens>0).sort((a,b)=>b.opens-a.opens);
+  }
+  if(can('peakTimes')){
+   const fields=Array.from({length:24},(_,h)=>'h'+h);
+   const perDay=await Promise.all(days.slice(1).map(d=>sumFields('/statsUsage/'+dayKey(d),'devices',fields).catch(()=>({}))));
+   data.hours=fields.map((f,h)=>({h,minutes:perDay.reduce((a,x)=>a+(x[f]||0),0)}));
+  }
+  if(can('teacherFollows')){
+   const docs=await listAll('expTeacherFollows').catch(()=>[]);
+   data.teacherFollows=await Promise.all(docs.map(async doc=>{
+    const f=Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]));
+    const id=doc.name.split('/').pop();
+    return {id,name:f.name||id,subject:f.subject||'',
+     followers:await countDocs('/expTeacherFollows/'+encodeURIComponent(id),'devices').catch(()=>0)};
+   }));
+   data.teacherFollows=data.teacherFollows.filter(t=>t.followers>0).sort((a,b)=>b.followers-a.followers);
+  }
+  if(can('updatesInfo')||can('appStatus')){
+   try{const r=await fetch('https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/version.json',{cache:'no-store'});
+    data.version=r.ok?await r.json():null}catch(_){data.version=null}
+  }
+  statsData=data;
  }catch(e){
   statsData={error:(e&&e.code)||'خطأ'};
  }finally{statsLoading=false;if(tab==='stats')render()}
 }
+window.exportStats=()=>{
+ if(!statsData||!statsData.counts){$('status').textContent='استنى الإحصائيات تحمل الأول.';return}
+ const rows=[['اليوم','أجهزة نشطة','دقائق استخدام','أجهزة الاستخدام']];
+ statsData.counts.forEach(x=>rows.push([x.date.toISOString().slice(0,10),x.count,Math.round(x.minutes||0),x.usageDevices||0]));
+ if(statsData.subjects&&statsData.subjects.length){rows.push([]);rows.push(['المادة','مرات الفتح (7 أيام)']);
+  statsData.subjects.forEach(x=>rows.push([x.name,x.opens]))}
+ if(statsData.hours&&statsData.hours.some(x=>x.minutes>0)){rows.push([]);rows.push(['الساعة','دقائق استخدام (7 أيام)']);
+  statsData.hours.forEach(x=>rows.push([x.h+':00',Math.round(x.minutes)]))}
+ if(statsData.teacherFollows&&statsData.teacherFollows.length){rows.push([]);rows.push(['المدرس','المادة','المتابعين']);
+  statsData.teacherFollows.forEach(x=>rows.push([x.name,x.subject,x.followers]))}
+ const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ downloadFile('qimma-stats-'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv;charset=utf-8');
+ $('status').textContent='الإحصائيات نزلت.';
+};
+function barRows(items,maxV){
+ return items.map(x=>'<div class="bar-row"><span class="day">'+esc(x.label)+'</span><span class="bar"><i style="width:'+Math.round(x.value/Math.max(1,maxV)*100)+'%"></i></span><b>'+esc(x.value)+'</b></div>').join('');
+}
 function renderStats(){
- if(statsLoading&&!statsData)return '<div class="card">جاري التحميل…</div>';
- if(!statsData)return '<div class="card">دوس تحديث.</div>';
- if(statsData.error){
-  if(statsData.error==='PERMISSION_DENIED')return '<div class="card">القواعد الجديدة مش منشورة.</div>';
-  if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase خلصت النهاردة.</div>';
-  return '<div class="card">ما اتحمّلتش. دوس تحديث.</div>';
+ let out='';
+ if(can('appStatus')){
+  out+='<div class="card"><b>حالة البرنامج واللينكات</b>'
+   +'<div class="tplrow"><b>المنشور</b><span class="muted" style="flex:1">v66 أندرويد وويندوز</span><span class="badge ok">شغال</span></div>'
+   +'<div class="tplrow"><b>متجر مايكروسوفت</b><span class="muted" style="flex:1">v66</span><span class="badge ok">لايف</span></div>'
+   +'<div class="tplrow"><b>التجريبي</b><span class="muted" style="flex:1">منفصل عن المنشور</span><span class="badge">تجريبي</span></div>'
+   +'<div class="acts">'
+   +'<a href="https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-latest.apk" target="_blank" rel="noopener"><button class="alt">أندرويد أحدث نسخة</button></a>'
+   +'<a href="https://apps.microsoft.com/detail/9NZCK8BCPZ81" target="_blank" rel="noopener"><button class="alt">المتجر</button></a>'
+   +'<a href="https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v66/Qimma-windows-v66.zip" target="_blank" rel="noopener"><button class="alt">ويندوز</button></a>'
+   +'<a href="https://github.com/ggkg1001/study-thanaweya/releases/download/experimental-meeting-1/Qimma-experimental.apk" target="_blank" rel="noopener"><button class="alt">تجريبي أندرويد</button></a>'
+   +'<a href="https://github.com/ggkg1001/study-thanaweya/releases/download/experimental-meeting-1/Qimma-experimental-windows.zip" target="_blank" rel="noopener"><button class="alt">تجريبي ويندوز</button></a>'
+   +'</div></div>';
  }
- const c=statsData.counts,today=c[c.length-1].count,full=c.slice(0,7),week=full.reduce((a,x)=>a+x.count,0),avg=Math.round((week/7)*10)/10;
- const fullMins=full.reduce((a,x)=>a+(x.minutes||0),0),fullDevs=full.reduce((a,x)=>a+(x.usageDevices||0),0);
- const avgMins=fullDevs?fullMins/fullDevs:0,todayMins=c[c.length-1].minutes||0;
- const maxC=Math.max(1,...c.map(x=>x.count));
- const rowsHtml=c.slice().reverse().map(x=>'<div class="bar-row"><span class="day">'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long'}))+'</span><span class="bar"><i style="width:'+Math.round(x.count/maxC*100)+'%"></i></span><b>'+x.count+'</b></div>').join('');
- return '<div class="statgrid">'
-  +'<div class="stat"><b>'+today+'</b><span>أجهزة النهاردة</span></div>'
-  +'<div class="stat gold"><b>'+(fullDevs?fmtMins(avgMins):'—')+'</b><span>متوسط الاستخدام / جهاز</span></div>'
-  +'<div class="stat"><b>'+avg+'</b><span>متوسط الأجهزة يوميًا</span></div>'
-  +'<div class="stat pink"><b>'+(userCount==null?'—':userCount)+'</b><span>الطلبة المسجلين</span></div>'
-  +'</div>'
-  +'<div class="card"><div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
-  +'<div class="row"><span>آخر 7 أيام كاملة</span><span class="sp"></span><b>'+week+' جهاز</b></div></div>'
-  +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
+ if(can('updatesInfo')){
+  const v=statsData&&statsData.version;
+  out+='<div class="card"><b>آخر تحديث</b>'
+   +'<div class="muted">المنشور v66'+(v&&(v.version||v.latest)?' · ملف التحديث: '+esc(v.version||v.latest):'')+'</div>'
+   +'<div class="msg">إيه الجديد في v66: شريط سفلي 6 أقسام، أمان وأداء أحسن، أذونات ميكروفون أوضح، ولينك سياسة الخصوصية.</div>'
+   +'<div class="muted">التجريبي فيه ميتنج ومدرسين وأسئلة موثقة وإشعارات، ولسه ما نزلش للطلبة.</div></div>';
+ }
+ if(can('problemsCount')){
+  const open=rows.filter(r=>r.ticket.status!=='answered').length,closed=rows.length-open;
+  out+='<div class="statgrid"><div class="stat pink"><b>'+open+'</b><span>مشاكل مفتوحة</span></div>'
+   +'<div class="stat"><b>'+closed+'</b><span>مشاكل مقفولة</span></div></div>';
+ }
+ if(statsLoading&&!statsData)out+='<div class="card">جاري التحميل…</div>';
+ else if(statsData&&statsData.error){
+  out+='<div class="card">'+(statsData.error==='PERMISSION_DENIED'?'القواعد الجديدة مش منشورة.':
+   statsData.error==='RESOURCE_EXHAUSTED'?'حصّة Firebase خلصت النهاردة.':'ما اتحمّلتش. دوس تحديث.')+'</div>';
+ }
+ else if(statsData&&statsData.counts&&(can('stats')||can('statsExport'))){
+  const c=statsData.counts,today=c[c.length-1].count,full=c.slice(0,7),week=full.reduce((a,x)=>a+x.count,0),avg=Math.round((week/7)*10)/10;
+  const fullMins=full.reduce((a,x)=>a+(x.minutes||0),0),fullDevs=full.reduce((a,x)=>a+(x.usageDevices||0),0);
+  const avgMins=fullDevs?fullMins/fullDevs:0,todayMins=c[c.length-1].minutes||0;
+  const maxC=Math.max(1,...c.map(x=>x.count));
+  const rowsHtml=c.slice().reverse().map(x=>'<div class="bar-row"><span class="day">'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long'}))+'</span><span class="bar"><i style="width:'+Math.round(x.count/maxC*100)+'%"></i></span><b>'+x.count+'</b></div>').join('');
+  out+='<div class="statgrid">'
+   +'<div class="stat"><b>'+today+'</b><span>أجهزة النهاردة</span></div>'
+   +'<div class="stat gold"><b>'+(fullDevs?fmtMins(avgMins):'—')+'</b><span>متوسط الاستخدام / جهاز</span></div>'
+   +'<div class="stat"><b>'+avg+'</b><span>متوسط الأجهزة يوميًا</span></div>'
+   +'<div class="stat pink"><b>'+(userCount==null?'—':userCount)+'</b><span>الطلبة المسجلين</span></div>'
+   +'</div>'
+   +'<div class="card"><div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
+   +'<div class="row"><span>آخر 7 أيام كاملة</span><span class="sp"></span><b>'+week+' جهاز</b></div>'
+   +(can('statsExport')?'<div class="acts"><button onclick="exportStats()">تصدير الإحصائيات</button></div>':'')
+   +'</div>'
+   +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
+ }
+ else if(can('statsExport')&&statsData&&!statsData.counts){
+  out+='<div class="card">دوس تحديث.</div>';
+ }
+ if(can('subjectStats')&&statsData&&!statsData.error){
+  const subs=statsData.subjects||[];
+  out+='<div class="card"><b>أكتر مادة بتتفتح</b>'
+   +(subs.length?barRows(subs.slice(0,10).map(x=>({label:x.name,value:x.opens})),subs[0].opens)
+    :'<div class="muted">لسه مفيش بيانات. هتبدأ تتجمع من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+   +'</div>';
+ }
+ if(can('peakTimes')&&statsData&&!statsData.error){
+  const hours=(statsData.hours||[]).filter(x=>x.minutes>0).sort((a,b)=>b.minutes-a.minutes);
+  out+='<div class="card"><b>أوقات الذروة</b>'
+   +(hours.length?barRows(hours.slice(0,8).map(x=>({label:x.h+':00',value:Math.round(x.minutes)+' دقيقة'})),hours[0].minutes)
+    :'<div class="muted">لسه مفيش بيانات. هتبدأ تتجمع من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+   +'</div>';
+ }
+ if(can('teacherFollows')&&statsData&&!statsData.error){
+  const tf=statsData.teacherFollows||[];
+  out+='<div class="card"><b>المدرسين الأكثر متابعة</b>'
+   +(tf.length?barRows(tf.slice(0,10).map(x=>({label:x.name+(x.subject?' — '+x.subject:''),value:x.followers})),tf[0].followers)
+    :'<div class="muted">لسه مفيش متابعين على السيرفر. المدرسين لسه نموذج محلي، والعدّ هيبدأ من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+   +'</div>';
+ }
+ if(can('loginLog')){
+  out+='<div class="card"><b>سجل الدخول</b>'
+   +(loginLog.length?loginLog.slice(0,30).map(l=>'<div class="tplrow"><b>'+esc(l.name||'')+'</b>'
+     +'<span class="muted" style="flex:1">'+esc(l.role==='owner'?'مالك':'مساعد')+'</span>'
+     +'<span class="muted">'+esc(when(l.at))+'</span></div>').join('')
+    :'<div class="muted">لسه مفيش دخول متسجل.</div>')
+   +'</div>';
+ }
+ if(can('backup')){
+  out+='<div class="card"><b>نسخة احتياطية</b>'
+   +'<div class="muted">الأكواد والصلاحيات. خلي الملف في مكان خاص.</div>'
+   +'<div class="acts"><button onclick="exportBackup()">تنزيل نسخة</button>'
+   +'<label class="chk" style="cursor:pointer">استرجاع نسخة<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>'
+   +'</div></div>';
+ }
+ return out||'<div class="card">دوس تحديث.</div>';
 }
 /* إشعار عام (تجريبي، النسخة دي غير منشورة): بيكتب مستند في
    expBroadcasts بنفس تسجيل دخول المالك الحالي، ومرسِل FCM
@@ -789,10 +1075,10 @@ function testerRows(){
  const byId={};testers.forEach(t=>{if(!REMOVED_TESTERS.includes(t.id))byId[t.id]=t});
  const rows=BUILTIN_TESTERS.map(b=>{
   const d=byId[b.hash];delete byId[b.hash];
-  return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||''}
+  return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||'',deviceAt:d.deviceAt||0}
           :{id:b.hash,name:b.name,active:true,builtin:true,registered:false};
  });
- Object.values(byId).forEach(d=>rows.push({id:d.id,name:d.name||'مختبر',active:d.active===true,builtin:false,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||''}));
+ Object.values(byId).forEach(d=>rows.push({id:d.id,name:d.name||'مختبر',active:d.active===true,builtin:false,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||'',deviceAt:d.deviceAt||0}));
  return rows;
 }
 const testerNorm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]+/g,'');
@@ -832,6 +1118,7 @@ window.unbindTester=async(hash,btn)=>{
 };
 window.setTesterActive=async(hash,active,btn)=>{
  const row=testerRows().find(t=>t.id===hash);if(!row)return;
+ if(!active&&!confirm('توقف كود '+row.name+'؟'))return;
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{
   clearAlert();
@@ -866,17 +1153,17 @@ window.addTester=async btn=>{
   else fail(e,'إضافة المختبر ما كملتش');
  }finally{if(btn){btn.disabled=false;btn.textContent='إضافة'}}
 };
-function renderTesters(){
+function renderTesters(q){
  const head='<div class="card"><b>مختبر جديد</b>'
   +'<input id="tester-name" maxlength="60" placeholder="اسم المختبر" value="'+esc(testerName)+'">'
   +'<input id="tester-code" placeholder="الكود (فاضي = توليد تلقائي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
-  +'<div class="acts"><button onclick="addTester(this)">إضافة</button></div>'
+  +'<div class="acts"><button onclick="addTester(this)">إضافة</button>'+sortSelect('tester-sort',testerSort,'setTesterSort')+'</div>'
   +(lastTesterCode&&role==='owner'?newCodeBox(lastTesterCode,Object.keys(savedCodes).find(k=>savedCodes[k]===lastTesterCode&&k.startsWith('tester_'))||''):'')
   +'</div>';
  if(loaded.expTesters)cleanRemovedTesters();
  if(!loaded.expTesters)return head+'<div class="card">دوس تحديث.</div>'
   +testerRows().map(t=>testerCard(t)).join('');
- const rows2=testerRows();return head+(rows2.length?rows2.map(t=>testerCard(t)).join(''):'<div class="card">مفيش مختبرين.</div>');
+ const all=testerRows(),rows2=sortRows(all.filter(t=>matchesQ(q,t.name)),testerSort);return head+(rows2.length?rows2.map(t=>testerCard(t)).join(''):'<div class="card">'+(all.length?'مفيش نتائج.':'مفيش مختبرين.')+'</div>');
 }
 function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
@@ -887,6 +1174,7 @@ function testerCard(t){
   +(t.active
     ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
     :'<button onclick="setTesterActive(\''+t.id+'\',true,this)">تفعيل الكود</button>')
+  +(can('changeCodes')?'<button class="alt" onclick="changeTesterCode(\''+t.id+'\')">تغيير الكود</button>':'')
   +(t.deviceHash?'<button class="alt" onclick="unbindTester(\''+t.id+'\',this)">فك ربط الجهاز</button>':'')
   +'<button class="danger" onclick="deleteTester(\''+t.id+'\',this)">مسح</button>'
   +'</div></article>';
@@ -905,8 +1193,8 @@ function render(){
  if(tab==='broadcast'){$('list').innerHTML=renderBroadcast();return}
  if(tab==='stats'){$('list').innerHTML=renderStats();return}
  if(tab==='teachers'){$('list').innerHTML=renderTeachers(q);return}
- if(tab==='assistants'){$('list').innerHTML=renderAssistants();return}
-  if(tab==='testers'){$('list').innerHTML=renderTesters();return}
+ if(tab==='assistants'){$('list').innerHTML=renderAssistants(q);return}
+  if(tab==='testers'){$('list').innerHTML=renderTesters(q);return}
  if(tab==='reports'){
   const data=reports.filter(r=>matchesQ(q,r.targetName,r.reporterName,r.messageText,r.status==='reviewed'?'اتراجع':'جديد'));
   const reasonAr={insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'برا الدراسة',manual:'بلاغ طالب'};
@@ -1003,4 +1291,5 @@ window.sendReply=async(i,btn)=>{
  }
  show('login');$('status').textContent='';
 })();
-</script></body></html>
+</script><script>(function(){var box=document.getElementById('stars');if(!box)return;var n=window.innerWidth<520?45:75;for(var i=0;i<n;i++){var s=document.createElement('i');var sz=Math.random()<.85?2:3;s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*100)+'%';s.style.animationDuration=(2+Math.random()*3)+'s,'+(14+Math.random()*18)+'s';s.style.animationDelay=(-Math.random()*5)+'s,'+(-Math.random()*20)+'s';box.appendChild(s)}})();</script>
+</body></html>
