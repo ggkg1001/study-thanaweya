@@ -1,7 +1,7 @@
 {
-  "versionCode": 77,
-  "versionName": "77.0",
-  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v77.apk",
-  "notes": "الامتحانات: الورقة كاملة وحل الأسئلة والمقالي من غير روابط خارجية",
+  "versionCode": 78,
+  "versionName": "78.0",
+  "apkUrl": "https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-v78.apk",
+  "notes": "الامتحانات: الورقة كاملة وحل الأسئلة والمقالي والفيديو تحت كل امتحان، من غير روابط خارجية",
   "force": false
 }
