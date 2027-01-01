@@ -1538,6 +1538,37 @@ label.lab output{background:#fde3ee;color:#c2185b}
 .q1-stat b{display:block;font-size:22px;line-height:1.3}
 .q1-stat span{color:var(--muted);font-size:14px}
 .q1-stat.ok b{color:#22b573}.q1-stat.bad b{color:var(--pink)}.q1-stat.left b{color:var(--accent)}
+
+/* ===== Exams design 2: quiet list ===== */
+.ex2{background:linear-gradient(180deg,#150a30,#100726);border-radius:28px;padding:26px 20px 14px;color:#fff;box-shadow:0 24px 50px -24px rgba(20,8,50,.65)}
+.ex2-kicker{color:#f06ba8;font-weight:800;font-size:15px}
+.ex2-title{font-size:42px;font-weight:900;margin:2px 0 18px;color:#fff;line-height:1.2}
+.ex2-subjects{display:flex;gap:26px;overflow-x:auto;padding:0 2px 0;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.14)}
+.ex2-subjects::-webkit-scrollbar{display:none}
+.ex2-subjects button{background:none;border:0;color:#a79fd0;font:inherit;font-size:17px;font-weight:700;padding:6px 2px 12px;cursor:pointer;white-space:nowrap;position:relative}
+.ex2-subjects button.active{color:#fff;font-weight:900}
+.ex2-subjects button.active::after{content:"";position:absolute;right:0;left:0;bottom:-1px;height:4px;border-radius:99px;background:linear-gradient(90deg,#ffc65c,#f06ba8)}
+.ex2-years{display:flex;gap:12px;overflow-x:auto;padding:18px 2px 6px;scrollbar-width:none}
+.ex2-years::-webkit-scrollbar{display:none}
+.ex2-years button{background:transparent;border:1.5px solid rgba(255,255,255,.28);color:#cfc9ee;font:inherit;font-size:17px;font-weight:700;border-radius:999px;padding:12px 26px;cursor:pointer;white-space:nowrap}
+.ex2-years button.active{background:#ffc65c;border-color:#ffc65c;color:#2a1650;font-weight:900}
+.ex2-list{position:relative;margin-top:10px}
+.ex2-list::before{content:"";position:absolute;top:14px;bottom:14px;right:8px;width:3px;border-radius:99px;background:linear-gradient(180deg,#ffc65c,#f06ba8 55%,#8b6fd8)}
+.ex2-item{position:relative;padding:20px 38px 24px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.ex2-item:last-child{border-bottom:0}
+.ex2-dot{position:absolute;right:0;top:26px;width:19px;height:19px;border-radius:50%;background:#150a30;border:4px solid #ffc65c;box-sizing:border-box}
+.ex2-item:nth-child(3n+2) .ex2-dot{border-color:#f06ba8}
+.ex2-item:nth-child(3n) .ex2-dot{border-color:#8b6fd8}
+.ex2-tag{color:#f06ba8;font-weight:800;font-size:15px}
+.ex2-name{font-size:26px;font-weight:900;color:#fff;margin:4px 0 16px;line-height:1.3}
+.ex2-actions{display:flex;align-items:center;gap:16px}
+.ex2-solve{flex:1;background:#fff;color:#2a1650;border:0;border-radius:18px;font:inherit;font-size:19px;font-weight:900;padding:18px 12px;cursor:pointer;box-shadow:0 14px 28px -14px rgba(0,0,0,.7)}
+.ex2-play{flex:0 0 auto;width:66px;height:66px;border-radius:50%;border:0;background:#f06ba8;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(240,107,168,.8)}
+.ex2-play svg{width:26px;height:26px}
+.ex2-vlabel{color:#cfc9ee;font-size:15px;font-weight:700;white-space:nowrap}
+.ex2-player{margin-top:14px}
+.ex2-empty{color:#cfc9ee;font-weight:700;padding:26px 38px 26px 0}
+@media(max-width:420px){.ex2-title{font-size:36px}.ex2-name{font-size:23px}.ex2-play{width:58px;height:58px}.ex2-vlabel{display:none}}
 </style>
 </head>
 <body class="splash-open">
@@ -1904,20 +1935,14 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
     <!-- EXAMS ARCHIVE -->
     <section class="view" id="view-exams">
-      <div class="sec-title" style="margin-top:4px"><h2>امتحانات الوزارة والسنين السابقة <span class="demo-tag">الأوراق الرسمية الحقيقية</span></h2><span id="examCount"></span></div>
       <div id="examBrowse">
-        <div class="card">
-          <h2>اختار المادة والسنة بس</h2>
-          <p class="sub">امتحانات الوزارة والنماذج الاسترشادية.</p>
-          <p class="sub mt">مفيش هنا أي امتحان مخترع ولا أسئلة من مواقع خاصة، ومفيش أسماء مواقع. الورقة بتفتح من الوزارة نفسها جوه متصفح التطبيق.</p>
-          <label class="lab">المادة</label>
-          <div class="filters" id="examSubjectFilters"></div>
-          <label class="lab">السنة</label>
-          <div class="filters" id="examYearFilters"></div>
+        <div class="ex2">
+          <div class="ex2-kicker">حل وتابع الحل</div>
+          <h2 class="ex2-title">الامتحانات</h2>
+          <div class="ex2-subjects" id="examSubjectFilters"></div>
+          <div class="ex2-years" id="examYearFilters"></div>
+          <div class="ex2-list" id="examList"></div>
         </div>
-        <div class="card mt"><h2>📝 امتحانات واسترشادية 2025 لكل مادة</h2><p class="sub">امتحان 2025 واسترشادية 2025.</p><div class="grid cols2 mt" id="exam2025List"></div></div>
-        <div class="card mt"><h2>📝 امتحانات واسترشادية 2026 لكل مادة</h2><p class="sub">امتحان 2026 واسترشادية 2026 وحلولها بالفيديو تحت كل مادة.</p><div class="grid cols2 mt" id="exam2026List"></div></div>
-        <div class="grid mt" id="examList"></div>
       </div>
       <div id="examPaper" style="display:none"></div>
     </section>
@@ -5981,10 +6006,10 @@ var GUIDE2026_PAGE = {
  physics:"الفيزياء-باللغة-العربية", chemistry:"الكيمياء-باللغة-العربية", biology:"الأحياء-باللغة-العربية" };
 function guide2026Url(id){ return "https://raw.githack.com/ggkg1001/study-thanaweya/main/exams/"+id+"-2026.html"; }
 var GUIDE_VIDEOS = {"arabic": ["7pxRmaw007I", "6VKXzBss9tI", "ZLCXIDBvLpw", "XBWKRZxA834", "8NVVICCS9Io", "ivRILwEq4Xc", "lgxuZVlQpxU", "bPTT-dpUQgs", "lw2Pk9Utodk", "AXQ-MVlSXVA"], "english": ["Sj7q9-KsO_M", "bDakhcvVHXA", "EEbjGx_Qd3E", "9oHS6cPvVOA", "tBVS-B3SpUM", "Nucn9rJSA6k", "6uSi6trjZx8", "CpLUm1F3XcI", "tOAkGMIhu18", "XcIN3n1hAkw"], "statistics": ["37St3rmULyI", "8kVhuBnAOWA", "KIgHF6F5IN0", "TaNuOhyPJSI", "rZ_GKf1ihag", "AefoRoZQnc8", "7pHQx8pqP6c", "LrJXaxQd194", "uEC81ek7kHk", "CJwmz-6tV24"], "history": ["3i7ITtwd50o", "5D69m8hwYZw", "oYTBMGPiB80", "J8cy2xdaOvs", "GOdnrc-ty5k", "9qgkDACi8sY", "cgZaoJF0thI", "L0DfHzSJNK8", "H9TiCfiinUU", "eWu9I0UcQ2Y"], "geography": ["2qvMkClGY5w", "75ZQaO7gpH8", "Zr8Ka52EYOA", "-U5egaY06II", "o3WOi9lmZmE", "gDa3Y4CcrJo", "ph27eE6gSak", "OY4FcsgcC10", "8TDZQjoIh84", "9fMDz7_eL30"], "math": ["xZWnYeNi55k", "S_65uGnvzm0", "ZZGllOeLjKE", "qcuO1iKg7m8", "ToIb0P_CBkY", "ICQqDoaNHkM", "HA5zhQhPZgA", "rbVcneU9XGg", "RLfcmD7cgcw", "3PHcbkGnuvU"], "applied": ["pjLJLs8lBOE", "7Qs-jwCiW24", "gPWoi1gf0bw", "22RyaiwdKGw", "p5mxnVnirSA", "CGU9Y5MhF3k", "OzaPmGHu040", "fu_r0c4u6K4", "ea3iP5rGY1A", "7FcrXyMGH7M"], "physics": ["1kbwrFT07tE", "Bmq0rPszJpw", "p6-BOVt_gbQ", "K3H_8YylC6o", "AWMXztQh_1w", "smXHcNVN374", "dUKm8sgeTfs", "Ip4TBn7AcI4", "gjeEmynvFeY", "YjE-gAotpGc"], "chemistry": ["iMX9zOUZrmE", "hYJueqoqcIo", "vNIU8O8OEfc", "HJPnXZ-VTHk", "DY9428ZagVA", "MAKCKerupiU", "TXc9KDPfFp4", "43LHqM2qjAM", "iPCd6mWapXo", "e9eLyUsQOrE"], "biology": ["1XZWr9WH0eA", "am-ASrDZCw8", "iIVoKG2RNMw", "SuWiQFfJIyM", "BR2n_fZaj_0", "5_hlzUb3ePk", "xrfKZprDxV8", "qDcd9yvJ_u4", "-KOzqZj2CBg", "454z9eMRdXo"]};
-function playGuideVideo(id,idx){
+function playGuideVideo(id,idx,targetId){
   var vid=(GUIDE_VIDEOS[id]||[])[idx]; if(!vid) return;
   var sub=subjectById(id);
-  var gp=$("guidePlayer-"+id)||$("guidePlayer"); if(!gp) return; gp.innerHTML='<div class="card" style="box-shadow:none"><h2>🎬 حل النموذج '+GUIDE_WORDS[idx]+' — '+esc(sub.name)+' 2026</h2>'+
+  var gp=(targetId&&$(targetId))||$("guidePlayer-"+id)||$("guidePlayer"); if(!gp) return; gp.innerHTML='<div class="card" style="box-shadow:none"><h2>🎬 حل النموذج '+GUIDE_WORDS[idx]+' — '+esc(sub.name)+' 2026</h2>'+
     '<div style="position:relative;padding-top:56.25%;margin-top:10px"><iframe src="https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div></div>';
   gp.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -6128,8 +6153,7 @@ function renderTransferredExam(){
     (qs.length?'<span class="q1-count">'+teNum(teState.idx+1)+' / '+teNum(qs.length)+'</span>':'<span></span>')+'</div>';
   if(!qs.length){
     var src=(typeof ARCHIVE_DIRECT!=="undefined"&&ARCHIVE_DIRECT[teState.id+"-"+teState.year+"-real0"])||"";
-    el.innerHTML=head+'<div class="q1-card"><p class="sub">الأسئلة لسه بتتراجع، افتح ورقة الامتحان:</p>'+
-      (src?'<div class="btnrow mt"><button class="btn small amber" onclick="openMinistryBook(\'امتحان '+(sub?esc(sub.name):"")+' '+teState.year+' بالإجابات\',\''+src+'\')">📝 افتح ورقة الامتحان بالإجابات</button></div>':'')+'</div>';
+    el.innerHTML=head+'<div class="q1-card"><p class="sub">الأسئلة لسه بتتراجع.</p></div>';
     return;
   }
   var q=qs[teState.idx], letters=["أ","ب","ج","د","هـ","و"];
@@ -6224,61 +6248,69 @@ function chipRow(el, items, current, attr){
     return '<button data-'+attr+'="'+it[0]+'" class="'+(String(current)===String(it[0])?"active":"")+'">'+it[1]+'</button>';
   }).join("");
 }
+function ex2ShortName(s){
+  var map={arabic:"العربي",english:"الإنجليزي",french:"الفرنساوي",physics:"الفيزياء",chemistry:"الكيمياء",
+    biology:"الأحياء",geology:"الجيولوجيا",history:"التاريخ",geography:"الجغرافيا",philosophy:"الفلسفة",
+    psychology:"علم النفس",math:"الرياضيات البحتة",applied:"الرياضيات التطبيقية",statistics:"الإحصاء",
+    religion:"الدين",national:"الوطنية",economics:"الاقتصاد",computer:"الحاسب"};
+  return map[s.id]||s.name;
+}
 function renderExams(){
-  renderGuideVideos(); renderExam2025(); renderExam2026();
   var f = state.examFilter;
-  chipRow("examSubjectFilters", [["all","كل المواد ("+SUBJECTS.length+")"]].concat(SUBJECTS.map(function(s){return [s.id,s.name];})), f.subject, "examsubj");
-  chipRow("examYearFilters", [["all","كل السنين"]].concat(EXAM_YEARS.map(function(y){return [y,y];})), f.year, "examyear");
-  document.querySelectorAll("[data-examsubj]").forEach(function(b){ b.addEventListener("click",function(){ f.subject=b.getAttribute("data-examsubj"); state.examLimit=30; renderExams(); }); });
-  document.querySelectorAll("[data-examyear]").forEach(function(b){ b.addEventListener("click",function(){ f.year=b.getAttribute("data-examyear"); state.examLimit=30; renderExams(); }); });
-
-  var all = examCatalog();
-  var doneCount = all.filter(function(e){ return state.examDone[e.id]; }).length;
-  var filtered = all.filter(function(e){
-    if(f.subject!=="all" && e.s.id!==f.subject) return false;
-    if(f.year!=="all" && String(e.year)!==String(f.year)) return false;
-    return true;
-  }).sort(function(a,b){
-    if(b.year!==a.year) return b.year-a.year;
-    if(a.priority!==b.priority) return a.priority-b.priority;
-    var am = a.s.branches.indexOf(state.branch)>-1 ? 0 : 1;
-    var bm = b.s.branches.indexOf(state.branch)>-1 ? 0 : 1;
-    if(am!==bm) return am-bm;
-    if(a.s.name!==b.s.name) return a.s.name<b.s.name ? -1 : 1;
-    return a.seq-b.seq;
+  var order=["physics","arabic","chemistry","biology","english","math","applied","history","geography","french","statistics","geology","philosophy","psychology","religion","national","economics"];
+  var subjects = SUBJECTS.filter(function(s){ return s.id!=="computer"; })
+    .sort(function(a,b){ return order.indexOf(a.id)-order.indexOf(b.id); });
+  if(!subjectById(f.subject) || f.subject==="computer") f.subject = "physics";
+  if(f.year!=="2026" && f.year!=="2025") f.year = "2026";
+  var sub = subjectById(f.subject), year = f.year;
+  $("examSubjectFilters").innerHTML = subjects.map(function(s){
+    return '<button data-examsubj="'+s.id+'" class="'+(s.id===f.subject?"active":"")+'">'+esc(ex2ShortName(s))+'</button>';
+  }).join("");
+  $("examYearFilters").innerHTML = ["2026","2025"].map(function(y){
+    return '<button data-examyear="'+y+'" class="'+(y===year?"active":"")+'">'+y+'</button>';
+  }).join("");
+  document.querySelectorAll("[data-examsubj]").forEach(function(b){
+    b.addEventListener("click",function(){ f.subject=b.getAttribute("data-examsubj"); renderExams(); });
   });
-  var scope = (f.subject==="all" ? "كل المواد" : subjectById(f.subject).name)+" · "+(f.year==="all" ? "كل السنين" : f.year);
-  $("examCount").textContent = filtered.length+" ورقة رسمية · "+scope+" · المهم الأول ★ · حللت "+doneCount;
-  $("examList").innerHTML = filtered.length ? filtered.slice(0, state.examLimit).map(function(e){
-    var typeName = EXAM_TYPES.filter(function(t){return t.id===e.type;})[0].name;
-    return '<div class="exam" style="--c:'+e.s.color+';--cs:'+e.s.soft+'">'+
-      '<div class="exam-year"><small>'+typeName+'</small>'+e.year+'</div>'+
-      '<div class="exam-main"><div class="exam-badges"><span class="imp-badge'+(e.important?"":" soft")+'">'+e.badge+'</span>'+
-      '<span class="type-badge">'+typeName+' · '+e.year+'</span>'+
-      (state.examDone[e.id] ? '<span class="type-badge done-badge">اتحل كامل ✓</span>' : '')+'</div>'+
-      '<b>'+e.label+'</b><div class="meta">'+(e.type==="guide" ? e.s.name+' · امتحان كامل على المادة كلها · نموذج استرشادي رسمي PDF من الوزارة · '+e.year : e.s.name+' · ورقة امتحان الوزارة الفعلية · '+e.year)+'</div>'+
-       (function(){ var op = officialPaper(e) || archivePaper(e);
-         return '<div class="imp-note">'+(op ? op.note : 'غير متاحة داخل التطبيق بعد — الوزارة لسه منشرتش نسختها الرسمية، ومش هنعرض نسخة ناقصة أو مخترعة.')+'</div></div>'+
-      '<div class="acts">'+(op
-        ? '<button class="btn small amber" onclick="openMinistryBook(\''+esc(e.label)+'\',\''+op.url+'\')">'+op.btn+'</button>'
-          +(op.extra||[]).map(function(x){ return '<button class="btn small ghost" onclick="openMinistryBook(\''+esc(e.label)+'\',\''+x.url+'\')">'+x.btn+'</button>'; }).join("")
-        : '<button class="btn small amber" disabled>غير متاحة داخل التطبيق بعد</button>')
-        +((e.type==="guide"&&e.year===2025&&typeof GUIDE2025_EXAMS!=="undefined"&&GUIDE2025_EXAMS[e.id]&&GUIDE2025_EXAMS[e.id].length)
-          ? '<button class="btn small" onclick="openGuide2025(\''+e.s.id+'\','+e.seq+')">📝 حل الأسئلة ('+GUIDE2025_EXAMS[e.id].length+')</button>' : '');
-       })()
-      +'<button class="btn small ghost" data-examdone="'+e.id+'">'+(state.examDone[e.id]?"علّمه كغير محلول":"علّمه كمحلول")+'</button></div></div>';
-  }).join("") + (filtered.length>state.examLimit ?
-    '<button class="btn ghost" id="examMore">عرض المزيد ('+(filtered.length-state.examLimit)+' امتحان باقي)</button>' : "")
-    : '<div class="card empty">مفيش امتحانات مطابقة. اختار «كل المواد» أو «كل السنين».</div>';
-  var moreBtn = $("examMore");
-  if(moreBtn) moreBtn.addEventListener("click", function(){ state.examLimit += 30; renderExams(); });
-  document.querySelectorAll("[data-examdone]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id = b.getAttribute("data-examdone");
-      state.examDone[id] = !state.examDone[id]; renderExams();
-      toast(state.examDone[id] ? "اتسجل كمحلول، أحسنت" : "رجع لغير المحلول");
+  document.querySelectorAll("[data-examyear]").forEach(function(b){
+    b.addEventListener("click",function(){ f.year=b.getAttribute("data-examyear"); renderExams(); });
+  });
+  var items = [];
+  if(TRANSFERRED_EXAMS[sub.id+"-"+year] && TRANSFERRED_EXAMS[sub.id+"-"+year].length){
+    items.push({tag:"امتحان فعلي · الدور الأول", solve:"openTransferredExam('"+sub.id+"',"+year+")"});
+  }
+  if(year==="2026" && GUIDE_VIDEOS[sub.id]){
+    GUIDE_VIDEOS[sub.id].forEach(function(v,i){
+      items.push({tag:"استرشادي · نموذج "+(i+1), video:i});
     });
-  });
+  }
+  if(year==="2025"){
+    for(var g=0; g<12; g++){
+      var key=sub.id+"-2025-guide"+(g+1);
+      if(GUIDE2025_EXAMS[key] && GUIDE2025_EXAMS[key].length){
+        items.push({tag:"استرشادي · نموذج "+(g+1), solve:"openGuide2025('"+sub.id+"',"+g+")"});
+      }
+    }
+  }
+  var playSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  $("examList").innerHTML = items.length ? items.map(function(it,i){
+    var pid="ex2player-"+sub.id+"-"+year+"-"+i;
+    var actions="";
+    if(it.solve){
+      actions += '<button class="ex2-solve" onclick="'+it.solve+'">حل الأسئلة</button>';
+    } else {
+      actions += '<button class="ex2-solve" onclick="playGuideVideo(\''+sub.id+'\','+it.video+',\''+pid+'\')">شوف فيديو الحل</button>';
+    }
+    if(it.video!==undefined){
+      actions += '<button class="ex2-play" aria-label="فيديو الحل" onclick="playGuideVideo(\''+sub.id+'\','+it.video+',\''+pid+'\')">'+playSvg+'</button>'
+        + '<span class="ex2-vlabel">فيديو الحل</span>';
+    }
+    return '<div class="ex2-item"><span class="ex2-dot"></span>'
+      + '<div class="ex2-tag">'+esc(it.tag)+'</div>'
+      + '<div class="ex2-name">'+esc(ex2ShortName(sub))+' '+year+'</div>'
+      + '<div class="ex2-actions">'+actions+'</div>'
+      + '<div class="ex2-player" id="'+pid+'"></div></div>';
+  }).join("") : '<div class="ex2-empty">لسه مفيش أسئلة تفاعلية للمادة دي.</div>';
 }
 
 /* ---------- Full exam paper ---------- */
