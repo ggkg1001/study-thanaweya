@@ -352,7 +352,12 @@ async function listen(scope){
  render();renderDeviceAlerts();
  $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');
  if(errors.length){
-  const expDenied=role==='owner'&&errors.some(e=>e.collection.startsWith('exp')&&e.code==='PERMISSION_DENIED');
+  /* «القواعد مش منشورة» بس لو كل الأقسام التجريبية اترفضت.
+     لو قسم واحد بس اترفض والباقي شغال، القواعد منشورة
+     والمشكلة في القسم ده نفسه، فنسميه بالاسم. */
+  const expJobs=jobs.filter(j=>j[0].startsWith('exp'));
+  const expDenied=role==='owner'&&expJobs.length>1&&
+    expJobs.every(j=>errors.some(e=>e.collection===j[0]&&e.code==='PERMISSION_DENIED'));
   showAlert(expDenied?'القواعد الجديدة مش منشورة في Firebase.':'ما اتحدّثش: '+errors.map(e=>e.label+' ('+e.code+')').join('، ')+'.','listen');
   $('status').textContent='فيه جزء ما اتحدّثش.';
  }else clearAlert('listen');
