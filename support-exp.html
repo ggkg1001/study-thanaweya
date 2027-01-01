@@ -1,0 +1,866 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دعم قمة</title>
+<style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tabs button{flex:1 1 28%}.tabs button{flex:1;background:#eeeaff;color:#342a7a}.tabs button.on{background:#4f46c8;color:#fff}select{border:1.5px solid #d9d2f5;border-radius:12px;padding:10px;font:inherit;background:#fff}.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.acts button{padding:9px 12px}.danger{background:#be123c}.warnb{background:#d97706}#status{font-weight:800;margin:10px 0}#alert{display:none;background:#fff1f2;border:1.5px solid #fda4af;color:#881337;border-radius:12px;padding:11px 13px;margin:10px 0;font-weight:700;line-height:1.7;white-space:pre-wrap}#counts{margin:6px 0}.tplrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eeeaff}label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:700}label.chk input{width:auto;margin:0}</style></head>
+<body><main><h1>دعم قمة</h1><div id="status">جاري التحميل…</div><div id="alert" role="alert"></div>
+<section id="login" class="card"><p>اكتب كود التفعيل بتاعك.</p><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="كود التفعيل"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود أو نص المشكلة أو الحالة (مستني / اترد)" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">فعّل تنبيه المشاكل الجديدة</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="list"></div></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
+const FS='https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents';
+let rows=[],reports=[],mods=[],tab='problems',userCount=null,statsData=null,statsLoading=false,entering=false,poll=null,listenSeq=0,alertSource='',lastAuto=0;
+const lastLoad={users:0,reports:0,moderation:0,expTeachers:0,expAssistants:0,expBroadcasts:0,expTesters:0};
+const tabCollection={problems:'users',reports:'reports',restricted:'moderation',teachers:'expTeachers',assistants:'expAssistants',broadcast:'expBroadcasts',testers:'expTesters'};
+const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAssistants:false,expBroadcasts:false,expTesters:false};
+const drafts={},sending=new Set();
+let bcTitle='',bcBody='',bcSending=false; /* مسودة الإشعار العام (تجريبي) */
+let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null,myName='';
+let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
+function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function clearAlert(source){if(source&&alertSource!==source)return;alertSource='';$('alert').style.display='none';$('alert').textContent=''}
+function showAlert(text,source){alertSource=source||'action';const a=$('alert');a.textContent=text;a.style.display='block'}
+/* أي خطأ بيبان هنا على طول، ومبيتمسحش اللي اتحمّل قبل كده. */
+function fail(e,context){
+ console.error(e);const c=(e&&e.code)||'';
+ const isLogin=(context||'').includes('الدخول');
+ const msg=
+  c==='replies-full'?'وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد رقم 51. لو الطالب محتاج يكمل يفتح تذكرة جديدة.':
+  c==='PERMISSION_DENIED'||c==='permission-denied'?(isLogin?'الكود غلط، أو قواعد الأمان لسه ما اتنشرتش في Firebase، أو صاحب الدعم متسجل بحساب تاني.':'القواعد رفضت العملية (PERMISSION_DENIED). الأسباب المحتملة: وصلت لحد مسموح (زي 50 رد على التذكرة)، أو قواعد v65 لسه ما اتنشرتش، أو جلستك مش صاحب الدعم. حدّث الصفحة وشوف الحالة قبل ما تعيد المحاولة.'):
+  c==='RESOURCE_EXHAUSTED'?'حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED). استنى لبكرة، وقلّل التحديث اليدوي.':
+  c==='UNAUTHENTICATED'?'جلستك انتهت. اخرج وادخل بالكود تاني.':
+  c==='FAILED_PRECONDITION'?'المستند اتعدّل أثناء ما كنت بتبعت. حدّث الصفحة وجرّب تاني.':
+  c==='INVALID_ARGUMENT'?'البيانات اللي اتبعتت مش مطابقة لشكل القواعد (INVALID_ARGUMENT). حدّث الصفحة وجرّب تاني.':
+  c==='TOO_MANY_ATTEMPTS_TRY_LATER'?'محاولات كتير. استنى شوية وجرّب تاني.':
+  c==='network'?'النت بيقطع. جرّب تاني.':
+  c==='notfound'?'التذكرة دي مش موجودة دلوقتي، حدّث الصفحة وجرّب تاني.':
+  c==='duplicate-ticket'?'فيه أكتر من تذكرة بنفس الكود والتوقيت، الرد مبعتش عشان ميروحش لغلط.':
+  c==='assistant-stopped'?'حساب المساعد ده موقوف أو اتشال من محمد، فالدخول اترفض.':
+  'حصلت مشكلة'+(c?' ('+c+')':'')+'، جرّب تاني.';
+ $('status').textContent=msg;
+ showAlert((context?context+': ':'')+msg+'\nاللي كان ظاهر قدامك لسه موجود ومتمسحش. ('+new Date().toLocaleTimeString('ar-EG')+')','action');
+}
+async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* إعادة المحاولة للقراءة بس. الكتابة (رد/تحذير/حظر) مبتتعادش لوحدها
+   عشان متتبعتش مرتين لو الرد ضاع في النت. */
+async function req(url,opts={},tries=4){
+ const method=(opts.method||'GET').toUpperCase();
+ const retryable=opts.retryable===true||method==='GET';
+ const max=retryable?tries:1;
+ let last;
+ for(let i=0;i<max;i++){
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
+  try{
+   const {retryable:_r,...fetchOpts}=opts;
+   const r=await fetch(url,{...fetchOpts,signal:ctl.signal,cache:'no-store'});
+   clearTimeout(timer);
+   let d={};try{d=await r.json()}catch(_){}
+   if(r.ok)return d;
+   const code=(d.error&&(d.error.status||d.error.message))||('http-'+r.status);
+   if(r.status>=500&&i<max-1){await sleep(800*(i+1));continue}
+   throw {code:String(code).split(' :')[0],message:(d.error&&d.error.message)||''};
+  }catch(e){clearTimeout(timer);last=e;if(e&&e.code&&!/^http-5/.test(e.code))throw e;if(i<max-1)await sleep(800*(i+1))}
+ }
+ throw {code:'network'};
+}
+function saveSession(d){try{localStorage.setItem('qimmaSupportSession',JSON.stringify({idToken:d.idToken,refreshToken:d.refreshToken,uid:d.localId||d.user_id,exp:Date.now()+((+d.expiresIn||3600)-120)*1000}))}catch(_){}}
+function session(){try{return JSON.parse(localStorage.getItem('qimmaSupportSession')||'null')}catch(_){return null}}
+async function token(){
+ const s=session();if(!s)throw {code:'no-session'};
+ if(s.exp>Date.now())return s;
+ const d=await req('https://securetoken.googleapis.com/v1/token?key='+API_KEY,{method:'POST',retryable:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.refreshToken)});
+ const n={idToken:d.id_token,refreshToken:d.refresh_token,uid:d.user_id,role:s.role||'owner',name:s.name||'',perms:s.perms||null,exp:Date.now()+((+d.expires_in||3600)-120)*1000};
+ try{localStorage.setItem('qimmaSupportSession',JSON.stringify(n))}catch(_){}
+ return n;
+}
+async function fs(path,opts={}){
+ const s=await token();
+ return req(FS+path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.idToken,...(opts.headers||{})}});
+}
+/* قراءة المجموعة كلها صفحة صفحة لحد ما nextPageToken يخلص.
+   مفيش حد صامت: يا كل الصفحات يا خطأ باين. */
+async function listAll(collection,mask){
+ const docs=[];const seenTokens=new Set();let pageToken='';
+ for(;;){
+  let path='/'+collection+'?pageSize=300';
+  if(mask)path+='&mask.fieldPaths='+mask.join('&mask.fieldPaths=');
+  if(pageToken)path+='&pageToken='+encodeURIComponent(pageToken);
+  const d=await fs(path);
+  (d.documents||[]).forEach(doc=>docs.push(doc));
+  pageToken=d.nextPageToken||'';
+  if(!pageToken)return docs;
+  if(seenTokens.has(pageToken))throw {code:'bad-page-token'};
+  seenTokens.add(pageToken);
+ }
+}
+function dec(v){
+ if(!v||typeof v!=='object')return null;
+ if('stringValue'in v)return v.stringValue;
+ if('integerValue'in v)return +v.integerValue;
+ if('doubleValue'in v)return +v.doubleValue;
+ if('booleanValue'in v)return v.booleanValue;
+ if('timestampValue'in v)return Date.parse(v.timestampValue);
+ if('nullValue'in v)return null;
+ if('arrayValue'in v)return (v.arrayValue.values||[]).map(dec);
+ if('mapValue'in v){const o={};for(const k in (v.mapValue.fields||{}))o[k]=dec(v.mapValue.fields[k]);return o}
+ return null;
+}
+function enc(v){
+ if(v===null||v===undefined)return {nullValue:null};
+ if(typeof v==='string')return {stringValue:v};
+ if(typeof v==='boolean')return {booleanValue:v};
+ if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+ if(Array.isArray(v))return {arrayValue:{values:v.map(enc)}};
+ const f={};for(const k in v)f[k]=enc(v[k]);return {mapValue:{fields:f}};
+}
+async function enter(){
+ if(entering)return;
+ const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
+ if(!code){$('status').textContent='اكتب كود التفعيل الأول.';return}
+ entering=true;$('enter').disabled=true;$('status').textContent='جاري الدخول…';clearAlert();
+ try{
+  /* كود المساعد الأول: حسابه معمول مسبقًا من محمد، فتسجيل دخول بس
+     من غير إنشاء. لو نجح يبقى مساعد، ولو فشل نجرّب كود المالك. */
+  const asst=await tryAssistantEnter(code);
+  if(asst){$('code').value='';await openApp();return}
+  const codeHash=await sha256Hex(code);
+  const email='qimma-support-v2-'+codeHash.slice(0,32)+'@study-thanaweya.firebaseapp.com';
+  const password='Qp!'+(await sha256Hex('qimma-support-password:'+code)).slice(0,40);
+  const authUrl=a=>'https://identitytoolkit.googleapis.com/v1/accounts:'+a+'?key='+API_KEY;
+  const body=JSON.stringify({email,password,returnSecureToken:true});
+  let d;
+  try{d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body})}
+  catch(e){
+   if(e.code==='INVALID_LOGIN_CREDENTIALS'||e.code==='EMAIL_NOT_FOUND'||e.code==='INVALID_PASSWORD'){
+    try{d=await req(authUrl('signUp'),{method:'POST',headers:{'Content-Type':'application/json'},body})}
+    catch(e2){if(e2.code==='EMAIL_EXISTS')throw {code:'PERMISSION_DENIED'};throw e2}
+   }else throw e;
+  }
+  saveSession({...d});try{const sv=session();sv.role='owner';localStorage.setItem('qimmaSupportSession',JSON.stringify(sv))}catch(_){}
+  const mask='?updateMask.fieldPaths=uid&updateMask.fieldPaths=codeHash&updateMask.fieldPaths=setupCode&updateMask.fieldPaths=updatedAt';
+  await fs('/admins/owner'+mask,{method:'PATCH',body:JSON.stringify({fields:{uid:enc(d.localId),codeHash:enc(codeHash),setupCode:enc(code),updatedAt:enc(Date.now())}})});
+  await fs('/admins/owner'+mask,{method:'PATCH',body:JSON.stringify({fields:{uid:enc(d.localId),codeHash:enc(codeHash),updatedAt:enc(Date.now())}})});
+  $('code').value='';
+  await openApp();
+ }catch(e){try{localStorage.removeItem('qimmaSupportSession')}catch(_){}show('login');fail(e,'الدخول ما كملش')}
+ finally{entering=false;$('enter').disabled=false}
+}
+async function openApp(){
+ const s=session();if(!s)throw {code:'no-session'};
+ if(s.role==='assistant'){
+  /* الصلاحيات وحالة الإيقاف بتتقرا من السيرفر كل فتح، مش من الجهاز */
+  const d=await fs('/expAssistants/'+encodeURIComponent(s.uid));
+  const f=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]));
+  if(f.active!==true)throw {code:'assistant-stopped'};
+  role='assistant';myName=f.name||'مساعد';myPerms=f.perms||{};
+  try{s.name=myName;s.perms=myPerms;localStorage.setItem('qimmaSupportSession',JSON.stringify(s))}catch(_){}
+ }else{
+  const d=await fs('/admins/owner');
+  if(!d.fields||dec(d.fields.uid)!==s.uid)throw {code:'PERMISSION_DENIED'};
+  role='owner';myName='';myPerms=null;
+ }
+ applyRoleUI();
+ show('app');$('status').textContent=role==='assistant'?('أهلًا بيك يا '+myName+' في دعم قمة'):'أهلًا بيك في دعم قمة';$('list').innerHTML='<div class="card">جاري تحميل رسايل الدعم…</div>';
+ await listen('all');lastAuto=Date.now();
+ if(poll)clearInterval(poll);poll=setInterval(autoRefresh,30000);
+}
+/* تحديث تلقائي خفيف حماية لحصّة Firebase: كل دقيقتين للتبويب
+   المفتوح بس، وبيقف تمامًا والصفحة مخفية. التحديث اليدوي بيجيب الكل. */
+function autoRefresh(){
+ if(tab==='stats'||!session()||$('app').classList.contains('hidden'))return;
+ if(document.hidden&&!notifyEnabled)return; /* التنبيه شغال: نفحص المشاكل حتى والصفحة في الخلفية */
+ if(Date.now()-lastAuto<120000)return;
+ lastAuto=Date.now();listen(document.hidden?'users':tabCollection[tab]);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)autoRefresh();
+});
+async function listen(scope){
+ const seq=++listenSeq;
+ const allJobs=[
+  ['users','المشاكل',docs=>{
+    userCount=docs.length;
+    const next=[];
+    docs.forEach(doc=>{const f=doc.fields||{},uid=doc.name.split('/').pop(),name=dec(f.name)||'طالب';
+     (dec(f.supportTickets)||[]).forEach(t=>next.push({uid,name,ticket:t}))});
+    next.sort((a,b)=>(b.ticket.createdAt||0)-(a.ticket.createdAt||0));
+    rows=next;checkNewProblems(next);
+  }],
+  ['reports','البلاغات',docs=>{
+    reports=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    reports.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }],
+  ['moderation','المقيدين',docs=>{
+    mods=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+  }],
+  /* أقسام الإدارة مربوطة بنفس مجموعات البرنامج التجريبي:
+     expTeachers (موافقة المدرسين) وexpAssistants (المساعدين)
+     وexpBroadcasts (الإشعار العام) — للمالك بس. */
+  ['expTeachers','المدرسين',docs=>{
+    teachers=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    teachers.sort((a,b)=>((a.status==='pending'?0:1)-(b.status==='pending'?0:1))||((b.createdAt||0)-(a.createdAt||0)));
+  }],
+  ['expAssistants','المساعدين',docs=>{
+    assistants=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    assistants.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  }],
+  ['expTesters','المختبرين',docs=>{
+    testers=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    testers.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  }],
+  ['expBroadcasts','الإشعارات العامة',docs=>{
+    broadcasts=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+    broadcasts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }]
+ ];
+ const allowedJobs=role==='owner'?allJobs:allJobs.filter(j=>
+  (j[0]==='users'&&myPerms&&myPerms.problems)||
+  (j[0]==='reports'&&myPerms&&myPerms.reports)||
+  (j[0]==='moderation'&&myPerms&&myPerms.moderation));
+ const jobs=(!scope||scope==='all')?allowedJobs:allowedJobs.filter(j=>j[0]===scope);
+ const results=await Promise.allSettled(jobs.map(([collection])=>
+  listAll(collection,collection==='users'?['name','supportTickets']:null)));
+ if(seq!==listenSeq)return; /* تحديث أحدث بدأ، القديم ميكتبش فوقه */
+ const errors=[];
+ results.forEach((r,i)=>{
+  const [collection,label,apply]=jobs[i];
+  if(r.status==='fulfilled'){apply(r.value);loaded[collection]=true;lastLoad[collection]=Date.now()}
+  else errors.push(label+' ('+((r.reason&&r.reason.code)||'خطأ')+')');
+ });
+ render();
+ $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')+
+  ' · المشاكل: '+rows.length+' · البلاغات: '+reports.length+' · سجلات التقييد: '+mods.length+
+  ' · تحديث تلقائي كل دقيقتين للتبويب المفتوح وبيقف والصفحة مخفية، ودوس «تحديث» للكل';
+ if(errors.length){
+  showAlert('التحديث ما كملش في: '+errors.join('، ')+'.\nاللي ظاهر دلوقتي هو آخر نسخة وصلت، ومفيش حاجة اتمسحت. دوس تحديث تاني.','listen');
+  $('status').textContent='فيه جزء ما اتحدّثش، شوف التنبيه اللي فوق.';
+ }else clearAlert('listen');
+}
+async function patchDoc(path,fields){
+ const mask='?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');
+ return fs(path+mask,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,enc(v)]))})});
+}
+async function setMod(uid,name,status,until,reason){
+ await patchDoc('/moderation/'+encodeURIComponent(uid),{name:name||'طالب',status,until:until||0,reason:reason||'',updatedAt:Date.now()});
+}
+async function warnUser(uid,text){
+ await fs('/users/'+encodeURIComponent(uid)+'/notifications',{method:'POST',body:JSON.stringify({fields:{title:enc('تحذير من دعم قمة'),text:enc(text),type:enc('warning'),at:enc(Date.now())}})});
+}
+window.actMod=async(uid,name,act)=>{
+ let partial='';
+ try{
+  clearAlert();
+  if(act==='warn'){const t=prompt('اكتب التحذير اللي هيوصل للطالب في الإشعارات:');if(!t)return;await warnUser(uid,t);$('status').textContent='التحذير وصل للطالب في إشعاراته.'}
+  else if(act==='free'){await setMod(uid,name,'free',0,'');$('status').textContent='اتشال التقييد.'}
+  else if(act==='ban'||act==='60'||act==='1440'||act==='10080'){
+   const mins=act==='ban'?0:+act;
+   if(act==='ban'&&!confirm('تحظر '+name+' من الشات خالص؟'))return;
+   if(act==='ban')await setMod(uid,name,'banned',0,'manual');
+   else await setMod(uid,name,'restricted',Date.now()+mins*60000,'manual');
+   /* التقييد اتطبق خلاص؛ لو الإشعار فشل نقول كده بالظبط من غير ما نوهم إنه ما اتطبقش */
+   try{
+    await warnUser(uid,act==='ban'?'اتحظرت من شات الورك سبيس.':'اتقيدت من شات الورك سبيس لحد '+new Date(Date.now()+mins*60000).toLocaleString('ar-EG')+'.');
+    $('status').textContent=act==='ban'?'اتحظر من الشات ووصل له إشعار.':'اتقيد ووصل له إشعار.';
+   }catch(e){
+    partial='التقييد اتطبق، لكن إشعار الطالب فشل ('+((e&&e.code)||'خطأ')+'). متدوسش تقييد تاني؛ ابعت التحذير من زرار «ابعت تحذير» لو عايز.';
+   }
+  }
+  await listen('moderation');
+  if(partial){showAlert(partial,'action');$('status').textContent='التقييد اتطبق، بس إشعار التحذير ما وصلش.'}
+ }catch(e){fail(e,'إجراء التقييد ما كملش')}
+};
+window.reviewReport=async id=>{try{clearAlert();await patchDoc('/reports/'+encodeURIComponent(id),{status:'reviewed'});$('status').textContent='البلاغ اتعلّم إنه اتراجع.';await listen('reports')}catch(e){fail(e,'تعليم البلاغ ما كملش')}};
+function modActs(uid,name){
+ const u=encodeURIComponent(uid),n=encodeURIComponent(name||'طالب');
+ const b=(act,label,cls='')=>`<button class="${cls}" onclick="actMod(decodeURIComponent('${u}'),decodeURIComponent('${n}'),'${act}')">${label}</button>`;
+ return `<div class="acts">${b('60','تقييد ساعة')}${b('1440','تقييد يوم')}${b('10080','تقييد أسبوع')}${b('ban','حظر خالص','danger')}${b('free','فك التقييد','alt')}${b('warn','ابعت تحذير','warnb')}</div>`;
+}
+$('enter').onclick=enter;
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+$('retry').onclick=()=>location.reload();
+$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت. اكتب الكود عشان تدخل تاني.'};
+$('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
+$('search').oninput=render;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
+const ticketKey=r=>r.uid+'|'+(r.ticket.code||'')+'|'+(r.ticket.createdAt||'');
+function captureDrafts(){
+ document.querySelectorAll('textarea[data-draft]').forEach(t=>{drafts[t.dataset.draft]=t.value});
+}
+
+
+/* ===== بحث: تطبيع عربي بسيط (ة/ه، ي/ى، همزات، تشكيل) ===== */
+const norm=s=>String(s??'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
+ .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const matchesQ=(q,...parts)=>!q||norm(parts.join(' ')).includes(norm(q));
+
+/* ===== ردود جاهزة (محفوظة على الجهاز ده بس) ===== */
+const TPL_KEY='qimmaSupportTemplates';
+const TPL_DEFAULTS=[
+ {title:'ترحيب وطلب تفاصيل',text:'أهلًا {الاسم}، وصلتنا مشكلتك. ممكن تبعت تفاصيل أكتر أو صورة للشاشة اللي ظهرت فيها المشكلة عشان نقدر نساعدك بسرعة؟'},
+ {title:'اتصلحت، جرّب تاني',text:'أهلًا {الاسم}، المشكلة اتصلحت. حدّث التطبيق وجرّب تاني، ولو لسه موجودة رد علينا هنا.'},
+ {title:'حدّث التطبيق',text:'أهلًا {الاسم}، جرّب تحدّث التطبيق لآخر نسخة وافتحه تاني. لو المشكلة فضلت موجودة ابعتلنا صورة منها.'},
+ {title:'قيد المراجعة',text:'أهلًا {الاسم}، استلمنا مشكلتك وهي قيد المراجعة دلوقتي، وهنرد عليك هنا أول ما نوصل لحل.'},
+ {title:'شكر وإغلاق',text:'شكرًا لتواصلك معانا يا {الاسم}. لو احتجت أي حاجة تانية ابعتلنا في أي وقت.'}
+];
+function loadTemplates(){
+ try{const raw=localStorage.getItem(TPL_KEY);
+  if(raw===null)return TPL_DEFAULTS.slice();
+  const arr=JSON.parse(raw);
+  return Array.isArray(arr)?arr.filter(t=>t&&t.title&&t.text):[];
+ }catch(_){return TPL_DEFAULTS.slice()}
+}
+function saveTemplates(arr){try{localStorage.setItem(TPL_KEY,JSON.stringify(arr))}catch(_){}}
+window.applyTemplate=(sel,i)=>{
+ const t=loadTemplates()[+sel.value];sel.value='';
+ if(!t)return;
+ const r=window._data&&window._data[i];if(!r)return;
+ const ta=$('reply-'+i);if(!ta)return;
+ const text=t.text.split('{الاسم}').join(r.name||'طالب');
+ if(ta.value.trim()&&ta.value.trim()!==text&&!confirm('خانة الرد فيها كلام مكتوب. نستبدله بالرد الجاهز؟'))return;
+ ta.value=text;drafts[ticketKey(r)]=text;ta.focus();
+};
+window.addTemplate=()=>{
+ const title=($('tpl-title').value||'').trim(),text=($('tpl-text').value||'').trim();
+ if(!title||!text){$('status').textContent='اكتب عنوان الرد الجاهز ونصه الأول.';return}
+ const arr=loadTemplates();arr.push({title:title.slice(0,60),text:text.slice(0,1500)});
+ saveTemplates(arr);tplTitle='';tplText='';
+ $('status').textContent='الرد الجاهز اتحفظ على الجهاز ده.';render();
+};
+window.delTemplate=idx=>{
+ const arr=loadTemplates();const t=arr[idx];if(!t)return;
+ if(!confirm('تمسح الرد الجاهز «'+t.title+'»؟'))return;
+ arr.splice(idx,1);saveTemplates(arr);render();
+};
+function renderTemplatesManager(){
+ const arr=loadTemplates();
+ return '<div class="card"><b>الردود الجاهزة</b>'
+  +'<div class="muted" style="margin:6px 0">اختار رد جاهز من القائمة اللي تحت كل مشكلة فيتملى في خانة الرد وتقدر تعدّله قبل الإرسال. اكتب {الاسم} في النص وهيتبدل باسم الطالب. القوالب محفوظة على الجهاز ده بس.</div>'
+  +(arr.length?arr.map((t,i)=>'<div class="tplrow"><b>'+esc(t.title)+'</b><span class="muted" style="flex:1">'+esc(t.text.slice(0,80))+(t.text.length>80?'…':'')+'</span><button class="alt" onclick="delTemplate('+i+')">مسح</button></div>').join(''):'<div class="muted">مفيش ردود جاهزة دلوقتي، ضيف واحد تحت.</div>')
+  +'<input id="tpl-title" maxlength="60" placeholder="عنوان الرد الجاهز" value="'+esc(tplTitle)+'">'
+  +'<textarea id="tpl-text" maxlength="1500" placeholder="نص الرد الجاهز — مثال: أهلًا {الاسم}، …">'+esc(tplText)+'</textarea>'
+  +'<button class="alt" onclick="addTemplate()">ضيف رد جاهز</button></div>';
+}
+
+/* ===== تنبيه مشكلة جديدة: إشعار متصفح + صوت + عنوان بيومض =====
+   بيشتغل بس بعد ما محمد يدوس الزرار ويوافق على إذن الإشعارات.
+   أول تحميل بيبقى خط أساس (مفيش تنبيه على القديم)، وأي تذكرة
+   جديدة بعد كده بتنبّه. الفحص مع التحديث التلقائي كل دقيقتين
+   أو التحديث اليدوي، وحتى والصفحة في الخلفية لو التنبيه شغال. */
+let notifyEnabled=false,knownTickets=null,audioCtx=null,titleTimer=null;
+const ORIG_TITLE=document.title;
+function notifyUI(){
+ const b=$('notifyBtn');if(!b)return;
+ b.textContent=notifyEnabled?'تنبيه المشاكل الجديدة: شغال (دوس للإيقاف)':'فعّل تنبيه المشاكل الجديدة';
+ $('notifyState').textContent=notifyEnabled?'هيوصلك إشعار وصوت وعنوان بيومض لما تيجي مشكلة جديدة والصفحة مفتوحة.':'';
+}
+function beep(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=880;g.gain.value=0.12;
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start();o.stop(audioCtx.currentTime+0.35);
+ }catch(_){}
+}
+function startTitleFlash(){
+ stopTitleFlash();let on=false;
+ titleTimer=setInterval(()=>{on=!on;document.title=on?'🔔 مشكلة جديدة — دعم قمة':ORIG_TITLE},900);
+}
+function stopTitleFlash(){if(titleTimer)clearInterval(titleTimer);titleTimer=null;document.title=ORIG_TITLE}
+window.addEventListener('focus',stopTitleFlash);
+document.addEventListener('click',()=>{if(!document.hidden)stopTitleFlash()});
+function alertNewProblem(r){
+ $('status').textContent='مشكلة جديدة من '+r.name+': '+String(r.ticket.message||'').slice(0,80);
+ beep();startTitleFlash();
+ try{
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+   const n=new Notification('مشكلة جديدة في دعم قمة',{body:r.name+': '+String(r.ticket.message||'').slice(0,120),tag:'qimma-'+ticketKey(r)});
+   n.onclick=()=>{window.focus();stopTitleFlash()};
+  }
+ }catch(_){}
+}
+function checkNewProblems(next){
+ const keys=next.map(ticketKey);
+ if(knownTickets===null){knownTickets=new Set(keys);return} /* خط الأساس */
+ const fresh=next.filter(r=>!knownTickets.has(ticketKey(r))&&r.ticket.status!=='answered');
+ keys.forEach(k=>knownTickets.add(k));
+ if(notifyEnabled&&fresh.length)alertNewProblem(fresh[0]);
+}
+async function toggleNotify(){
+ if(notifyEnabled){
+  notifyEnabled=false;stopTitleFlash();
+  try{localStorage.setItem('qimmaSupportNotify','0')}catch(_){}
+  notifyUI();return;
+ }
+ if(typeof Notification!=='undefined'&&Notification.permission==='default'){
+  try{await Notification.requestPermission()}catch(_){}
+ }
+ if(typeof Notification!=='undefined'&&Notification.permission==='denied'){
+  $('notifyState').textContent='المتصفح رافض الإشعارات للصفحة دي. فعّلها من إعدادات الموقع في المتصفح، ولحد ما تعمل كده التنبيه هيبقى صوت وعنوان بيومض بس.';
+ }
+ notifyEnabled=true;
+ try{localStorage.setItem('qimmaSupportNotify','1')}catch(_){}
+ beep(); /* تجربة صوت وتفعيل الصوت بدوسة المستخدم */
+ notifyUI();
+}
+$('notifyBtn').onclick=toggleNotify;
+try{
+ if(localStorage.getItem('qimmaSupportNotify')==='1'&&
+    (typeof Notification==='undefined'||Notification.permission==='granted'))notifyEnabled=true;
+}catch(_){}
+notifyUI();
+
+/* ===== المساعدين: كل مساعد بكوده وصلاحياته، ويتوقف لوحده =====
+   الصراحة: إخفاء التبويبات في الصفحة شكلي بس. الحماية الحقيقية
+   من قواعد Firestore المقترحة (exp-support-rules-addition.txt):
+   حساب Firebase لكل مساعد + مستند expAssistants/{uid} فيه
+   active والصلاحيات، والقواعد بتشيك عليهم في كل عملية، فالإيقاف
+   بيبقى فعلي من السيرفر. لحد ما القواعد تتنشر، المساعد يقدر
+   يدخل بالكود لكن قراءة المشاكل هتترفض (PERMISSION_DENIED)
+   لأن قواعد v65 الحالية للمالك بس.
+   إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
+   الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
+   يقدر يسبقه وينشئه بكلمة سر تانية. */
+const PERM_LABELS={problems:'المشاكل والرد عليها',reports:'البلاغات',moderation:'التقييد والتحذير'};
+async function assistantCreds(code){
+ const codeHash=await sha256Hex(code);
+ return {codeHash,
+  email:'qimma-assistant-v1-'+codeHash.slice(0,32)+'@study-thanaweya.firebaseapp.com',
+  password:'Qa!'+(await sha256Hex('qimma-assistant-password:'+code)).slice(0,40)};
+}
+async function tryAssistantEnter(code){
+ const {email,password}=await assistantCreds(code);
+ let d;
+ try{
+  d=await req('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+API_KEY,
+   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+ }catch(e){
+  if(e.code==='INVALID_LOGIN_CREDENTIALS'||e.code==='EMAIL_NOT_FOUND'||e.code==='INVALID_PASSWORD')return null;
+  throw e;
+ }
+ saveSession(d);
+ try{const sv=session();sv.role='assistant';localStorage.setItem('qimmaSupportSession',JSON.stringify(sv))}catch(_){}
+ /* openApp هيشيك active والصلاحيات من expAssistants، ولو موقوف هيرفض */
+ return true;
+}
+function applyRoleUI(){
+ const showTab=(name,on)=>{
+  const b=document.querySelector('[data-tab="'+name+'"]');
+  if(b)b.classList.toggle('hidden',!on);
+ };
+ if(role==='owner'){
+  ['problems','reports','restricted','stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,true));
+  return;
+ }
+ showTab('problems',!!(myPerms&&myPerms.problems));
+ showTab('reports',!!(myPerms&&myPerms.reports));
+ showTab('restricted',!!(myPerms&&myPerms.moderation));
+ /* دول للمالك بس دايمًا: إحصائيات، إشعار عام، مدرسين، مساعدين */
+ ['stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,false));
+ if(!document.querySelector('[data-tab="'+tab+'"]:not(.hidden)')){
+  tab=(myPerms&&myPerms.problems)?'problems':(myPerms&&myPerms.reports)?'reports':'restricted';
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
+ }
+}
+window.createAssistant=async btn=>{
+ const name=($('asst-name').value||'').trim();
+ const code=($('asst-code').value||'').trim().toUpperCase().replace(/\s+/g,'');
+ const perms={problems:$('asst-p-problems').checked,reports:$('asst-p-reports').checked,moderation:$('asst-p-moderation').checked};
+ asstName=name;asstCode=code;
+ if(!name){$('status').textContent='اكتب اسم المساعد الأول.';return}
+ if(code.length<8){$('status').textContent='كود المساعد لازم يكون 8 حروف/أرقام على الأقل، وكل مساعد بكود مختلف.';return}
+ if(!perms.problems&&!perms.reports&&!perms.moderation){$('status').textContent='اختار صلاحية واحدة على الأقل للمساعد.';return}
+ if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
+ try{
+  clearAlert();
+  const {codeHash,email,password}=await assistantCreds(code);
+  const authUrl=a=>'https://identitytoolkit.googleapis.com/v1/accounts:'+a+'?key='+API_KEY;
+  const body=JSON.stringify({email,password,returnSecureToken:true});
+  let d;
+  try{d=await req(authUrl('signUp'),{method:'POST',headers:{'Content-Type':'application/json'},body})}
+  catch(e){
+   if(e.code!=='EMAIL_EXISTS')throw e;
+   /* الكود ده اتعمل بيه حساب قبل كده: لو له مستند مساعد يبقى مكرر */
+   d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body});
+   if(assistants.some(a=>a.uid===d.localId))throw {code:'assistant-duplicate'};
+  }
+  await patchDoc('/expAssistants/'+encodeURIComponent(d.localId),
+   {name:name.slice(0,60),codeId:codeHash.slice(0,32),uid:d.localId,perms,active:true,createdAt:Date.now(),updatedAt:Date.now()});
+  asstName='';asstCode='';
+  $('status').textContent='المساعد «'+name+'» اتعمل. ابعتله الكود في مكان خاص، وهو يدخل بيه من نفس الصفحة دي.';
+  await listen('expAssistants');
+ }catch(e){
+  if(e&&e.code==='assistant-duplicate'){$('status').textContent='الكود ده مستخدم لمساعد موجود أصلًا. اختار كود مختلف لكل مساعد.';render()}
+  else fail(e,'إضافة المساعد ما كملتش');
+ }finally{if(btn){btn.disabled=false;btn.textContent='ضيف المساعد'}}
+};
+window.toggleAssistant=async(uid,active)=>{
+ try{
+  clearAlert();
+  await patchDoc('/expAssistants/'+encodeURIComponent(uid),{active,updatedAt:Date.now()});
+  $('status').textContent=active?'المساعد اتفعّل تاني.':'المساعد اتوقف. الإيقاف بيبقى فعلي من السيرفر بعد نشر القواعد المقترحة، وبيتطبق عليه هو بس من غير ما يأثر على باقي المساعدين.';
+  await listen('expAssistants');
+ }catch(e){fail(e,'تغيير حالة المساعد ما كملش')}
+};
+window.setAssistantPerm=async(uid,perm,on)=>{
+ const a=assistants.find(x=>x.uid===uid);if(!a)return;
+ const perms={problems:false,reports:false,moderation:false,...(a.perms||{}),[perm]:on};
+ try{
+  clearAlert();
+  await patchDoc('/expAssistants/'+encodeURIComponent(uid),{perms,updatedAt:Date.now()});
+  a.perms=perms;
+  $('status').textContent='صلاحيات «'+(a.name||'المساعد')+'» اتعدلت.';
+ }catch(e){fail(e,'تعديل الصلاحيات ما كملش');render()}
+};
+window.deleteAssistant=async(uid,name)=>{
+ if(!confirm('تمسح المساعد «'+name+'» خالص؟ كوده مش هيشتغل بعدها (بعد نشر القواعد).'))return;
+ try{
+  clearAlert();
+  await fs('/expAssistants/'+encodeURIComponent(uid),{method:'DELETE'});
+  $('status').textContent='المساعد اتمسح.';
+  await listen('expAssistants');
+ }catch(e){fail(e,'مسح المساعد ما كملش')}
+};
+function renderAssistants(){
+ const head='<div class="card"><b>المساعدين</b>'
+  +'<div class="muted" style="margin:6px 0">كل مساعد بكوده وصلاحياته لوحده، وتقدر توقف أي واحد من غير ما يأثر على الباقيين. المساعد يشوف ويرد بس حسب صلاحياته، ومش بيشوف إحصائيات ولا يبعت إشعار عام ولا يوافق على مدرسين ولا يدير مساعدين — دول ليك انت بس. '
+  +'بصراحة: إخفاء التبويبات هنا شكلي، والحماية الحقيقية والإيقاف الفعلي بييجوا من قواعد Firestore المقترحة (ملف exp-support-rules-addition.txt) بعد ما تنشرها؛ لحد ما تتنشر، المساعد هيدخل بالكود بس قراءة المشاكل هتترفض لأن القواعد الحالية للمالك بس.</div>'
+  +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
+  +'<input id="asst-code" placeholder="كود المساعد (8 حروف/أرقام على الأقل، مختلف لكل مساعد)" value="'+esc(asstCode)+'">'
+  +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+(k==='problems'?' checked':'')+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
+  +'<div class="acts"><button onclick="createAssistant(this)">ضيف المساعد</button></div></div>';
+ if(!loaded.expAssistants)return head+'<div class="card">المساعدين لسه ما اتحمّلوش، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد المساعدين لسه ما اتنشرتش.</div>';
+ if(!assistants.length)return head+'<div class="card">مفيش مساعدين لسه. ضيف أول مساعد من فوق.</div>';
+ return head+assistants.map(a=>{
+  const perms={problems:false,reports:false,moderation:false,...(a.perms||{})};
+  return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
+   +'<span class="badge '+(a.active?'ok':'')+'">'+(a.active?'شغال':'موقوف')+'</span></div>'
+   +'<div class="muted">اتعمل '+esc(when(a.createdAt))+'</div>'
+   +'<div class="row" style="margin:8px 0">'+Object.keys(PERM_LABELS).map(k=>
+     '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
+   +'<div class="acts"><button class="'+(a.active?'warnb':'')+'" onclick="toggleAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),'+(!a.active)+')">'+(a.active?'وقف المساعد ده':'فعّل المساعد ده')+'</button>'
+   +'<button class="danger" onclick="deleteAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">مسح خالص</button></div></article>';
+ }).join('');
+}
+
+/* ===== موافقة المدرسين: نفس مجموعة expTeachers بتاعة البرنامج =====
+   المدرس بيسجل من البرنامج التجريبي بحالة pending، والموافقة أو
+   الرفض من هنا بتغيّر status في نفس المستند، فالبرنامج يشوفها
+   على طول. الحماية الحقيقية (إن محدش يوافق على نفسه) من القواعد
+   المقترحة بعد نشرها. */
+window.setTeacherStatus=async(id,status,name)=>{
+ if(status==='rejected'&&!confirm('ترفض المدرس «'+name+'»؟'))return;
+ try{
+  clearAlert();
+  await patchDoc('/expTeachers/'+encodeURIComponent(id),{status,updatedAt:Date.now()});
+  $('status').textContent=status==='approved'?('تمت الموافقة على «'+name+'»، وهيظهر للطلبة في البرنامج.'):
+   status==='rejected'?('اترفض «'+name+'».'):('اتوقف «'+name+'» ومش هيظهر للطلبة.');
+  await listen('expTeachers');
+ }catch(e){fail(e,'تغيير حالة المدرس ما كملش')}
+};
+function renderTeachers(q){
+ if(!loaded.expTeachers)return '<div class="card">المدرسين لسه ما اتحمّلوش، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد المدرسين لسه ما اتنشرتش.</div>';
+ const data=teachers.filter(t=>matchesQ(q,t.name,t.subject,t.status,
+   t.status==='pending'?'مستني موافقة جديد':t.status==='approved'?'موافق عليه':'مرفوض موقوف'));
+ if(!data.length)return '<div class="card">'+(teachers.length?'مفيش مدرس مطابق للبحث.':'مفيش مدرسين سجلوا لسه. أول ما مدرس يسجل من البرنامج التجريبي هيظهر هنا مستني موافقتك.')+'</div>';
+ const badge=t=>t.status==='pending'?'<span class="badge">مستني موافقة</span>':
+  t.status==='approved'?'<span class="badge ok">موافق عليه</span>':
+  '<span class="badge">'+(t.status==='suspended'?'موقوف':'مرفوض')+'</span>';
+ return data.map(t=>{
+  const id=encodeURIComponent(t.id),nm=encodeURIComponent(t.name||'مدرس');
+  const b=(st,label,cls='')=>'<button class="'+cls+'" onclick="setTeacherStatus(decodeURIComponent(\''+id+'\'),\''+st+'\',decodeURIComponent(\''+nm+'\'))">'+label+'</button>';
+  return '<article class="card"><div class="row"><b>'+esc(t.name||'مدرس')+'</b><span class="muted">'+esc(t.subject||'')+'</span><span class="sp"></span>'+badge(t)+'</div>'
+   +(t.createdAt?'<div class="muted">سجل '+esc(when(t.createdAt))+'</div>':'')
+   +'<div class="acts">'
+   +(t.status!=='approved'?b('approved','موافقة'):'')
+   +(t.status==='approved'?b('suspended','إيقاف','warnb'):'')
+   +(t.status!=='rejected'?b('rejected','رفض','danger'):'')
+   +'</div></article>';
+ }).join('');
+}
+
+/* إحصائيات تجميعية: أجهزة نشطة في اليوم من بصمات مموّهة، من غير أي
+   بيانات شخصية. القراءة لصاحب الدعم بس حسب القواعد. */
+function dayKey(d){return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+/* عدّ باستعلام تجميعي (aggregation count) من غير قراءة كل مستند:
+   بيتحسب على السيرفر وبيستهلك قراءات أقل بكتير من listAll. */
+async function countDocs(parentPath,collectionId){
+ const d=await fs(parentPath+':runAggregationQuery',{method:'POST',retryable:true,
+  body:JSON.stringify({structuredAggregationQuery:{
+   structuredQuery:{from:[{collectionId}]},
+   aggregations:[{alias:'count',count:{}}]}})});
+ const row=Array.isArray(d)?d.find(x=>x&&x.result):null;
+ const v=row&&row.result.aggregateFields&&row.result.aggregateFields.count;
+ if(!v)throw {code:'bad-aggregation'};
+ return dec(v)||0;
+}
+async function loadStats(){
+ if(statsLoading)return;statsLoading=true;
+ try{
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const counts=await Promise.all(days.map(async d=>({
+   date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices')
+  })));
+  statsData={counts,at:new Date()};
+ }catch(e){
+  statsData={error:(e&&e.code)||'خطأ'};
+ }finally{statsLoading=false;if(tab==='stats')render()}
+}
+function renderStats(){
+ if(statsLoading&&!statsData)return '<div class="card">جاري تحميل الإحصائيات…</div>';
+ if(!statsData)return '<div class="card">دوس تحديث عشان تحمل الإحصائيات.</div>';
+ if(statsData.error){
+  if(statsData.error==='PERMISSION_DENIED')return '<div class="card">الإحصائيات مش متاحة: القواعد رفضت القراءة (PERMISSION_DENIED). غالبًا قواعد v65 لسه ما اتنشرتش في Firebase، أو جلستك مش صاحب الدعم. انشر القواعد ودوس تحديث.</div>';
+  if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED)، فالإحصائيات مش هتتحمل دلوقتي. جرّب بكرة.</div>';
+  return '<div class="card">الإحصائيات ما اتحمّلتش ('+esc(statsData.error)+'). دوس تحديث وجرّب تاني.</div>';
+ }
+ const c=statsData.counts,today=c[c.length-1].count,week=c.reduce((a,x)=>a+x.count,0);
+ const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #eeeaff"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
+ return '<div class="card"><div class="row"><b>أجهزة نشطة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
+  +'<div class="row"><span>مجموع آخر 7 أيام (جهاز-يوم)</span><span class="sp"></span><b>'+week+'</b></div>'
+  + '<div class="row"><span>مستندات users (طلبة عملوا مستند، مش كل حسابات جوجل)</span><span class="sp"></span><b>'+(userCount==null?'لسه ما اتحمّلش':userCount)+'</b></div>'
+  +'<div class="muted" style="margin-top:8px">العدّ تجميعي من بصمات مموّهة بتتغير كل يوم، من غير أسماء أو إيميلات، ومش بيظهر للطلبة، وبيتحسب باستعلام تجميعي من غير قراءة كل بصمة. آخر تحميل '+esc(statsData.at.toLocaleTimeString('ar-EG'))+'</div></div>'
+  +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
+}
+/* إشعار عام (تجريبي، النسخة دي غير منشورة): بيكتب مستند في
+   expBroadcasts بنفس تسجيل دخول المالك الحالي، ومرسِل FCM
+   بيبعته لموضوع qimma_all_exp في أقرب تشغيل (كل 5 دقائق)
+   وبعدين يعلّمه sentAt. الصفحة نفسها ما بتبعتش إشعارات. */
+function renderBroadcast(){
+ return '<div class="card"><b>إشعار عام لكل الطلبة</b>'
+  +'<div class="muted" style="margin:6px 0">نسخة تجريبية غير منشورة. الإشعار بيتبعت تلقائيًا خلال 5 دقائق لو مرسِل FCM مفعّل، وبيوصل للطلبة المشتركين في إشعارات قمة التجريبي.</div>'
+  +'<input id="bc-title" maxlength="120" placeholder="عنوان الإشعار" value="'+esc(bcTitle)+'">'
+  +'<textarea id="bc-body" maxlength="1000" placeholder="نص الإشعار">'+esc(bcBody)+'</textarea>'
+  +'<button id="bc-send" '+(bcSending?'disabled':'')+' onclick="sendBroadcast(this)">'+(bcSending?'بيتسجل…':'ابعت الإشعار')+'</button></div>'
+  +(loaded.expBroadcasts&&broadcasts.length
+    ?'<div class="card"><b>آخر إشعارات عامة</b>'+broadcasts.slice(0,10).map(b=>
+      '<div class="tplrow"><b>'+esc(b.title||'')+'</b><span class="muted" style="flex:1">'+esc(String(b.body||'').slice(0,80))+'</span>'
+      +'<span class="badge '+(b.sentAt?'ok':'')+'">'+(b.sentAt?'اتبعت '+esc(when(b.sentAt)):'مستني الإرسال')+'</span></div>').join('')+'</div>'
+    :'');
+}
+window.sendBroadcast=async btn=>{
+ const title=($('bc-title').value||'').trim(),body=($('bc-body').value||'').trim();
+ bcTitle=title;bcBody=body;
+ if(!title||!body){$('status').textContent='اكتب عنوان ونص الإشعار الأول.';return}
+ if(bcSending)return;
+ if(!confirm('تبعت الإشعار ده لكل الطلبة؟\n\n'+title+'\n'+body))return;
+ bcSending=true;if(btn){btn.disabled=true;btn.textContent='بيتسجل…'}
+ try{
+  clearAlert();
+  await fs('/expBroadcasts',{method:'POST',body:JSON.stringify({fields:{title:enc(title),body:enc(body),createdAt:enc(Date.now())}})});
+  bcTitle='';bcBody='';
+  $('status').textContent='الإشعار اتسجل، وهيتبعت في أقرب تشغيل لمرسِل FCM (لحد 5 دقائق).';
+  await listen('expBroadcasts');
+ }catch(e){
+  /* النص اللي كتبته لسه في المسودة ومضاعش */
+  fail(e,'تسجيل الإشعار العام ما كملش');
+  render();
+ }finally{bcSending=false}
+};
+document.addEventListener('input',e=>{
+ if(e.target.id==='bc-title')bcTitle=e.target.value;
+ if(e.target.id==='bc-body')bcBody=e.target.value;
+ if(e.target.id==='tpl-title')tplTitle=e.target.value;
+ if(e.target.id==='tpl-text')tplText=e.target.value;
+ if(e.target.id==='asst-name')asstName=e.target.value;
+ if(e.target.id==='asst-code')asstCode=e.target.value;
+  if(e.target.id==='tester-name')testerName=e.target.value;
+  if(e.target.id==='tester-code')testerCode=e.target.value;
+});
+
+/* ===== مختبرين النسخة التجريبية (expTesters) =====
+   كل مختبر بكوده لوحده. المستند برقم بصمة الكود SHA-256 وفيه
+   name و hash و active. الكود نفسه ما بيتحفظش هنا ولا في البرنامج.
+   المختبرين المدمجين (محمد ومدير أعماله) شغالين بالبصمة المدمجة
+   لحد ما يتسجلوا هنا؛ أول إيقاف/تفعيل من هنا بيكتب مستندهم،
+   وبعد نشر قواعد Firestore الإيقاف بيقفل البرنامج عندهم فعلًا. */
+const BUILTIN_TESTERS=[{"name": "محمد", "hash": "65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9"}, {"name": "مدير أعمال محمد", "hash": "173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"}];
+function testerRows(){
+ const byId={};testers.forEach(t=>{byId[t.id]=t});
+ const rows=BUILTIN_TESTERS.map(b=>{
+  const d=byId[b.hash];delete byId[b.hash];
+  return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt}
+          :{id:b.hash,name:b.name,active:true,builtin:true,registered:false};
+ });
+ Object.values(byId).forEach(d=>rows.push({id:d.id,name:d.name||'مختبر',active:d.active===true,builtin:false,registered:true,createdAt:d.createdAt}));
+ return rows;
+}
+const testerNorm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]+/g,'');
+window.setTesterActive=async(hash,active,btn)=>{
+ const row=testerRows().find(t=>t.id===hash);if(!row)return;
+ if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
+ try{
+  clearAlert();
+  const fields={name:row.name,hash,active,updatedAt:Date.now()};
+  if(!row.registered)fields.createdAt=Date.now();
+  await patchDoc('/expTesters/'+encodeURIComponent(hash),fields);
+  $('status').textContent=active?('اتفعّل كود '+row.name+'.'):('اتوقف كود '+row.name+'، والبرنامج هيقفل عنده أول ما يفتح وهو متصل بالنت (بعد نشر القواعد).');
+  await listen('expTesters');
+ }catch(e){fail(e,'تغيير حالة المختبر ما كملش');render()}
+};
+window.addTester=async btn=>{
+ const name=($('tester-name').value||'').trim();
+ let code=testerNorm($('tester-code').value);
+ if(!name){$('status').textContent='اكتب اسم المختبر الأول.';return}
+ if(!code){
+  const alpha='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const buf=new Uint8Array(20);crypto.getRandomValues(buf);
+  const raw=[...buf].map(b=>alpha[b%alpha.length]).join('');
+  code='QEXP-'+[0,5,10,15].map(i=>raw.slice(i,i+5)).join('-');
+ }else if(code.length<12){$('status').textContent='الكود قصير، خليه 12 حرف/رقم على الأقل أو سيبه فاضي وأنا أولّد كود قوي.';return}
+ if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
+ try{
+  clearAlert();
+  const hash=await sha256Hex(testerNorm(code));
+  if(testerRows().some(t=>t.id===hash))throw {code:'tester-duplicate'};
+  await patchDoc('/expTesters/'+encodeURIComponent(hash),
+   {name:name.slice(0,60),hash,active:true,createdAt:Date.now(),updatedAt:Date.now()});
+  testerName='';testerCode='';lastTesterCode=code;
+  $('status').textContent='اتضاف المختبر '+name+'. ابعتله الكود اللي ظاهر تحت في مكان خاص، هو ده مفتاحه وما يشاركوش مع حد.';
+  await listen('expTesters');
+ }catch(e){
+  if(e&&e.code==='tester-duplicate'){$('status').textContent='الكود ده مستخدم لمختبر موجود أصلًا. اختار كود مختلف لكل مختبر.';render()}
+  else fail(e,'إضافة المختبر ما كملتش');
+ }finally{if(btn){btn.disabled=false;btn.textContent='ضيف المختبر'}}
+};
+function renderTesters(){
+ const head='<div class="card"><b>مختبرين النسخة التجريبية</b>'
+  +'<div class="muted" style="margin:6px 0">كل مختبر له كود خاص بيه، والميزات التجريبية ما بتفتحش غير بيه مرة واحدة على الجهاز. إيقاف كود بيقفل التجريبي عند صاحبه بس من غير ما يأثر على الباقيين. '
+  +'بصراحة: الإيقاف الفعلي محتاج نشر قواعد Firestore المقترحة (expTesters في ملف exp-support-rules-addition.txt)؛ لحد ما تتنشر، الكتابة هنا هتترفض والأكواد المدمجة هتفضل شغالة. وبعد النشر، القفل بيتنفذ أول ما البرنامج يفتح وهو متصل بالنت.</div>'
+  +'<input id="tester-name" maxlength="60" placeholder="اسم المختبر" value="'+esc(testerName)+'">'
+  +'<input id="tester-code" placeholder="كود المختبر (سيبه فاضي وأنا أولّد كود قوي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
+  +'<div class="acts"><button onclick="addTester(this)">ضيف المختبر</button></div>'
+  +(lastTesterCode?'<div class="msg">كود المختبر الجديد (انسخه وابعهوله في مكان خاص، مش هيظهر تاني بعد تحديث الصفحة):<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(lastTesterCode)+'</b></div>':'')
+  +'</div>';
+ if(!loaded.expTesters)return head+'<div class="card">المختبرين لسه ما اتحمّلوش من Firestore، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد expTesters لسه ما اتنشرتش — المختبرين المدمجين تحت شغالين بالبصمة المدمجة لحد ما تتنشر.</div>'
+  +testerRows().map(t=>testerCard(t)).join('');
+ return head+testerRows().map(t=>testerCard(t)).join('');
+}
+function testerCard(t){
+ return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
+  +'<span class="badge '+(t.active?'ok':'')+'">'+(t.active?'شغال':'موقوف')+'</span></div>'
+  +'<div class="muted">'+(t.builtin?'كود مدمج في البرنامج':'كود مضاف من هنا')
+  +(t.registered?' · متسجل في Firestore':' · لسه مش متسجل في Firestore (شغال بالبصمة المدمجة، وأول إيقاف/تفعيل من هنا بيسجّله)')
+  +(t.createdAt?' · اتعمل '+esc(when(t.createdAt)):'')+'</div>'
+  +'<div class="acts">'
+  +(t.active
+    ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
+    :'<button onclick="setTesterActive(\''+t.id+'\',true,this)">تفعيل الكود</button>')
+  +'</div></article>';
+}
+
+function render(){
+ captureDrafts();
+ document.querySelector('[data-tab="problems"]').textContent='المشاكل ('+rows.filter(r=>r.ticket.status!=='answered').length+')';
+ document.querySelector('[data-tab="reports"]').textContent='البلاغات ('+reports.filter(r=>r.status!=='reviewed').length+')';
+ const activeMods=mods.filter(m=>m.status==='banned'||(m.status==='restricted'&&m.until>Date.now()));
+ document.querySelector('[data-tab="restricted"]').textContent='المقيدين ('+activeMods.length+')';
+ document.querySelector('[data-tab="teachers"]').textContent='المدرسين ('+teachers.filter(t=>t.status==='pending').length+' مستني)';
+ document.querySelector('[data-tab="assistants"]').textContent='المساعدين ('+assistants.filter(a=>a.active).length+')';
+  document.querySelector('[data-tab="testers"]').textContent='المختبرين ('+testerRows().filter(t=>t.active).length+')';
+ const q=$('search').value.trim();
+ if(tab==='broadcast'){$('list').innerHTML=renderBroadcast();return}
+ if(tab==='stats'){$('list').innerHTML=renderStats();return}
+ if(tab==='teachers'){$('list').innerHTML=renderTeachers(q);return}
+ if(tab==='assistants'){$('list').innerHTML=renderAssistants();return}
+  if(tab==='testers'){$('list').innerHTML=renderTesters();return}
+ if(tab==='reports'){
+  const data=reports.filter(r=>matchesQ(q,r.targetName,r.reporterName,r.messageText,r.status==='reviewed'?'اتراجع':'جديد'));
+  const reasonAr={insult:'شتيمة (مراقبة)',flirt:'حك وتعارف (مراقبة)',spam:'سبام (مراقبة)',offstudy:'كلام برا الدراسة (مراقبة)',manual:'بلاغ طالب'};
+  $('list').innerHTML=data.length?data.map(r=>`<article class="card"><div class="row"><b>${esc(r.targetName||'طالب')}</b><span class="muted">${esc(reasonAr[r.reason]||r.reason||'')}</span><span class="sp"></span><span class="badge ${r.status==='reviewed'?'ok':''}">${r.status==='reviewed'?'اتراجع':'جديد'}</span></div>
+  <div class="muted">${esc(when(r.createdAt))} · بلّغ: ${esc(r.reporterName||'')} · ${r.room==='ALLSTUDENTS'?'شات كل الطلبة':'روم خاصة'}</div>
+  <div class="msg">${esc(r.messageText||'')}</div>${(role==='owner'||(myPerms&&myPerms.moderation))?modActs(r.targetUid,r.targetName):''}
+  <div class="acts"><button class="alt" onclick="reviewReport(decodeURIComponent('${encodeURIComponent(r.id)}'))">تمت المراجعة</button></div></article>`).join(''):(loaded.reports?'<div class="card">مفيش بلاغات.</div>':'<div class="card">البلاغات لسه ما اتحمّلتش، دوس تحديث.</div>');
+  return;
+ }
+ if(tab==='restricted'){
+  const data=activeMods.filter(m=>matchesQ(q,m.name,m.status==='banned'?'محظور':'متقيد',m.reason));
+  $('list').innerHTML=data.length?data.map(m=>`<article class="card"><div class="row"><b>${esc(m.name||'طالب')}</b><span class="sp"></span><span class="badge">${m.status==='banned'?'محظور خالص':'متقيد'}</span></div>
+  <div class="muted">${m.status==='banned'?'حظر دائم من الشات':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'كلام برا الدراسة',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
+  ${modActs(m.uid,m.name)}</article>`).join(''):(loaded.moderation?'<div class="card">مفيش حد متقيد دلوقتي.</div>':'<div class="card">المقيدين لسه ما اتحمّلوش، دوس تحديث.</div>');
+  return;
+ }
+ const data=rows.filter(r=>matchesQ(q,r.name,r.ticket.code,r.ticket.message,
+  r.ticket.status==='answered'?'اترد عليه answered':'مستني رد جديد waiting',
+  ...(r.ticket.studentReplies||[]).map(x=>x.text),
+  ...(r.ticket.replies||[]).map(x=>typeof x==='string'?x:x.text)));
+ const tplOpts=loadTemplates().map((t,ti)=>'<option value="'+ti+'">'+esc(t.title)+'</option>').join('');
+ $('list').innerHTML=renderTemplatesManager()
+  +(q?'<div class="card">نتائج البحث: '+data.length+' من '+rows.length+' مشكلة</div>':'')
+  +(data.length?data.map((r,i)=>{const t=r.ticket,waiting=t.status!=='answered',key=ticketKey(r);
+ return `<article class="card"><div class="row"><b>${esc(r.name)}</b><span class="muted">${esc(t.code)}</span><span class="sp"></span><span class="badge ${waiting?'':'ok'}">${waiting?'مستني رد':'اترد عليه'}</span></div>
+ <div class="muted">${esc(when(t.createdAt))}</div><div class="msg">${esc(t.message)}</div>
+ ${[...(t.studentReplies||[]).map(x=>({who:'الطالب',text:x.text,at:x.at,cls:''})),
+    ...(t.replies||[]).map(x=>({who:'ردك',text:typeof x==='string'?x:x.text,at:typeof x==='string'?null:x.at,cls:' reply'}))]
+   .sort((a,b)=>(a.at||t.createdAt||0)-(b.at||t.createdAt||0))
+   .map(x=>`<div class="msg${x.cls}"><b>${x.who}:</b> ${esc(x.text)}${x.at?`<div class="muted">${esc(when(x.at))}</div>`:''}</div>`).join('')}
+ ${(t.replies||[]).length>=50?'<div class="msg">وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد جديد. لو الطالب محتاج يكمل يفتح تذكرة جديدة.</div>':''}
+ <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea>
+ <div class="row"><select onchange="applyTemplate(this,${i})"><option value="">رد جاهز…</option>${tplOpts}</select><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></div></article>`}).join(''):(loaded.users?'<div class="card">'+(q?'مفيش مشكلة مطابقة للبحث.':'مفيش رسايل دعم لسه.')+'</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>'));
+ window._data=data}
+/* الرد بيتبعت بشرط نسخة المستند (currentDocument.updateTime):
+   لو الطالب كتب حاجة بين القراءة والكتابة، الكتابة بتترفض وبنقرا
+   أحدث نسخة ونضيف الرد عليها، فكلام الطالب مبيتمسحش أبدًا.
+   ومفيش قصّ صامت للردود القديمة. */
+window.sendReply=async(i,btn)=>{
+ const r=window._data[i];if(!r)return;
+ const key=ticketKey(r);
+ const text=($('reply-'+i).value||'').trim();if(!text)return;
+ if(sending.has(key))return;
+ sending.add(key);if(btn){btn.disabled=true;btn.textContent='بيتبعت…'}
+ try{
+  clearAlert();
+  let sent=false,lastErr=null;
+  for(let attempt=0;attempt<5&&!sent;attempt++){
+   const doc=await fs('/users/'+encodeURIComponent(r.uid));
+   const arr=dec((doc.fields||{}).supportTickets)||[];
+   const matches=arr.map((t,idx)=>({t,idx})).filter(x=>x.t&&x.t.code===r.ticket.code&&
+     (r.ticket.createdAt==null||x.t.createdAt===r.ticket.createdAt));
+   if(!matches.length)throw {code:'notfound'};
+   if(matches.length>1)throw {code:'duplicate-ticket'};
+   const idx=matches[0].idx;
+   if((arr[idx].replies||[]).length>=50)throw {code:'replies-full'};
+   const next=arr.map((t,j)=>j!==idx?t:{...t,status:'answered',
+     replies:[...(Array.isArray(t.replies)?t.replies:[]),{text:text.slice(0,1500),at:Date.now(),from:'support'}]});
+   const precondition=doc.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'';
+   try{
+    await fs('/users/'+encodeURIComponent(r.uid)+'?updateMask.fieldPaths=supportTickets&updateMask.fieldPaths=supportUpdatedAt'+precondition,
+     {method:'PATCH',body:JSON.stringify({fields:{supportTickets:enc(next),supportUpdatedAt:enc(Date.now())}})});
+    sent=true;
+   }catch(e){
+    lastErr=e;
+    if(e.code==='FAILED_PRECONDITION'||e.code==='ABORTED'){await sleep(300*(attempt+1));continue}
+    throw e;
+   }
+  }
+  if(!sent)throw lastErr||{code:'FAILED_PRECONDITION'};
+  delete drafts[key];
+  const ta=$('reply-'+i);if(ta)ta.value='';
+  $('status').textContent='الرد اتبعت وهيظهر للطالب في إشعارات التطبيق.';
+  await listen('users');
+ }catch(e){
+  drafts[key]=text; /* الرد اللي كتبته مبيضيعش */
+  fail(e,'رد الدعم ما اتبعتش');
+  render();
+ }finally{sending.delete(key)}
+};
+(async()=>{
+ if(session()){
+  try{await openApp();return}
+  catch(e){
+   if(e&&(e.code==='PERMISSION_DENIED'||e.code==='no-session')){
+    try{localStorage.removeItem('qimmaSupportSession')}catch(_){}
+   }else{
+    /* خطأ نت مؤقت ميمسحش دخولك */
+    show('login');$('retry').classList.remove('hidden');
+    fail(e,'الدخول المحفوظ ما اشتغلش دلوقتي');
+    return;
+   }
+  }
+ }
+ show('login');$('status').textContent='اكتب كود التفعيل بتاعك.';
+})();
+</script></body></html>
