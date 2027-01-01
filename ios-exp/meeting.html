@@ -176,7 +176,7 @@
       <button type="button" id="registerOpenBtn" aria-expanded="false" aria-controls="teacherRegisterPanel">تسجيل مدرس جديد</button>
       <div id="teacherRegisterPanel" class="hidden">
         <label>اسم المدرس</label><input type="text" id="tName" maxlength="40">
-        <label>المادة</label><input type="text" id="tSubject" maxlength="40">
+        <label>المادة</label><select id="tSubject"><option value="">اختار المادة</option><option value="اللغة العربية">اللغة العربية</option><option value="اللغة الإنجليزية">اللغة الإنجليزية</option><option value="الرياضيات البحتة">الرياضيات البحتة</option><option value="الفيزياء">الفيزياء</option><option value="الكيمياء">الكيمياء</option><option value="الأحياء">الأحياء</option><option value="التاريخ">التاريخ</option><option value="الجغرافيا">الجغرافيا</option><option value="الفلسفة والمنطق">الفلسفة والمنطق</option><option value="اللغة الأجنبية الثانية">اللغة الأجنبية الثانية</option><option value="الجيولوجيا وعلوم البيئة">الجيولوجيا وعلوم البيئة</option><option value="الرياضيات التطبيقية">الرياضيات التطبيقية</option><option value="علم النفس والاجتماع">علم النفس والاجتماع</option><option value="الإحصاء">الإحصاء</option><option value="التربية الدينية">التربية الدينية</option><option value="التربية الوطنية">التربية الوطنية</option><option value="الاقتصاد">الاقتصاد</option><option value="الحاسب الآلي">الحاسب الآلي</option></select>
         <label>رقم التواصل (لمراجعة محمد بس، مش بيظهر للطلبة)</label><input type="text" id="tPhone" maxlength="20">
         <button class="secondary" id="tRegister">ابعت طلب التسجيل</button>
         <div id="tStatus" class="note"></div>
@@ -1134,7 +1134,7 @@ $("teacherMoreBtn").onclick=()=>{
 };
 $("tRegister").onclick=()=>{
   const name=$("tName").value.trim(), subject=$("tSubject").value.trim(), phone=$("tPhone").value.trim();
-  if(!name||!subject){ $("tStatus").textContent="اكتب الاسم والمادة."; return; }
+  if(!name||!subject){ $("tStatus").textContent="اكتب الاسم واختار المادة."; return; }
   TDB.teachers.push({id:"t"+Date.now(),name,subject,phone,status:"pending"});
   saveTeachers(); renderTeachers();
   $("tStatus").textContent="طلبك وصل، وحسابك هيشتغل بعد موافقة محمد يدويًا.";
@@ -1893,7 +1893,7 @@ function init(){
   if(reg) reg.onclick=function(){
     var name=($("tName").value||"").trim(), subject=($("tSubject").value||"").trim();
     var st=$("tStatus");
-    if(!name||!subject){if(st)st.textContent="اكتب الاسم والمادة.";return}
+    if(!name||!subject){if(st)st.textContent="اكتب الاسم واختار المادة.";return}
     if(!user){if(st)st.textContent="ادخل بجوجل، وبعدين سجل كمدرس.";return}
     reg.disabled=true;
     var ref=db.collection("expTeachers").doc(user.uid);
