@@ -1,14 +1,14 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قمة — الإدارة</title>
-<style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#150d2b;color:#f2ecff;margin:0;padding:0 14px 32px}main{max-width:820px;margin:auto}
+<style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.55),transparent 60%),radial-gradient(800px 600px at 10% 110%,rgba(233,30,99,.35),transparent 60%),linear-gradient(180deg,#2a1660,#150d2b 55%,#2b1030);background-attachment:fixed;color:#f2ecff;margin:0;padding:0 14px 32px;min-height:100vh}main{max-width:820px;margin:auto}
 header{display:flex;align-items:center;gap:12px;padding:22px 4px 16px}
 .logo{width:54px;height:54px;border-radius:50%;border:2.5px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#f5c542;flex:none;background:#1e123f}
 header h1{margin:0;font-size:24px;color:#fff}header .sub{display:none}
-.card{background:#221547;border:1px solid #3a2780;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 32px rgba(0,0,0,.35);color:#f2ecff}
-button{border:0;border-radius:14px;padding:12px 20px;background:#f5c542;color:#2b1a5e;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(245,197,66,.25);transition:transform .08s,filter .15s}
-button:hover{filter:brightness(1.06)}button:active{transform:scale(.97)}
+.card{background:linear-gradient(160deg,rgba(58,39,128,.55),rgba(30,18,63,.85));border:1px solid #4a3496;border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 14px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);color:#f2ecff}
+button{border:0;border-radius:16px;padding:12px 20px;background:linear-gradient(135deg,#ffd95e,#f5c542);color:#2b1a5e;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(245,197,66,.35);transition:transform .12s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.07);transform:translateY(-2px);box-shadow:0 12px 28px rgba(245,197,66,.45)}button:active{transform:scale(.96)}
 button:disabled{opacity:.55;cursor:wait;box-shadow:none}
-button.alt{background:transparent;color:#d9cfff;border:1.5px solid #4a3496;box-shadow:none}
-button.danger{background:transparent;color:#ff8fa8;border:1.5px solid #8a2b45;box-shadow:none}
+button.alt{background:rgba(43,26,94,.6);color:#d9cfff;border:1.5px solid #5b45b8;box-shadow:none}button.alt:hover{box-shadow:0 8px 20px rgba(124,58,237,.4)}
+button.danger{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 8px 22px rgba(233,30,99,.4)}button.danger:hover{box-shadow:0 12px 28px rgba(233,30,99,.55)}
 button.warnb{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 6px 16px rgba(233,30,99,.3)}
 input,textarea,select{width:100%;box-sizing:border-box;border:1.5px solid #3a2780;border-radius:14px;padding:12px;font:inherit;margin:7px 0;background:#1a0f3a;color:#f2ecff}
 input::placeholder,textarea::placeholder{color:#9a8bc9}
@@ -19,8 +19,8 @@ textarea{min-height:76px;resize:vertical}select{width:auto;margin:0}
 .msg{white-space:pre-wrap;line-height:1.7;background:#1a0f3a;border:1px solid #3a2780;border-radius:14px;padding:12px;margin:9px 0}
 .msg.reply{background:#12291c;border-color:#1f4d33}.hidden{display:none!important}
 .tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
-.tabs button{flex:1 1 21%;background:#2b1a5e;color:#d9cfff;padding:13px 6px;font-size:15px;border:0;box-shadow:none;border-radius:16px}
-.tabs button.on{background:#f5c542;color:#2b1a5e;box-shadow:0 6px 16px rgba(245,197,66,.3)}
+.tabs button{flex:1 1 21%;background:rgba(43,26,94,.75);color:#d9cfff;padding:13px 6px;font-size:15px;border:1px solid #4a3496;box-shadow:none;border-radius:16px}
+.tabs button.on{background:linear-gradient(135deg,#ffd95e,#f5c542);color:#2b1a5e;box-shadow:0 8px 24px rgba(245,197,66,.5)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts button{padding:11px 18px}
 #status{font-weight:800;margin:8px 2px;color:#efeaff;min-height:22px}
 #alert{display:none;background:#3a1030;color:#ffb3c6;border:1px solid #8a2b45;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700}
@@ -29,7 +29,7 @@ textarea{min-height:76px;resize:vertical}select{width:auto;margin:0}
 label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:700}label.chk input{width:auto;margin:0}
 #login{max-width:420px;margin:26px auto;text-align:center}
 #login .logo{margin:0 auto 12px;width:66px;height:66px;font-size:38px}
-#enter{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}</style></head>
+#enter{background:linear-gradient(135deg,#e91e63,#c2185b);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:800;background:rgba(26,15,58,.8);border:1.5px solid #4a3496;color:#d9cfff;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .12s,box-shadow .15s,background .15s}label.chk:hover{transform:translateY(-2px)}label.chk input{position:absolute;opacity:0;width:0;height:0}label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#f5c542);color:#2b1a5e;border-color:#f5c542;box-shadow:0 8px 22px rgba(245,197,66,.45)}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.stat{background:linear-gradient(160deg,rgba(58,39,128,.55),rgba(30,18,63,.85));border:1px solid #4a3496;border-radius:22px;padding:20px 14px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.4)}.stat b{display:block;font-size:36px;line-height:1.15;color:#fff}.stat.gold b{color:#f5c542}.stat.pink b{color:#ff8fa8}.stat span{color:#c9bcf5;font-size:14px;font-weight:700}.bar-row{display:flex;align-items:center;gap:10px;padding:8px 0}.bar-row .day{min-width:86px;font-weight:700}.bar{flex:1;height:12px;border-radius:999px;background:rgba(26,15,58,.9);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e91e63,#f5c542);box-shadow:0 0 14px rgba(233,30,99,.55)}.bar-row b{min-width:38px;text-align:left}@media(max-width:420px){.stat b{font-size:29px}}</style></head>
 <body><main><header><div class="logo">ق</div><div><h1>قمة — الإدارة</h1></div></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
 <section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">تنبيه المشاكل</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="list"></div></section></main>
@@ -694,14 +694,16 @@ function renderStats(){
  const c=statsData.counts,today=c[c.length-1].count,full=c.slice(0,7),week=full.reduce((a,x)=>a+x.count,0),avg=Math.round((week/7)*10)/10;
  const fullMins=full.reduce((a,x)=>a+(x.minutes||0),0),fullDevs=full.reduce((a,x)=>a+(x.usageDevices||0),0);
  const avgMins=fullDevs?fullMins/fullDevs:0,todayMins=c[c.length-1].minutes||0;
- const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #3a2780"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
- return '<div class="card"><div class="row"><b>أجهزة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
-  +'<div class="row"><span>متوسط الاستخدام يوميًا</span><span class="sp"></span><b>'+(fullDevs?fmtMins(avgMins)+' / جهاز':'لسه مفيش بيانات')+'</b></div>'
-  +'<div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
-  +'<div class="row"><span>متوسط الأجهزة يوميًا</span><span class="sp"></span><b>'+avg+' جهاز في اليوم</b></div>'
-  +'<div class="row"><span>آخر 7 أيام كاملة</span><span class="sp"></span><b>'+week+'</b></div>'
-  + '<div class="row"><span>الطلبة المسجلين</span><span class="sp"></span><b>'+(userCount==null?'—':userCount)+'</b></div>'
+ const maxC=Math.max(1,...c.map(x=>x.count));
+ const rowsHtml=c.slice().reverse().map(x=>'<div class="bar-row"><span class="day">'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long'}))+'</span><span class="bar"><i style="width:'+Math.round(x.count/maxC*100)+'%"></i></span><b>'+x.count+'</b></div>').join('');
+ return '<div class="statgrid">'
+  +'<div class="stat"><b>'+today+'</b><span>أجهزة النهاردة</span></div>'
+  +'<div class="stat gold"><b>'+(fullDevs?fmtMins(avgMins):'—')+'</b><span>متوسط الاستخدام / جهاز</span></div>'
+  +'<div class="stat"><b>'+avg+'</b><span>متوسط الأجهزة يوميًا</span></div>'
+  +'<div class="stat pink"><b>'+(userCount==null?'—':userCount)+'</b><span>الطلبة المسجلين</span></div>'
   +'</div>'
+  +'<div class="card"><div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
+  +'<div class="row"><span>آخر 7 أيام كاملة</span><span class="sp"></span><b>'+week+' جهاز</b></div></div>'
   +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
 }
 /* إشعار عام (تجريبي، النسخة دي غير منشورة): بيكتب مستند في
