@@ -379,7 +379,7 @@ let hostConn=null;                 // guest -> host data connection
 const calls=new Map();             // peerId -> MediaConnection
 const dataConns=new Map();         // peerId -> DataConnection (host side + guest mesh)
 const names=new Map(); let knownPeople=new Set();             // peerId -> display name
-let kicked=false;
+let kicked=false, roomClosed=false, leftRoom=false;
 const hands=new Set(), micStates=new Map();
 let handUp=false, sharing=false, screenTrack=null, camTrackBeforeShare=null;
 let recorder=null, recChunks=[], recConsents=null, recording=false, hostMutedMe=false;
@@ -600,16 +600,22 @@ function wireDataConn(conn){
     }
     if(msg.type==="full"){ setStatus("الغرفة مليانة (٦ طلبة)."); leave(false); }
     if(msg.type==="kick"){ kicked=true; setStatus("صاحب الغرفة خرّجك من الميتنج."); leave(false); }
+    if(msg.type==="room-closed" && !isHost){ roomClosed=true; leave(false); setStatus("صاحب الغرفة قفل الميتنج."); }
   });
   conn.on("close",()=>{
     if(isHost && names.has(conn.peer)){
       const nm=names.get(conn.peer); closePeer(conn.peer); broadcastRoster(); broadcastAttendance();
       setStatus("خرج "+nm+" — "+names.size+" في الغرفة");
+    } else if(!isHost && roomCode && conn.peer===hostId(roomCode) && !leftRoom && !kicked && !roomClosed){
+      // صاحب الغرفة قفل الصفحة أو الاتصال وقع من ناحيته: الميتنج يتقفل عند الكل
+      roomClosed=true; leave(false); setStatus("صاحب الغرفة قفل الميتنج.");
     }
   });
 }
 
 function enterRoomUI(){
+  leftRoom=false; roomClosed=false; kicked=false;
+  $("leaveBtn").querySelector(".lb").textContent=isHost?"إنهاء":"مغادرة";
   $("lobby").classList.add("hidden");
   $("backBtn").classList.add("hidden");
   $("pageTitle").classList.add("hidden");
@@ -730,6 +736,7 @@ $("camBtn").onclick=async()=>{
 };
 
 function leave(reload=true){
+  leftRoom=true;
   if(peer) recordLeave(peer.id);
   calls.forEach(c=>{try{c.close()}catch(e){}}); calls.clear();
   dataConns.forEach(c=>{try{c.close()}catch(e){}}); dataConns.clear();
@@ -738,7 +745,14 @@ function leave(reload=true){
   if(reload) location.reload();
   else { $("room").classList.add("hidden"); $("bar").style.display="none"; $("extraBar").style.display="none"; $("lobby").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); $("pageTitle").classList.remove("hidden"); $("pageSub").classList.remove("hidden"); $("expNav").classList.remove("hidden"); }
 }
-$("leaveBtn").onclick=()=>leave(true);
+$("leaveBtn").onclick=()=>{
+  if(isHost && peer){
+    // صاحب الغرفة خرج: الميتنج يتقفل عند كل اللي في الغرفة
+    dataConns.forEach(c=>{ try{c.send({type:"room-closed"})}catch(e){} });
+    setStatus("بنقفل الميتنج…");
+    setTimeout(()=>leave(true),400);
+  } else leave(true);
+};
 
 $("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(roomCode); setStatus("الكود اتنسخ."); }catch(e){ setStatus("انسخ الكود يدوي: "+roomCode); } };
 $("shareBtn").onclick=async()=>{
@@ -1271,7 +1285,7 @@ window.addEventListener("storage",e=>{
 
 $("backBtn").onclick=()=>{
   if(window.AndroidMeeting&&typeof AndroidMeeting.close==="function"){ AndroidMeeting.close(); return; }
-  location.href="index.html";
+  location.href="index.html#workspace";
 };
 function showExpPage(){
   const page=(location.hash||"").replace("#","");
