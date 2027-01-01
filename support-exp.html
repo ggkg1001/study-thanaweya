@@ -67,7 +67,7 @@ label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#ffc61a);
 @media (prefers-reduced-motion:reduce){#stars i{animation:none}}</style></head>
 <body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة الإدارة</h1></div><button id="notifyBtn" class="hidden">تنبيه: مقفول</button><span id="notifyState" class="hidden"></span></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="problems">المشاكل</button><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="problems">المشاكل</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
@@ -605,7 +605,7 @@ function applyRoleUI(){
   ['problems','reports','restricted','stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,true));
   return;
  }
- const tabPerm={problems:'problems',reports:'reports',restricted:'moderation',stats:'stats',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
+ const tabPerm={stats:'stats',problems:'problems',reports:'reports',restricted:'moderation',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
  Object.entries(tabPerm).forEach(([t,k])=>showTab(t,!!(myPerms&&myPerms[k])));
  showTab('stats',!!(myPerms&&(myPerms.stats||myPerms.statsExport||myPerms.backup||myPerms.loginLog||myPerms.appStatus||myPerms.updatesInfo||myPerms.problemsCount||myPerms.subjectStats||myPerms.peakTimes||myPerms.teacherFollows)));
  if(!document.querySelector('[data-tab="'+tab+'"]:not(.hidden)')){
