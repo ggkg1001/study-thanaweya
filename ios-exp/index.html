@@ -9743,6 +9743,11 @@ showView("home");
     document.body.classList.remove("splash-open");
     setTimeout(function(){ splash.remove(); }, 500);
   }
+  /* الرجوع من الميتنج: يفتح الورك سبيس على طول من غير صفحة ابدأ */
+  if(location.hash==="#workspace"){
+    dismiss();
+    if(typeof showView==="function") showView("workspace");
+  }
   /* Opening dedication stays until the student taps ابدأ */
   var start = document.getElementById("splashStart");
   if(start){
