@@ -71,7 +71,7 @@ label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#ffc61a);
 @media (prefers-reduced-motion:reduce){#stars i{animation:none}}</style></head>
 <body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة الإدارة</h1></div><button id="notifyBtn" class="hidden">تنبيه: مقفول</button><span id="notifyState" class="hidden"></span></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="problems">المشاكل</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين<span class="badge exp-badge">تجريبي</span></button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام<span class="badge exp-badge">تجريبي</span></button><button data-tab="teachers">المدرسين<span class="badge exp-badge">تجريبي</span></button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="problems">المشاكل</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين<span class="badge exp-badge">تجريبي</span></button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="leaderboard">الصدارة</button><button data-tab="broadcast">إشعار عام<span class="badge exp-badge">تجريبي</span></button><button data-tab="teachers">المدرسين<span class="badge exp-badge">تجريبي</span></button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
@@ -83,6 +83,7 @@ const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAs
 const drafts={},sending=new Set();
 let bcTitle='',bcBody='',bcSending=false; /* مسودة الإشعار العام (تجريبي) */
 let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null,myName='';
+let lbMembers={},lbBans=[],lbBindings={},lbLoaded=false,lbPeriod='month',lbSort='score',lbSock=null,lbConnected=false,lbBroker=0,lbLocalBans={};
 let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={},deviceAlerts=[],loginLog=[],asstSort='new',testerSort='new';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
@@ -404,10 +405,10 @@ function modActs(uid,name){
 $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 $('retry').onclick=()=>location.reload();
-$('logout').onclick=()=>{if(poll)clearInterval(poll);if(idleTimer)clearInterval(idleTimer);deviceAlerts=[];loginLog=[];renderDeviceAlerts();role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';lastAsstCode='';savedCodes={};shownCodes={};try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
-$('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
+$('logout').onclick=()=>{lbDisconnect();lbMembers={};lbBans=[];lbBindings={};lbLoaded=false;lbLocalBans={};if(poll)clearInterval(poll);if(idleTimer)clearInterval(idleTimer);deviceAlerts=[];loginLog=[];renderDeviceAlerts();role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';lastAsstCode='';savedCodes={};shownCodes={};try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
+$('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats();if(tab==='leaderboard'){lbConnect(true);loadLbBans()}};
 $('search').oninput=render;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tab==='leaderboard'){lbConnect();loadLbBans()}else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
 const ticketKey=r=>r.uid+'|'+(r.ticket.code||'')+'|'+(r.ticket.createdAt||'');
 function captureDrafts(){
  document.querySelectorAll('textarea[data-draft]').forEach(t=>{drafts[t.dataset.draft]=t.value});
@@ -569,7 +570,7 @@ function newCodeBox(code,id){
    إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
    الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
    يقدر يسبقه وينشئه بكلمة سر تانية. */
-const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة'};
+const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة',leaderboardReview:'مراجعة الصدارة'};
 const PERM_KEYS=Object.keys(PERM_LABELS);
 const emptyPerms=()=>Object.fromEntries(PERM_KEYS.map(k=>[k,false]));
 async function assistantCreds(code){
@@ -615,10 +616,10 @@ function applyRoleUI(){
   if(b)b.classList.toggle('hidden',!on);
  };
  if(role==='owner'){
-  ['problems','reports','restricted','stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,true));
+  ['problems','reports','restricted','leaderboard','stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,true));
   return;
  }
- const tabPerm={stats:'stats',problems:'problems',reports:'reports',restricted:'moderation',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
+ const tabPerm={stats:'stats',problems:'problems',reports:'reports',restricted:'moderation',leaderboard:'leaderboardReview',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
  Object.entries(tabPerm).forEach(([t,k])=>showTab(t,!!(myPerms&&myPerms[k])));
  showTab('stats',!!(myPerms&&(myPerms.stats||myPerms.statsExport||myPerms.backup||myPerms.loginLog||myPerms.appStatus||myPerms.updatesInfo||myPerms.problemsCount||myPerms.subjectStats||myPerms.peakTimes||myPerms.teacherFollows)));
  if(!document.querySelector('[data-tab="'+tab+'"]:not(.hidden)')){
@@ -1236,6 +1237,205 @@ function testerCard(t){
   +'</div></article>';
 }
 
+
+/* ===== مراجعة الصدارة: نقط وساعات لايف + شيل الغشاش =====
+   البيانات من قناة حضور الورك سبيس العامة نفسها اللي البرنامج
+   بينشر فيها، والحظر الثابت في expLeaderboardBans. الشيل بيحصل
+   فورًا من القناة، والحظر بيمنع الرجوع بعد نشر القواعد. */
+const LB_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+function lbHash(str){
+ const cyrb=seed=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);
+   h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return ('0000000'+(h2>>>0).toString(16)).slice(-8)+('0000000'+(h1>>>0).toString(16)).slice(-8)};
+ return cyrb(11)+cyrb(12);
+}
+const LB_TOPIC='mke-study-ws/v2/'+lbHash('qimma-room|ALLSTUDENTS')+'/members/';
+const lbTE=new TextEncoder(),lbTD=new TextDecoder();
+const lbEncLen=n=>{const a=[];do{let b=n%128;n=Math.floor(n/128);if(n)b|=128;a.push(b)}while(n);return a};
+const lbPkt=(type,body)=>new Uint8Array([type].concat(lbEncLen(body.length),body));
+const lbStr=s=>{const b=lbTE.encode(String(s));return [b.length>>8,b.length&255].concat(Array.from(b))};
+function lbSend(bytes){if(lbSock&&lbSock.readyState===1){try{lbSock.send(bytes);return true}catch(_){}}return false}
+function lbPublish(topic,payload){return lbSend(lbPkt(0x31,lbStr(topic).concat(Array.from(lbTE.encode(payload)))))}
+function lbDisconnect(){if(lbSock){try{lbSock.close()}catch(_){}lbSock=null}lbConnected=false}
+function lbConnect(force){
+ if(!can('leaderboardReview'))return;
+ if(lbSock&&(lbSock.readyState===0||lbSock.readyState===1)&&!force)return;
+ lbDisconnect();
+ const ws=new WebSocket(LB_BROKERS[lbBroker%LB_BROKERS.length],'mqtt');
+ lbSock=ws;ws.binaryType='arraybuffer';
+ const failTimer=setTimeout(()=>{if(lbSock===ws&&!lbConnected){lbBroker++;try{ws.close()}catch(_){}if(tab==='leaderboard')lbConnect(true)}},7000);
+ ws.onopen=()=>{
+  const client='qimma-admin-'+Math.random().toString(36).slice(2,10);
+  lbSend(lbPkt(0x10,lbStr('MQTT').concat([4,0x02,0,60],lbStr(client))));
+ };
+ ws.onmessage=ev=>{
+  const bytes=new Uint8Array(ev.data);let i=0;
+  while(i<bytes.length){
+   const first=bytes[i++],type=first>>4;let len=0,mult=1,b;
+   do{if(i>=bytes.length)return;b=bytes[i++];len+=(b&127)*mult;mult*=128}while(b&128);
+   const body=bytes.slice(i,i+len);i+=len;
+   if(type===2){lbConnected=true;clearTimeout(failTimer);
+    lbSend(lbPkt(0x82,[0,9].concat(lbStr(LB_TOPIC+'+'),[0])));
+    if(tab==='leaderboard')render();
+   }else if(type===3&&body.length>=2){
+    const tl=(body[0]<<8)|body[1],topic=lbTD.decode(body.slice(2,2+tl));
+    const payload=lbTD.decode(body.slice(2+tl)),id=topic.split('/').pop();
+    if(!payload){delete lbMembers[id]}
+    else{try{const m=JSON.parse(payload);if(m&&typeof m==='object'){m._id=id;m._topic=topic;lbMembers[id]=m;
+      const acct=String(m.acct||'');
+      if(acct&&(lbLocalBans[acct]||lbBans.some(x=>x.acct===acct&&x.banned)))lbPublish(topic,'');
+    }}catch(_){}}
+    if(tab==='leaderboard')render();
+   }
+  }
+ };
+ ws.onclose=()=>{if(lbSock===ws){lbSock=null;lbConnected=false;if(tab==='leaderboard'&&!$('app').classList.contains('hidden'))setTimeout(()=>lbConnect(),2500)}};
+ ws.onerror=()=>{try{ws.close()}catch(_){}};
+}
+async function loadLbBans(){
+ if(!can('leaderboardReview'))return;
+ try{
+  const docs=await listAll('expLeaderboardBans');
+  try{
+   const bdocs=await listAll('expDeviceBindings');
+   lbBindings={};bdocs.forEach(doc=>{const f=Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]));
+    lbBindings[doc.name.split('/').pop()]=f});
+  }catch(_){lbBindings={}}
+  lbBans=docs.map(doc=>({acct:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
+  lbLoaded=true;
+ }catch(e){
+  lbLoaded=false;
+  if(tab==='leaderboard')showAlert('حظر الصدارة الثابت محتاج نشر القواعد النهائية. الشيل الفوري شغال من هنا.','leaderboard');
+ }
+ if(tab==='leaderboard')render();
+}
+function lbMonthKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)}
+function lbWeekKey(){const d=new Date(),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function lbSessionSec(m){
+ if(!m||(m.status!=='studying'&&m.status!=='break'&&m.status!=='away'))return 0;
+ let sec=Math.max(0,+m.accum||0);
+ if(m.status==='studying'&&m.startedAt){
+  const end=m.phaseEndsAt||Date.now();
+  sec+=Math.max(0,Math.min(Date.now(),end)-m.startedAt)/1000;
+ }
+ return sec;
+}
+function lbStats(m,period){
+ const isWeek=period==='week';
+ const base=isWeek?(m.weekKey===lbWeekKey()?+m.weekBase||0:0)
+                  :(m.monthKey===lbMonthKey()?+m.monthBase||0:0);
+ const pts=isWeek?(m.weekKey===lbWeekKey()?+m.weekPts||0:0)
+                 :(m.monthKey===lbMonthKey()?+m.monthPts||0:0);
+ const sec=Math.max(0,base+lbSessionSec(m));
+ return {sec,pts,score:pts+Math.floor(sec/300)*2};
+}
+const lbHours=sec=>{const h=sec/3600;return (h>=10?h.toFixed(0):h.toFixed(1).replace(/\.0$/,''))+' ساعة'};
+function lbRows(){
+ const byAcct={};
+ Object.values(lbMembers).forEach(m=>{
+  const name=String(m.name||'').trim();if(!name||name==='طالب')return;
+  const acct=String(m.acct||'').slice(0,24);
+  const key=acct||('id:'+m._id);
+  const old=byAcct[key];
+  if(!old){byAcct[key]={...m,acct,topics:[m._topic]};return}
+  old.topics.push(m._topic);
+  const keep=(+m.updatedAt||0)>(+old.updatedAt||0)?m:old;
+  const other=keep===m?old:m,topics=old.topics;
+  byAcct[key]={...keep,acct,topics,
+   monthBase:Math.max(+keep.monthBase||0,+other.monthBase||0),
+   monthPts:Math.max(+keep.monthPts||0,+other.monthPts||0),
+   weekBase:Math.max(+keep.weekBase||0,+other.weekBase||0),
+   weekPts:Math.max(+keep.weekPts||0,+other.weekPts||0),
+   xp:Math.max(+keep.xp||0,+other.xp||0),
+   progress:Math.max(+keep.progress||0,+other.progress||0),
+   updatedAt:Math.max(+keep.updatedAt||0,+other.updatedAt||0)};
+ });
+ return Object.values(byAcct);
+}
+window.setLbPeriod=p=>{lbPeriod=p;render()};
+window.setLbSort=v=>{lbSort=v;render()};
+window.banLeaderboard=async(acct,name,btn)=>{
+ if(!acct){$('status').textContent='الحساب ده من نسخة قديمة، استنى يحدّث.';return}
+ if(!confirm('تشيل '+name+' من الصدارة؟'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيتشال…'}
+ lbLocalBans[acct]=true;
+ lbRows().filter(m=>m.acct===acct).forEach(m=>(m.topics||[]).forEach(t=>lbPublish(t,'')));
+ Object.keys(lbMembers).forEach(id=>{if(String(lbMembers[id].acct||'')===acct)delete lbMembers[id]});
+ try{
+  await patchDoc('/expLeaderboardBans/'+encodeURIComponent(acct),
+   {acct,name:String(name||'طالب').slice(0,40),banned:true,reason:'cheat',updatedAt:Date.now()});
+  $('status').textContent='اتشال '+name+' من الصدارة.';
+  await loadLbBans();
+ }catch(e){
+  $('status').textContent='اتشال دلوقتي. الحظر الثابت محتاج نشر القواعد النهائية.';
+  showAlert('اتشال دلوقتي، بس الحظر الثابت محتاج نشر القواعد النهائية.','leaderboard');
+ }
+ render();
+};
+window.unbindLeaderboardDevice=async(acct,name,btn)=>{
+ if(!confirm('تفك ربط جهاز '+name+'؟'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيتفك…'}
+ try{
+  await fs('/expDeviceBindings/'+encodeURIComponent(acct),{method:'DELETE'});
+  delete lbBindings[acct];
+  $('status').textContent='اتفك ربط جهاز '+name+'.';
+ }catch(e){fail(e,'فك ربط الجهاز ما كملش')}
+ render();
+};
+window.unbanLeaderboard=async(acct,name,btn)=>{
+ if(!confirm('ترجّع '+name+' للصدارة؟'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيرجع…'}
+ delete lbLocalBans[acct];
+ try{
+  await patchDoc('/expLeaderboardBans/'+encodeURIComponent(acct),
+   {acct,name:String(name||'طالب').slice(0,40),banned:false,reason:'',updatedAt:Date.now()});
+  $('status').textContent='رجع '+name+'.';
+  await loadLbBans();
+ }catch(e){fail(e,'رجوع الطالب ما كملش')}
+ render();
+};
+function renderLeaderboard(q){
+ if(!can('leaderboardReview'))return '<div class="card">مش معاك صلاحية مراجعة الصدارة.</div>';
+ const bannedAccts=new Set(lbBans.filter(x=>x.banned).map(x=>x.acct));
+ Object.keys(lbLocalBans).forEach(a=>bannedAccts.add(a));
+ let rows2=lbRows().filter(m=>!bannedAccts.has(m.acct)&&matchesQ(q,m.name));
+ rows2.sort((a,b)=>{
+  const sa=lbStats(a,lbPeriod),sb=lbStats(b,lbPeriod);
+  return lbSort==='hours'?(sb.sec-sa.sec)||(sb.score-sa.score):(sb.score-sa.score)||(sb.sec-sa.sec);
+ });
+ const statusAr={studying:'بيذاكر',break:'راحة',away:'بره البرنامج',online:'موجود',offline:'مش موجود'};
+ const head='<div class="card"><div class="row"><b>مراجعة الصدارة</b><span class="sp"></span>'
+  +'<span class="badge '+(lbConnected?'ok':'')+'">'+(lbConnected?'لايف':'بيتصل…')+'</span></div>'
+  +'<div class="acts"><button class="'+(lbPeriod==='week'?'':'alt')+'" onclick="setLbPeriod(\'week\')">الأسبوع</button>'
+  +'<button class="'+(lbPeriod==='month'?'':'alt')+'" onclick="setLbPeriod(\'month\')">الشهر</button>'
+  +'<select onchange="setLbSort(this.value)"><option value="score"'+(lbSort==='score'?' selected':'')+'>الأعلى نقط</option>'
+  +'<option value="hours"'+(lbSort==='hours'?' selected':'')+'>الأعلى ساعات</option></select></div></div>';
+ const cards=rows2.length?rows2.map((m,i)=>{
+  const w=lbStats(m,'week'),mo=lbStats(m,'month');
+  return '<article class="card"><div class="row"><b>'+(i+1)+'. '+esc(m.name||'طالب')+'</b><span class="sp"></span>'
+   +'<span class="badge '+((m.status==='studying'||m.status==='break')?'ok':'')+'">'+esc(statusAr[m.status]||m.status||'')+'</span></div>'
+   +'<div class="muted">الأسبوع: '+lbHours(w.sec)+' · '+w.score+' نقطة<br>'
+   +'الشهر: '+lbHours(mo.sec)+' · '+mo.score+' نقطة'
+   +(m.progress?' · تقدم '+Math.round(+m.progress)+'%':'')
+   +(m.updatedAt?'<br>آخر تحديث: '+esc(when(m.updatedAt)):'')+'</div>'
+   +'<div class="muted">'+(lbBindings[m.acct]?'مربوط بجهاز واحد':'مش مربوط لسه')+'</div>'
+   +'<div class="acts"><button class="danger" onclick="banLeaderboard(decodeURIComponent(\''+encodeURIComponent(m.acct||'')+'\'),decodeURIComponent(\''+encodeURIComponent(m.name||'طالب')+'\'),this)">شيل الغشاش</button>'
+   +(lbBindings[m.acct]?'<button class="alt" onclick="unbindLeaderboardDevice(decodeURIComponent(\''+encodeURIComponent(m.acct||'')+'\'),decodeURIComponent(\''+encodeURIComponent(m.name||'طالب')+'\'),this)">فك ربط الجهاز</button>':'')
+   +'</div></article>';
+ }).join(''):'<div class="card">'+(lbConnected?'لسه مفيش حد في الصدارة.':'بيتصل بالصدارة…')+'</div>';
+ const banned=lbBans.filter(x=>x.banned&&matchesQ(q,x.name));
+ const bannedCards=banned.length?'<div class="card"><b>اتشالوا من الصدارة</b></div>'+banned.map(x=>
+  '<article class="card"><div class="row"><b>'+esc(x.name||'طالب')+'</b><span class="sp"></span><span class="badge">مشال</span></div>'
+  +'<div class="muted">'+esc(when(x.updatedAt))+'</div>'
+  +'<div class="acts"><button class="alt" onclick="unbanLeaderboard(decodeURIComponent(\''+encodeURIComponent(x.acct)+'\'),decodeURIComponent(\''+encodeURIComponent(x.name||'طالب')+'\'),this)">رجّعه</button></div></article>'
+ ).join(''):'';
+ return head+cards+bannedCards;
+}
+
 function render(){
  captureDrafts();
  $('toolbar').classList.toggle('hidden',tab==='stats');
@@ -1254,6 +1454,7 @@ function render(){
  if(tab==='teachers'){$('list').innerHTML=renderTeachers(q);return}
  if(tab==='assistants'){$('list').innerHTML=renderAssistants(q);return}
   if(tab==='testers'){$('list').innerHTML=renderTesters(q);return}
+ if(tab==='leaderboard'){$('list').innerHTML=renderLeaderboard(q);return}
  if(tab==='reports'){
   const data=reports.filter(r=>matchesQ(q,r.targetName,r.reporterName,r.messageText,r.status==='reviewed'?'اتراجع':'جديد'));
   const reasonAr={insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'برا الدراسة',manual:'بلاغ طالب'};
