@@ -1003,15 +1003,19 @@ function loadTeachers(){
       if(!Array.isArray(d.submissions)) d.submissions=[];
       if(!Array.isArray(d.files)) d.files=[];
       if(!Array.isArray(d.questions)) d.questions=[];
+      // تنضيف الحصص الوهمية القديمة اللي اتحفظت على الجهاز
+      const fakeT={t1:"أستاذ أحمد سامي",t2:"أستاذة منى خالد"};
+      const before=d.teachers.length+d.lessons.length;
+      d.teachers=d.teachers.filter(t=>fakeT[t.id]!==t.name);
+      d.lessons=d.lessons.filter(l=>!(l.id==="l1"&&l.teacherId==="t1"&&l.title==="مراجعة الفصل الأول")&&!(l.id==="l2"&&l.teacherId==="t2"&&l.title==="الاتزان الكيميائي"));
+      if(d.teachers.length+d.lessons.length!==before){
+        d.follows=d.follows.filter(id=>id!=="t1"&&id!=="t2");
+        try{ localStorage.setItem(TKEY,JSON.stringify(d)); }catch(e){}
+      }
       return d;
     } }catch(e){}
-  const soon=new Date(Date.now()+10*60000), later=new Date(Date.now()+26*3600000);
-  return {teachers:[
-    {id:"t1",name:"أستاذ أحمد سامي",subject:"فيزياء",status:"approved"},
-    {id:"t2",name:"أستاذة منى خالد",subject:"كيمياء",status:"approved"}],
-    lessons:[
-    {id:"l1",teacherId:"t1",title:"مراجعة الفصل الأول",when:soon.toISOString()},
-    {id:"l2",teacherId:"t2",title:"الاتزان الكيميائي",when:later.toISOString()}],
+  // مفيش مدرسين ولا حصص وهمية: الحقيقي بس اللي المدرس المعتمد يضيفه
+  return {teachers:[], lessons:[],
     follows:[], notified:[], homework:[], submissions:[], files:[], questions:[]};
 }
 let TDB=loadTeachers();
