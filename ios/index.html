@@ -2805,12 +2805,11 @@ label.lab output{background:#fde3ee;color:#c2185b}
     <div class="more-grab"></div>
     <div class="more-grid" id="moreGrid"></div>
     <div class="dl-card">
-      <div class="dl-title">تحميل قمة</div>
+      <div class="dl-title">تحميل قمة على جهاز تاني</div>
       <div class="dl-row">
-        <button type="button" class="dl-btn dl-ios" onclick="openDownload('ios')">🍎 آيفون</button>
-        <button type="button" class="dl-btn dl-win" onclick="openDownload('win')">🪟 ويندوز</button>
+        <button type="button" class="dl-btn dl-ios" onclick="openDownload('ios')"><svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 20.8-27.8 47.9-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg> آيفون</button>
+        <button type="button" class="dl-btn dl-win" onclick="openDownload('win')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v6.8H3zM12 4.2 21 3v8.2h-9zM3 12.8h7.5v6.8L3 18.5zM12 12.8h9V21l-9-1.2z"/></svg> ويندوز</button>
       </div>
-      <div class="dl-sub">نزّل قمة على جهازك التاني</div>
     </div>
   </div>
 </div>
@@ -11666,13 +11665,16 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   .more-grid svg{width:22px;height:22px}
   .more-grid button.active{background:#fde3ee;color:#c2185b}
   :root[data-theme="dark"] .more-grid button.active{background:#3d1f33;color:#ff9ec0}
-  .dl-card{margin-top:10px;border:1.5px solid var(--line);border-radius:24px;padding:16px 14px 13px;background:var(--surface2)}
-  .dl-title{font-weight:800;font-size:17px;color:var(--ink);text-align:right;margin-bottom:12px}
-  .dl-row{display:flex;gap:10px}
-  .dl-btn{flex:1;border:0;border-radius:999px;padding:13px 0;color:#fff;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}
-  .dl-ios{background:linear-gradient(90deg,#f06292,#ff8a5c)}
-  .dl-win{background:linear-gradient(90deg,#7b5cff,#3d9be9)}
-  .dl-sub{text-align:center;color:var(--muted);font-size:13px;margin-top:11px}
+  .dl-card{margin-top:10px;border:1.5px solid var(--line);border-radius:24px;padding:14px 14px 15px;background:var(--surface2)}
+  .dl-title{font-weight:600;font-size:14px;color:var(--muted);text-align:right;margin-bottom:10px}
+  .dl-row{display:flex;gap:12px}
+  .dl-card .dl-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1.5px solid;border-radius:999px;padding:8px 0;min-height:38px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .dl-card .dl-btn svg{width:16px;height:16px;flex:none}
+  .dl-ios{border-color:#ff7aa8;color:#d6336c;background:rgba(255,105,160,.08)}
+  .dl-win{border-color:#7db8e8;color:#1971c2;background:rgba(90,160,230,.08)}
+  :root[data-theme="dark"] .dl-ios{color:#ff9ec0}
+  :root[data-theme="dark"] .dl-win{color:#a8d4f5}
+  :root[data-theme="dark"] .dl-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
 }
 @media (max-width:400px){
   .bottomnav button{font-size:9px;letter-spacing:-.3px;min-height:52px;padding:7px 0}
