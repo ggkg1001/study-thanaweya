@@ -1648,7 +1648,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
       <div class="card mt" id="expDataSaverCard">
         <h2>توفير النت للفيديوهات — تجريبي</h2>
-        <p class="sub">لو شغّلته، فيديوهات يوتيوب اللي بتشتغل جوّه البرنامج هتطلب جودة أقل (حوالي 360p) عشان توفّر النت. اقفله وكل حاجة ترجع زي ما كانت. اختيارك بيتحفظ على الجهاز ده بس، وبيتطبق على الفيديوهات اللي تفتحها بعد كده.</p>
+        <p class="sub">جودة أقل للفيديو.</p>
         <div class="btnrow mt">
           <button class="btn ghost exp-switch" id="expDsSwitch" type="button" role="switch" aria-checked="false"><span class="exp-knob" aria-hidden="true"></span><span id="expDsLabel">توفير النت مقفول</span></button>
         </div>
@@ -1657,7 +1657,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
       <div class="card mt" id="expCatchupCard">
         <h2>خطة مذاكرة للمتأخرين — تجريبي</h2>
-        <p class="sub">متأخر في دروس؟ اكتب المواد والدروس المتراكمة عليك، وعدد الأيام المتاحة وساعات مذاكرتك في اليوم، والبرنامج هيوزع الدروس على الأيام مع مراجعة. الحساب والحفظ على جهازك بس.</p>
+        
         <div class="btnrow mt">
           <button class="btn ghost" id="expCuToggle" type="button" aria-expanded="false" aria-controls="expCuBody">افتح خطة المتأخرين</button>
         </div>
@@ -1692,18 +1692,18 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
 <div class="card mt" id="expDayCard">
         <h2>يومك في قمة — تجريبي</h2>
-        <p class="sub">سؤال اليوم، وسلسلة مذاكرتك، وخريطة مذاكرتك. كل واحدة بزرارها لوحدها.</p>
+        
         <div class="btnrow mt">
           <button class="btn ghost" type="button" data-exp-toggle="expQodBody" aria-expanded="false">سؤال اليوم — تجريبي</button>
           <button class="btn ghost" type="button" data-exp-toggle="expStreakBody" aria-expanded="false">ستريك المذاكرة — تجريبي</button>
           <button class="btn ghost" type="button" data-exp-toggle="expMapBody" aria-expanded="false">خريطة مذاكرة لايف — تجريبي</button>
         </div>
         <div id="expQodBody" hidden>
-          <p class="sub mt">سؤال واحد كل يوم من أسئلة امتحانات الوزارة الموثقة، و٢٠ نقطة لو جاوبت صح. مرة واحدة بس في اليوم.</p>
+          <p class="sub mt">سؤال واحد كل يوم.</p>
           <div id="expQodBox"></div>
         </div>
         <div id="expStreakBody" hidden>
-          <p class="sub mt">الستريك بيتحسب من مذاكرتك الحقيقية في البرنامج (دروس وأسئلة ونقط)، مش أرقام ثابتة. اختار تبدأه لوحدك أو مع صاحب: المشترك بيكمل بس لو انتوا الاتنين ذاكرتوا في اليوم.</p>
+          <p class="sub mt">لوحدك أو مع صاحب.</p>
           <div id="expStreakBox"></div>
           <div class="btnrow mt">
             <button class="btn" id="expStreakSolo" type="button">ابدأ ستريك لوحدي</button>
@@ -1719,10 +1719,10 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <input class="search" id="expStreakCodeIn" type="text" dir="ltr" placeholder="QST1.…">
           <div class="btnrow mt"><button class="btn small" id="expStreakJoin" type="button">فعّل/حدّث الستريك المشترك</button></div>
           <p class="sub mt" id="expStreakMsg" role="status"></p>
-          <p class="sub">تنبيه مهم: من غير مزامنة سيرفر، حالة صاحبك بتتحدث لما يبعتلك كود تحديث جديد. المزامنة الحقيقية لحظة بلحظة محتاجة Firestore (موثقة في README التجريبي).</p>
+          <p class="sub">حالة صاحبك بتتحدث بكود.</p>
         </div>
         <div id="expMapBody" hidden>
-          <p class="sub mt">دي خريطتك الحقيقية: بتتحدث فورًا من الدروس اللي خلصتها وأسئلتك في البرنامج.</p>
+          <p class="sub mt">من مذاكرتك الحقيقية.</p>
           <div id="expMapBox"></div>
         </div>
       </div>
@@ -1957,7 +1957,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
       <div class="sec-title" style="margin-top:4px"><h2>امتحانات الوزارة والسنين السابقة <span class="demo-tag">الأوراق الرسمية الحقيقية</span></h2><span id="examCount"></span></div>
 <div class="card mt" id="expMockCard">
         <h2>امتحانات وتحدي — تجريبي</h2>
-        <p class="sub">محاكاة امتحان حقيقي، وأخطائك، والتحدي الأسبوعي، ومقارنة الصحاب، وتذكير الامتحان. كل واحدة بزرارها لوحدها.</p>
+        
         <div class="btnrow mt">
           <button class="btn ghost" type="button" data-exp-toggle="expMockBody" aria-expanded="false">محاكاة امتحان حقيقي — تجريبي</button>
           <button class="btn ghost" type="button" data-exp-toggle="expMistakesBody" aria-expanded="false">أخطائي — تجريبي</button>
@@ -1988,13 +1988,13 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <div id="expWeeklyBox"></div>
         </div>
         <div id="expFriendsBody" hidden>
-          <p class="sub mt">بيستخدم أكواد المنافسة الموجودة أصلًا في الأدوات: نقط الأسبوع بتتحسب من بداية الأسبوع، ونقط صاحبك بتتحدث لما يبعتلك كود نتيجة جديد.</p>
+          <p class="sub mt">نقط الأسبوع من أكواد الصحاب.</p>
           <div id="expFriendsBox"></div>
           <div class="btnrow mt"><button class="btn small ghost" id="expFriendsCode" type="button">اعمل كود نتيجتي</button></div>
           <input class="search mt" id="expFriendsCodeOut" type="text" readonly dir="ltr" placeholder="كود نتيجتك هيظهر هنا">
         </div>
         <div id="expExamBody" hidden>
-          <p class="sub mt">اختار المادة وتاريخ امتحانها، وهيظهر العد التنازلي وهننبهك قبلها بأسبوع و٣ أيام وليلة الامتحان طول ما البرنامج مفتوح (وإشعار جهاز لو مفعّله). دي نفس قائمة «مواعيد الامتحانات» في الأدوات، مش قائمة تانية.</p>
+          <p class="sub mt">تنبيه قبل الامتحان.</p>
           <label class="lab" for="expExamSubject">المادة</label>
           <select id="expExamSubject" style="width:100%"></select>
           <label class="lab" for="expExamDate">تاريخ الامتحان</label>
@@ -2283,7 +2283,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
     <section class="view" id="view-focus">
 <div class="card mt" id="expFocusCard">
         <h2>راحة عين ومية ووضع ليلي مجدول — تجريبي</h2>
-        <p class="sub">تنبيهات خفيفة وانت بتذاكر، ووضع ليلي يشتغل ويقفل لوحده في مواعيده.</p>
+        
         <div class="btnrow mt">
           <button class="btn ghost" type="button" data-exp-toggle="expHealthBody" aria-expanded="false">تنبيه شرب مية وراحة عين — تجريبي</button>
           <button class="btn ghost" type="button" data-exp-toggle="expNightBody" aria-expanded="false">وضع ليلي مجدول — تجريبي</button>
@@ -2313,7 +2313,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
             <button class="btn ghost" id="expNightOff" type="button">اقفل الجدولة</button>
           </div>
           <p class="sub mt" id="expNightStatus" role="status"></p>
-          <p class="sub">الجدولة بتشتغل طول ما البرنامج مفتوح، ولو بدّلت الوضع يدويًا من الزرار اللي فوق هتحترم اختيارك لحد المعاد اللي بعده.</p>
+          
         </div>
       </div>
 
@@ -2376,7 +2376,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
       </div>
       <div class="card mt" id="expMeetingCard">
         <h2>ميتنج ومدرسين — تجريبي</h2>
-        <p class="sub">نسخة تجريبية للتجربة بس، مش في قمة المنشورة. غرفة مذاكرة صوتية بكود من ٦، وبحد أقصى ٦ طلبة. الكاميرا مقفولة ومش هتفتح غير لو دوست «افتح الكاميرا» بنفسك. وحسابات المدرسين ومواعيد الحصص هنا تجريبية ومحفوظة على الجهاز ده بس.</p>
+        
         <div class="btnrow mt">
           <button class="btn" id="expMeetingBtn" type="button">دخول</button>
           <button class="btn ghost" id="expNotifBtn" type="button" aria-pressed="false">فعّل إشعار الجهاز قبل الدرس</button>
@@ -2404,7 +2404,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <button class="btn ghost" type="button" data-exp-toggle="expShareBody" aria-expanded="false">مشاركة النتيجة بصورة — تجريبي</button>
         </div>
         <div id="expBadgesBody" hidden>
-          <p class="sub mt">شارات بتتفتح من مذاكرتك الحقيقية في البرنامج، وبيتسجل تاريخ فتح كل شارة على جهازك.</p>
+          <p class="sub mt">من مذاكرتك الحقيقية.</p>
           <div id="expBadgesBox"></div>
         </div>
         <div id="expShareBody" hidden>
@@ -2518,7 +2518,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
       </div>
 <div class="card mt" id="expToolsCard">
         <h2>أدوات جديدة — تجريبي</h2>
-        <p class="sub">جدول حصصك بتنبيه، ترجمة فورية، بحث جوه المنهج، مذاكرة بدون نت، ومراجعة واجب بالذكاء الاصطناعي. كل أداة بزرارها لوحدها.</p>
+        
         <div class="btnrow mt">
           <button class="btn ghost" type="button" data-exp-toggle="expScheduleBody" aria-expanded="false">جدول حصصي — تجريبي</button>
           <button class="btn ghost" type="button" data-exp-toggle="expTranslateBody" aria-expanded="false">ترجمة فورية — تجريبي</button>
@@ -2527,7 +2527,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <button class="btn ghost" type="button" data-exp-toggle="expAiHwBody" aria-expanded="false">مراجعة الواجب بالذكاء الاصطناعي — تجريبي</button>
         </div>
         <div id="expScheduleBody" hidden>
-          <p class="sub mt">حط مواعيد دروسك الأسبوعية وهننبهك قبلها بـ١٥ دقيقة طول ما البرنامج مفتوح (وإشعار جهاز لو مفعّله). ده نفس جدول الحصص الموجود في الأدوات، مش جدول تاني.</p>
+          <p class="sub mt">تنبيه قبل الحصة بـ١٥ دقيقة.</p>
           <div class="exp-cu-nums">
             <div><label class="lab" for="expSchedDay">اليوم</label>
               <select id="expSchedDay" style="width:100%">
@@ -2546,7 +2546,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <div id="expSchedList"></div>
         </div>
         <div id="expTranslateBody" hidden>
-          <p class="sub mt">صوّر كلمة أو جملة إنجليزي وتتترجم، أو اكتبها. الترجمة بالذكاء الاصطناعي المجاني: مفيدة للفهم السريع، بس مش مضمونة الدقة ١٠٠٪ خصوصًا في المصطلحات، فاتأكد من القاموس/الكتاب في الكلمات المهمة.</p>
+          <p class="sub mt">ممكن تغلط.</p>
           <label class="lab" for="expTrFile">صورة الكلمة/الجملة</label>
           <input class="search" id="expTrFile" type="file" accept="image/*">
           <img id="expTrPreview" alt="صورة الكلمة اللي اخترتها" style="display:none;max-width:100%;border-radius:14px;margin-top:10px">
@@ -2561,7 +2561,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <div id="expSearchResults"></div>
         </div>
         <div id="expOfflineBody" hidden>
-          <p class="sub mt">اختار مادة ودرس ونزّل ملخصه وأهم نقطه كملف على جهازك يفتح من غير نت. حدوده بصراحة: فيديوهات يوتيوب والمنصات ما بتتنزلش هنا ولسه محتاجة نت، والملف ده ملخص الدرس المكتوب بس.</p>
+          <p class="sub mt">ملخص الدرس بس.</p>
           <label class="lab" for="expOffSubject">المادة</label>
           <select id="expOffSubject" style="width:100%"></select>
           <label class="lab" for="expOffLesson">الدرس</label>
@@ -2574,7 +2574,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <div id="expOffList"></div>
         </div>
         <div id="expAiHwBody" hidden>
-          <p class="sub mt"><b>دي مساعدة/مراجعة، مش تصحيح نهائي ولا درجة.</b> الذكاء الاصطناعي المجاني ممكن يقرا الصورة غلط أو يغلط في الحكم، فخد كلامه كتنبيه تراجع بيه، وقارن دايمًا مع المدرس أو الكتاب.</p>
+          <p class="sub mt">مساعدة بس، ممكن تغلط.</p>
           <label class="lab" for="expAiHwSubject">المادة</label>
           <select id="expAiHwSubject" style="width:100%"></select>
           <label class="lab" for="expAiHwFile">صورة الحل</label>
