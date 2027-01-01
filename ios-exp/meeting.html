@@ -83,6 +83,43 @@
     #panel{bottom:190px}
     .bar .ctrl .ic{width:52px;height:52px}
   }
+
+  /* teachers-shape2: صفحة المدرسين كروت مربعة بفلاتر (الشكل ٢ المعتمد) */
+  body{background:radial-gradient(2px 2px at 12% 8%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 14%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 4%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(2px 2px at 28% 22%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 94% 38%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 5% 46%,rgba(255,255,255,.3) 50%,transparent 51%),linear-gradient(180deg,#341463 0%,#241243 42%,#1d0d3d 100%)}
+  #backBtn{padding:8px 18px;font-size:14px;margin-bottom:6px!important}
+  #pageTitle{font-size:33px;font-weight:900}
+  #pageSub{font-size:16px}
+  #expNav{border-radius:99px!important;padding:6px!important;background:rgba(24,10,54,.72)!important}
+  #expNav button{font-size:18px;padding:13px!important}
+  #teachersCard{background:transparent;border:0;padding:0;margin:0 auto;max-width:680px}
+  #teacherFilters{display:flex;gap:10px;margin:16px 0 14px}
+  #teacherFilters button{border:1.5px solid #6b4bb8;background:rgba(38,20,84,.55);color:#d9ccff;border-radius:99px;padding:11px 22px;font-size:16px;font-weight:800}
+  #teacherFilters button.on{background:linear-gradient(90deg,#ffd23e,#ffb52e);border-color:transparent;color:#241243}
+  #teacherList{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .teacher-card{background:linear-gradient(170deg,rgba(58,32,116,.92),rgba(40,20,88,.94));border:1.5px solid #5a3fa8;border-radius:24px;padding:20px 12px 18px;text-align:center;min-height:222px;display:flex;flex-direction:column;align-items:center}
+  .teacher-avatar{width:66px;height:66px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+  .teacher-name{font-size:22px;font-weight:900;line-height:1.25}
+  .teacher-meta{color:#cbb8ff;font-size:16px;margin-top:7px;min-height:24px}
+  .teacher-follow{margin-top:auto;border-radius:99px;padding:11px 34px;font-size:17px;font-weight:900;background:transparent;border:2px solid #f5c542;color:#f5c542}
+  .teacher-follow.on{background:linear-gradient(90deg,#ffd23e,#ffb52e);border-color:transparent;color:#241243}
+  .teacher-empty{grid-column:1/-1;text-align:center;color:#cbb8ff;padding:28px 10px;font-size:16px}
+  #lessonList{margin-top:14px}
+  #lessonList .lesson-row{background:rgba(38,20,84,.72);border:1px solid #5a3fa8;border-radius:16px;padding:12px 16px;margin-top:8px;font-size:15px;color:#fff}
+  #expBottom{gap:12px!important;margin:14px 0!important}
+  #expBottom button{min-height:96px;border-radius:22px!important;background:linear-gradient(170deg,rgba(58,32,116,.92),rgba(40,20,88,.94))!important;border:1.5px solid #5a3fa8!important;font-size:18px!important;line-height:1.7;white-space:nowrap}
+  #expBottom .tile-ic{display:block;font-size:25px;line-height:1.2;font-weight:400}
+  #registerOpenBtn{width:100%;border:0;border-radius:20px;padding:18px;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5c8a,#f43f6e);cursor:pointer;box-shadow:0 14px 30px rgba(244,63,110,.28)}
+  #teacherRegisterPanel,#teacherMorePanel{background:rgba(38,20,84,.82);border:1.5px solid #5a3fa8;border-radius:22px;padding:18px;margin-top:14px}
+  #teacherMoreBtn{width:100%;margin-top:12px;background:transparent;border:1.5px solid #5a3fa8;color:#d9ccff;border-radius:16px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+  @media (max-width:430px){
+    #pageTitle{font-size:28px;white-space:nowrap}
+    .teacher-card{min-height:216px;padding:18px 8px 16px}
+    .teacher-avatar{width:62px;height:62px;font-size:32px}
+    .teacher-name{font-size:21px}
+    .teacher-meta{font-size:15px}
+    #teacherFilters button{padding:11px 15px;font-size:15px;white-space:nowrap}
+    #expBottom button{min-height:92px;font-size:17px!important}
+  }
 </style>
 </head>
 <body>
@@ -122,33 +159,42 @@
 
     <div class="card" id="upcomingCard"><b>🔔 حصص جاية</b><div id="upcomingList" class="note">لسه مفيش حصص جاية.</div></div>
     <div id="expBottom" style="display:flex;gap:10px;margin:14px 0">
-      <button type="button" data-page="homework" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">✏️<br>واجب</button>
-      <button type="button" data-page="files" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">📄<br>ملفات</button>
-      <button type="button" data-page="ask" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">💬<br>اسأل مدرس</button>
+      <button type="button" data-page="homework" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer"><span class="tile-ic">✎</span>واجب</button>
+      <button type="button" data-page="files" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer"><span class="tile-ic">☰</span>ملفات</button>
+      <button type="button" data-page="ask" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer"><span class="tile-ic">✉</span>اسأل مدرس</button>
     </div>
     <button class="secondary" id="teachersToggle" type="button" aria-expanded="false" aria-controls="teachersCard" style="margin-bottom:14px">افتح المدرسين ومواعيد الحصص</button>
     <div class="card hidden" id="teachersCard">
-      <b style="font-size:18px">المدرسين ومواعيد الحصص</b>
-      <div class="note">نموذج تجريبي: البيانات محفوظة على الجهاز ده بس. حساب المدرس ما بيشتغلش غير بعد موافقة محمد يدويًا.</div>
-      <div id="notifBox"></div>
-      <button class="off" id="notifBtn" style="width:100%;margin-top:10px">فعّل إشعارات قبل الدرس</button>
-      <label>المدرسين المعتمدين — تابع اللي يعجبك</label>
+      <div id="teacherFilters" role="tablist" aria-label="فلترة المدرسين">
+        <button type="button" data-tfilter="all" class="on">الكل</button>
+        <button type="button" data-tfilter="following">بتابعهم</button>
+        <button type="button" data-tfilter="upcoming">حصص جاية</button>
+      </div>
       <div id="teacherList"></div>
-      <label>حصص جاية للمدرسين اللي بتتابعهم</label>
-      <div id="lessonList" class="note">لسه ما تابعتش مدرس.</div>
-      <hr style="border-color:#4a2f8f;margin:16px 0">
-      <b>تسجيل مدرس جديد</b>
-      <label>اسم المدرس</label><input type="text" id="tName" maxlength="40">
-      <label>المادة</label><input type="text" id="tSubject" maxlength="40">
-      <label>رقم التواصل (لمراجعة محمد بس، مش بيظهر للطلبة)</label><input type="text" id="tPhone" maxlength="20">
-      <button class="secondary" id="tRegister">ابعت طلب التسجيل</button>
-      <div id="tStatus" class="note"></div>
-      <hr style="border-color:#4a2f8f;margin:16px 0">
-      <b>إضافة حصة (للمدرس المعتمد)</b>
-      <label>المدرس</label><select id="lessonTeacher" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8"></select>
-      <label>عنوان الحصة</label><input type="text" id="lessonTitle" maxlength="80">
-      <label>المعاد</label><input type="datetime-local" id="lessonWhen" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8">
-      <button class="primary" id="lessonAdd">ضيف الحصة</button>
+      <div id="lessonList" class="hidden"></div>
+      <div id="expBottomTeachersHome"></div>
+      <button type="button" id="registerOpenBtn" aria-expanded="false" aria-controls="teacherRegisterPanel">تسجيل مدرس جديد</button>
+      <div id="teacherRegisterPanel" class="hidden">
+        <label>اسم المدرس</label><input type="text" id="tName" maxlength="40">
+        <label>المادة</label><input type="text" id="tSubject" maxlength="40">
+        <label>رقم التواصل (لمراجعة محمد بس، مش بيظهر للطلبة)</label><input type="text" id="tPhone" maxlength="20">
+        <button class="secondary" id="tRegister">ابعت طلب التسجيل</button>
+        <div id="tStatus" class="note"></div>
+      </div>
+      <button type="button" id="teacherMoreBtn" aria-expanded="false" aria-controls="teacherMorePanel">إضافة حصة والتنبيهات</button>
+      <div id="teacherMorePanel" class="hidden">
+        <div id="notifBox"></div>
+        <button class="off" id="notifBtn" style="width:100%;margin-top:10px">فعّل إشعارات قبل الدرس</button>
+        <hr style="border-color:#4a2f8f;margin:16px 0">
+        <b>إضافة حصة (للمدرس المعتمد)</b>
+        <label>المدرس</label><select id="lessonTeacher" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8"></select>
+        <label>عنوان الحصة</label><input type="text" id="lessonTitle" maxlength="80">
+        <label>المعاد</label><input type="datetime-local" id="lessonWhen" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8">
+        <button class="primary" id="lessonAdd">ضيف الحصة</button>
+        <hr style="border-color:#4a2f8f;margin:16px 0">
+        <b>طلبات مدرسين مستنية موافقة</b>
+        <div id="pendingList"></div>
+      </div>
       <hr style="border-color:#4a2f8f;margin:16px 0">
       <button class="secondary" id="hwToggle" type="button" aria-expanded="false" aria-controls="hwCard" style="margin-bottom:10px">افتح واجب بعد الحصة</button>
       <div id="hwCard" class="hidden">
@@ -206,10 +252,6 @@
           <div id="askInbox" class="note">لسه مفيش أسئلة من طلبتك.</div>
         </div>
       </div>
-      <hr style="border-color:#4a2f8f;margin:16px 0">
-      <b>مراجعة محمد (تجريبي)</b>
-      <div class="note">في النسخة الحقيقية دي هتبقى في صفحة الدعم بحساب محمد بس.</div>
-      <div id="pendingList"></div>
     </div>
   </div>
 
@@ -989,37 +1031,77 @@ async function reportFollow(t,on){
 }
 function saveTeachers(){ try{ localStorage.setItem(TKEY,JSON.stringify(TDB)); }catch(e){} }
 function fmtWhen(iso){ return new Date(iso).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}); }
+let teacherFilter="all";
+function teacherDisplayName(t){ return String(t.name||"مدرس").replace(/^(أستاذة|استاذة|أستاذ|استاذ)\s+/,""); }
+function nextLessonFor(id){
+  const now=Date.now()-3600000;
+  return TDB.lessons.filter(l=>l.teacherId===id&&new Date(l.when).getTime()>now)
+    .sort((a,b)=>new Date(a.when)-new Date(b.when))[0]||null;
+}
+function fmtTeacherWhen(iso){
+  const d=new Date(iso), now=new Date();
+  const day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((day-today)/86400000);
+  const when=diff===0?"النهاردة":diff===1?"بكرة":d.toLocaleDateString("ar-EG",{weekday:"long"});
+  let h=d.getHours(), m=d.getMinutes();
+  h=h%12; if(h===0)h=12;
+  const num=n=>String(n).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+  return when+" "+num(h)+(m?":"+num(String(m).padStart(2,"0")):"");
+}
 function renderTeachers(){
   const approved=TDB.teachers.filter(t=>t.status==="approved");
-  $("teacherList").innerHTML=approved.length?"":"مفيش مدرسين معتمدين لسه.";
-  approved.forEach(t=>{
-    const row=document.createElement("div");
-    row.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #4a2f8f";
-    const info=document.createElement("div"); info.textContent=t.name+" — "+t.subject;
-    const b=document.createElement("button");
+  let shown=approved.slice();
+  if(teacherFilter==="following") shown=shown.filter(t=>TDB.follows.includes(t.id));
+  if(teacherFilter==="upcoming") shown=shown.filter(t=>nextLessonFor(t.id))
+    .sort((a,b)=>new Date(nextLessonFor(a.id).when)-new Date(nextLessonFor(b.id).when));
+  document.querySelectorAll("#teacherFilters button").forEach(b=>{
+    b.classList.toggle("on",b.getAttribute("data-tfilter")===teacherFilter);
+  });
+  const list=$("teacherList"); list.innerHTML="";
+  if(!shown.length){
+    const e=document.createElement("div"); e.className="teacher-empty";
+    e.textContent=teacherFilter==="following"?"لسه ما تابعتش مدرس.":teacherFilter==="upcoming"?"لسه مفيش حصص جاية.":"مفيش مدرسين معتمدين لسه.";
+    list.append(e);
+  }
+  const palette=["linear-gradient(150deg,#8b3dff,#6d28e8)","linear-gradient(150deg,#ff8a3d,#f43f6e)","linear-gradient(150deg,#2fb9ff,#2563eb)","linear-gradient(150deg,#22c98b,#0da678)","linear-gradient(150deg,#ff5c8a,#c026d3)"];
+  shown.forEach((t,i)=>{
+    const card=document.createElement("div"); card.className="teacher-card";
+    const av=document.createElement("div"); av.className="teacher-avatar";
+    av.style.background=palette[i%palette.length];
+    av.textContent=(teacherDisplayName(t).trim()[0]||"م");
+    const nm=document.createElement("div"); nm.className="teacher-name"; nm.textContent=teacherDisplayName(t);
+    const meta=document.createElement("div"); meta.className="teacher-meta";
+    const nl=nextLessonFor(t.id);
+    meta.textContent=t.subject+(nl?" · "+fmtTeacherWhen(nl.when):"");
+    const b=document.createElement("button"); b.type="button";
     const following=TDB.follows.includes(t.id);
-    b.textContent=following?"بتتابعه ✓":"تابع";
-    b.className=following?"on":"off"; b.style.cssText="padding:7px 16px;font-size:14px";
+    b.textContent=following?"بتتابعه":"تابع";
+    b.className="teacher-follow"+(following?" on":"");
+    b.setAttribute("aria-pressed",following?"true":"false");
     b.onclick=()=>{
       TDB.follows=following?TDB.follows.filter(x=>x!==t.id):[...TDB.follows,t.id];
       saveTeachers(); renderTeachers(); checkLessonReminders();
       reportFollow(t,!following);
-      // إشعارات حصص المدرس ده على أندرويد (من غير جسر: ولا حاجة)
       fcmTopic(teacherTopic(t.id),!following);
     };
-    row.append(info,b); $("teacherList").append(row);
+    card.append(av,nm,meta,b); list.append(card);
   });
   const sel=$("lessonTeacher"); sel.innerHTML="";
   approved.forEach(t=>{ const o=document.createElement("option"); o.value=t.id; o.textContent=t.name+" — "+t.subject; sel.append(o); });
-  const mine=TDB.lessons.filter(l=>TDB.follows.includes(l.teacherId)&&new Date(l.when)>new Date(Date.now()-3600000))
+  const mine=TDB.lessons.filter(l=>(teacherFilter==="upcoming"||TDB.follows.includes(l.teacherId))&&new Date(l.when)>new Date(Date.now()-3600000))
     .sort((a,b)=>new Date(a.when)-new Date(b.when));
-  $("lessonList").innerHTML=mine.length?"":"لسه ما تابعتش مدرس أو مفيش حصص جاية.";
-  mine.forEach(l=>{
-    const t=TDB.teachers.find(x=>x.id===l.teacherId);
-    const d=document.createElement("div");
-    d.textContent="📚 "+l.title+" — "+(t?t.name:"")+" — "+fmtWhen(l.when);
-    $("lessonList").append(d);
-  });
+  const ll=$("lessonList");
+  if(teacherFilter==="all"||!mine.length){ ll.classList.add("hidden"); ll.innerHTML=""; }
+  else{
+    ll.classList.remove("hidden"); ll.innerHTML="";
+    mine.forEach(l=>{
+      const t=TDB.teachers.find(x=>x.id===l.teacherId);
+      const d=document.createElement("div"); d.className="lesson-row";
+      d.textContent=l.title+" — "+(t?teacherDisplayName(t):"")+" — "+fmtWhen(l.when);
+      ll.append(d);
+    });
+  }
   if(typeof renderHomework==="function"){ renderHomework(); renderFiles(); renderAsk(); }
   const pending=TDB.teachers.filter(t=>t.status==="pending");
   $("pendingList").innerHTML=pending.length?"":"مفيش طلبات مستنية موافقة.";
@@ -1036,6 +1118,19 @@ function renderTeachers(){
     row.append(ok,no); $("pendingList").append(row);
   });
 }
+document.querySelectorAll("#teacherFilters button").forEach(b=>{
+  b.onclick=()=>{ teacherFilter=b.getAttribute("data-tfilter"); renderTeachers(); };
+});
+$("registerOpenBtn").onclick=()=>{
+  const panel=$("teacherRegisterPanel"), open=panel.classList.toggle("hidden")===false;
+  $("registerOpenBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open) panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("teacherMoreBtn").onclick=()=>{
+  const panel=$("teacherMorePanel"), open=panel.classList.toggle("hidden")===false;
+  $("teacherMoreBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open) panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
 $("tRegister").onclick=()=>{
   const name=$("tName").value.trim(), subject=$("tSubject").value.trim(), phone=$("tPhone").value.trim();
   if(!name||!subject){ $("tStatus").textContent="اكتب الاسم والمادة."; return; }
@@ -1177,7 +1272,7 @@ function showExpPage(){
     const target={homework:"hwCard",files:"filesCard",ask:"askCard"}[p]||null;
     Array.prototype.forEach.call(tc.children,function(el){
       if(p==="teachers"){
-        el.style.display=(["hwToggle","hwCard","filesToggle","filesCard","askToggle","askCard"].indexOf(el.id)>=0)?"none":"";
+        el.style.display=(["hwToggle","hwCard","filesToggle","filesCard","askToggle","askCard"].indexOf(el.id)>=0||el.tagName==="HR")?"none":"";
       }else{
         el.style.display=(el.id===target)?"":"none";
       }
@@ -1186,9 +1281,15 @@ function showExpPage(){
   }
   document.querySelectorAll("#expNav button").forEach(function(b){
     const on=b.getAttribute("data-page")===p||(p!==""&&p!=="teachers"&&b.getAttribute("data-page")==="teachers");
-    b.style.background=on?"#f5c542":"transparent"; b.style.color=on?"#241243":"#cbb8ff";
+    b.style.background=on?"linear-gradient(90deg,#ffd23e,#ffb52e)":"transparent"; b.style.color=on?"#241243":"#cbb8ff";
   });
-  var bot=$("expBottom"); if(bot) bot.style.display=(p===""||p==="teachers")?"flex":"none";
+  var bot=$("expBottom");
+  if(bot){
+    bot.style.display=(p===""||p==="teachers")?"flex":"none";
+    if(p==="teachers"){ var th=$("expBottomTeachersHome"); if(th&&bot.parentNode!==th) th.append(bot); }
+    else if(p===""){ var lobbyEl=$("lobby"); if(lobbyEl&&bot.parentNode!==lobbyEl) lobbyEl.append(bot); }
+  }
+  var sub=$("pageSub"); if(sub) sub.textContent=(p==="teachers")?"تابع مدرسينك واعرف مواعيد حصصهم":"ذاكر مع صحابك، وتابع مدرسينك";
   var up=$("upcomingCard"); if(up&&p!=="") up.style.display="none";
   if(typeof renderUpcoming==="function") renderUpcoming();
   window.scrollTo(0,0);
@@ -2077,5 +2178,569 @@ loadSdk(init);
 
 </script>
 <!-- QIMMA-EXP-TESTER-GATE:END -->
+<!-- QIMMA-TEACHER-WORK-REAL:START -->
+<style>
+.hw1-head{display:flex;align-items:center;gap:12px;justify-content:flex-start}
+.hw1-title{font-size:38px;font-weight:900;color:#fff}
+.hw1-badge{background:linear-gradient(90deg,#ff7a90,#ff3d68);color:#fff;border-radius:99px;padding:5px 18px;font-weight:800;font-size:15px}
+.hw1-sub{color:#cbb8ff;margin:8px 2px 18px;font-size:16px}
+.hw1-tabs{display:flex;border:1.5px solid #5a3fa8;border-radius:99px;padding:5px;margin-bottom:18px;background:rgba(20,8,48,.55)}
+.hw1-tabs button{flex:1;border:0;background:transparent;color:#cbb8ff;font-weight:800;font-size:17px;padding:12px;border-radius:99px;cursor:pointer}
+.hw1-tabs button.on{background:linear-gradient(90deg,#ffc61a,#ff9d00);color:#241243}
+.hw1-row{display:flex;align-items:center;gap:14px;background:rgba(43,20,96,.72);border:1.5px solid #5a3fa8;border-radius:26px;padding:20px 18px;margin-bottom:16px}
+.hw1-ico{width:66px;height:66px;flex:0 0 66px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff}
+.hw1-main{flex:1;min-width:0}
+.hw1-name{font-size:22px;font-weight:900;color:#fff}
+.hw1-meta{color:#cbb8ff;margin-top:5px;line-height:1.7}
+.hw1-send{flex:0 0 auto;border:0;background:linear-gradient(90deg,#ffc61a,#ff9d00);color:#241243;font-weight:900;font-size:17px;border-radius:99px;padding:14px 20px;cursor:pointer}
+.hw1-done{flex:0 0 auto;color:#2ee6a8;font-weight:900;font-size:19px;padding:0 12px}
+.hw1-ask{display:block;width:100%;border:0;border-radius:24px;padding:20px;background:linear-gradient(90deg,#ff7a90,#ff3d68);color:#fff;font-weight:900;font-size:22px;cursor:pointer;margin-top:6px}
+.hw1-detail{background:rgba(28,13,61,.85);border:1.5px solid #5a3fa8;border-radius:22px;padding:16px;margin:-6px 0 16px}
+.hw1-q{background:rgba(255,255,255,.05);border:1px solid #4a2f8f;border-radius:16px;padding:14px;margin-bottom:12px}
+.hw1-q label{display:flex;gap:10px;align-items:flex-start;color:#fff;margin:10px 0;cursor:pointer;line-height:1.7}
+.tw-note{color:#cbb8ff;line-height:1.8}
+.tw-status{color:#f5c542;font-weight:700;line-height:1.8;margin-top:10px}
+.tw-grade{color:#2ee6a8;font-weight:900}
+</style>
+<script>
+/* واجب + ملفات + كويز أسبوعي — حقيقي عبر Firestore (تجريبي):
+   المدرس المعتمد بس يضيف واجب (كتابة/صورة/ملف/أسئلة تفاعلية)
+   وملفات وكويز أسبوعي. الإجابات الصح في مستند منفصل المدرس بس
+   يقراه. التسليم يرجع للمدرس يصححه بنفسه، أو يطلب تصحيح AI
+   بيتحفظ مسودة عند المدرس بس، ولازم يراجعه ويعتمده قبل ما
+   الدرجة توصل للطالب. الملفات الصغيرة جوه Firestore من غير
+   Storage مدفوع؛ الكبيرة برابط. محتاج قواعد منشورة. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+var user=null,db=null,auth=null,myTeacher=null,unsubs=[];
+var homework=[],quizzes=[],files=[],mySubs=[],teacherSubs=[],drafts={};
+var hwTab="todo",openItem=null;
+var COLORS=["linear-gradient(135deg,#8b5cf6,#6d28d9)","linear-gradient(135deg,#fb923c,#ea580c)","linear-gradient(135deg,#34d399,#059669)","linear-gradient(135deg,#38bdf8,#2563eb)","linear-gradient(135deg,#f472b6,#db2777)"];
+function errText(e){var c=(e&&e.code)||"";
+  if(c.indexOf("permission-denied")>-1)return "لسه قواعد الواجب والكويز ما اتنشرتش في Firebase، قول لمحمد ينشرها.";
+  if(c.indexOf("unauthenticated")>-1)return "ادخل بجوجل الأول من البرنامج.";
+  if(c.indexOf("unavailable")>-1||c.indexOf("network")>-1)return "النت فصل، جرّب تاني.";
+  return "حصلت مشكلة، جرّب تاني.";}
+function fmtAt(ms){try{return new Date(ms).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function isTeacher(){return !!(myTeacher&&myTeacher.status==="approved")}
+function subFor(kind,itemId){return mySubs.filter(function(s){return s.kind===kind&&s.itemId===itemId})[0]||null}
+
+/* ---------- بناء الواجهة ---------- */
+function questionsBuilder(prefix){
+  var box=el("div");box.id=prefix+"Qs";
+  var add=el("button","secondary","ضيف سؤال");add.type="button";
+  function addQ(){
+    var n=box.querySelectorAll(".tw-qrow").length;
+    if(n>=30)return;
+    var row=el("div","hw1-q tw-qrow");
+    row.appendChild(el("b",null,"سؤال "+(n+1)));
+    var q=el("input");q.type="text";q.maxLength=500;q.placeholder="اكتب السؤال…";q.className="tw-qtext";row.appendChild(q);
+    ["أ","ب","ج","د"].forEach(function(L,i){
+      var inp=el("input");inp.type="text";inp.maxLength=300;inp.placeholder="اختيار "+L;inp.className="tw-choice";row.appendChild(inp);
+    });
+    var lab=el("label",null,"الإجابة الصح");row.appendChild(lab);
+    var sel=el("select");sel.className="tw-correct";
+    ["أ","ب","ج","د"].forEach(function(L,i){var o=el("option",null,L);o.value=i;sel.appendChild(o)});
+    row.appendChild(sel);
+    var del=el("button","off","امسح السؤال");del.type="button";
+    del.onclick=function(){row.remove()};row.appendChild(del);
+    box.appendChild(row);
+  }
+  add.onclick=addQ;addQ();
+  var wrap=el("div");wrap.appendChild(box);wrap.appendChild(add);
+  wrap.readQuestions=function(){
+    var qs=[],answers=[],ok=true;
+    box.querySelectorAll(".tw-qrow").forEach(function(row){
+      var q=row.querySelector(".tw-qtext").value.trim();
+      var ch=[].map.call(row.querySelectorAll(".tw-choice"),function(i){return i.value.trim()});
+      if(!q||ch.some(function(c){return !c}))ok=false;
+      qs.push({q:q,choices:ch});
+      answers.push(parseInt(row.querySelector(".tw-correct").value,10)||0);
+    });
+    return ok&&qs.length?{questions:qs,answers:answers}:null;
+  };
+  return wrap;
+}
+function compressImage(file,done){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){URL.revokeObjectURL(url);
+    var scale=Math.min(1,1280/Math.max(img.width,img.height)),quality=0.72,out="";
+    for(var i=0;i<6;i++){var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL("image/jpeg",quality);
+      if(out.length<=700000)break;scale*=0.75;quality=Math.max(0.45,quality-0.1);}
+    done(out.length<=750000?out:"");};
+  img.onerror=function(){URL.revokeObjectURL(url);done("")};
+  img.src=url;
+}
+function readSmallFile(file,done){
+  if(file.size>600000){done("");return}
+  var r=new FileReader();
+  r.onload=function(){var s=String(r.result||"");done(s.length<=850000?s:"")};
+  r.onerror=function(){done("")};
+  r.readAsDataURL(file);
+}
+
+var hwBuilder,quizBuilder;
+function buildHomeworkUI(){
+  var card=$("hwCard");if(!card)return;
+  card.innerHTML="";
+  var head=el("div","hw1-head");
+  head.appendChild(el("div","hw1-title","الواجب"));
+  head.appendChild(el("span","hw1-badge","تجريبي"));
+  card.appendChild(head);
+  card.appendChild(el("div","hw1-sub","واجبات مدرسينك في مكان واحد"));
+  var tabs=el("div","hw1-tabs");
+  [["todo","لسه عليّا"],["done","اتسلّم"]].forEach(function(t){
+    var b=el("button",hwTab===t[0]?"on":"",t[1]);b.type="button";b.dataset.tab=t[0];
+    b.onclick=function(){hwTab=t[0];renderHomeworkReal()};
+    tabs.appendChild(b);
+  });
+  card.appendChild(tabs);
+  var list=el("div");list.id="hwRealList";card.appendChild(list);
+  var ask=el("button","hw1-ask","اسأل مدرس");ask.type="button";
+  ask.onclick=function(){location.hash="ask"};
+  card.appendChild(ask);
+  var st=el("div","tw-status");st.id="hwRealStatus";card.appendChild(st);
+  /* إضافة واجب — للمدرس المعتمد */
+  var addBox=el("div");addBox.id="hwAddBox";addBox.style.marginTop="22px";
+  addBox.appendChild(el("b",null,"المدرس: ضيف واجب"));
+  var title=el("input");title.type="text";title.maxLength=100;title.placeholder="عنوان الواجب";title.id="hwRealTitle";addBox.appendChild(title);
+  var kindLab=el("label",null,"نوع الواجب");addBox.appendChild(kindLab);
+  var kind=el("select");kind.id="hwRealKind";
+  [["text","كتابة"],["image","صورة"],["file","ملف"],["interactive","أسئلة تفاعلية"]].forEach(function(k){
+    var o=el("option",null,k[1]);o.value=k[0];kind.appendChild(o)});
+  addBox.appendChild(kind);
+  var details=el("textarea");details.maxLength=2000;details.placeholder="اكتب المطلوب…";details.id="hwRealDetails";addBox.appendChild(details);
+  var fileLab=el("label",null,"صورة أو ملف الواجب");addBox.appendChild(fileLab);
+  var file=el("input");file.type="file";file.id="hwRealFile";addBox.appendChild(file);
+  var dueLab=el("label",null,"آخر معاد للتسليم");addBox.appendChild(dueLab);
+  var due=el("input");due.type="datetime-local";due.id="hwRealDue";addBox.appendChild(due);
+  hwBuilder=questionsBuilder("hw");hwBuilder.id="hwBuilder";hwBuilder.style.display="none";
+  addBox.appendChild(hwBuilder);
+  kind.onchange=function(){
+    hwBuilder.style.display=kind.value==="interactive"?"":"none";
+    fileLab.style.display=(kind.value==="image"||kind.value==="file")?"":"none";
+    file.style.display=fileLab.style.display;
+  };kind.onchange();
+  var pub=el("button","primary","انشر الواجب");pub.type="button";pub.id="hwRealAdd";
+  pub.onclick=publishHomework;addBox.appendChild(pub);
+  card.appendChild(addBox);
+  var inbox=el("div");inbox.id="hwTeacherInbox";inbox.style.marginTop="22px";
+  card.appendChild(inbox);
+}
+function buildFilesUI(){
+  var card=$("filesCard");if(!card)return;
+  card.innerHTML="";
+  var head=el("div","hw1-head");
+  head.appendChild(el("div","hw1-title","ملفات المدرس"));
+  head.appendChild(el("span","hw1-badge","تجريبي"));
+  card.appendChild(head);
+  card.appendChild(el("div","hw1-sub","ملخصات وملازم مدرسينك"));
+  var list=el("div");list.id="filesRealList";card.appendChild(list);
+  var st=el("div","tw-status");st.id="filesRealStatus";card.appendChild(st);
+  var addBox=el("div");addBox.id="filesAddBox";addBox.style.marginTop="22px";
+  addBox.appendChild(el("b",null,"المدرس: ضيف ملف"));
+  var title=el("input");title.type="text";title.maxLength=100;title.placeholder="عنوان الملخص/الملزمة";title.id="fileRealTitle";addBox.appendChild(title);
+  var url=el("input");url.type="text";url.maxLength=500;url.placeholder="رابط الملف (اختياري)";url.id="fileRealUrl";addBox.appendChild(url);
+  var lab=el("label",null,"أو ملف صغير من الجهاز (لحد ٦٠٠ كيلو)");addBox.appendChild(lab);
+  var file=el("input");file.type="file";file.id="fileRealFile";addBox.appendChild(file);
+  var pub=el("button","primary","ضيف الملف");pub.type="button";pub.onclick=publishFile;addBox.appendChild(pub);
+  card.appendChild(addBox);
+}
+function buildQuizUI(){
+  var lobby=$("lobby");if(!lobby||$("quizRealCard"))return;
+  var card=el("div","card hidden");card.id="quizRealCard";
+  var head=el("div","hw1-head");
+  head.appendChild(el("div","hw1-title","كويز أسبوعي"));
+  head.appendChild(el("span","hw1-badge","تجريبي"));
+  card.appendChild(head);
+  card.appendChild(el("div","hw1-sub","كويزات مدرسينك، جاوب ودرجتك توصلك بعد مراجعة المدرس"));
+  var list=el("div");list.id="quizRealList";card.appendChild(list);
+  var st=el("div","tw-status");st.id="quizRealStatus";card.appendChild(st);
+  var addBox=el("div");addBox.id="quizAddBox";addBox.style.marginTop="22px";
+  addBox.appendChild(el("b",null,"المدرس: ضيف كويز أسبوعي"));
+  var title=el("input");title.type="text";title.maxLength=100;title.placeholder="عنوان الكويز";title.id="quizRealTitle";addBox.appendChild(title);
+  quizBuilder=questionsBuilder("quiz");addBox.appendChild(quizBuilder);
+  var pub=el("button","primary","انشر الكويز");pub.type="button";pub.onclick=publishQuiz;addBox.appendChild(pub);
+  card.appendChild(addBox);
+  var inbox=el("div");inbox.id="quizTeacherInbox";inbox.style.marginTop="22px";card.appendChild(inbox);
+  lobby.appendChild(card);
+  var bottom=$("expBottom");
+  if(bottom&&!$("quizRealBtn")){
+    var b=el("button",null,"📝\nكويز");b.type="button";b.id="quizRealBtn";
+    b.style.cssText="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer;white-space:pre-line";
+    b.onclick=function(){location.hash="quiz";showQuizPage()};
+    bottom.appendChild(b);
+  }
+}
+function showQuizPage(){
+  var lobby=$("lobby");if(!lobby)return;
+  [].forEach.call(lobby.children,function(c){c.style.display=c.id==="quizRealCard"?"":"none"});
+  var card=$("quizRealCard");if(card)card.classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",function(){
+  if(location.hash==="#quiz")showQuizPage();
+  else{var c=$("quizRealCard");if(c)c.classList.add("hidden");}
+});
+
+/* ---------- نشر المدرس ---------- */
+function needTeacher(statusId){
+  if(!user){setStatus(statusId,"ادخل بجوجل الأول من البرنامج.");return false}
+  if(!isTeacher()){setStatus(statusId,"الإضافة للمدرس المعتمد بس. سجل كمدرس ومحمد يوافق عليك الأول.");return false}
+  return true;
+}
+function setStatus(id,t){var e=$(id);if(e)e.textContent=t||""}
+function teacherFields(){return{teacherId:user.uid,teacherUid:user.uid,
+  teacherName:(myTeacher.name||user.displayName||"مدرس").slice(0,100),
+  subject:(myTeacher.subject||"").slice(0,100)}}
+function publishHomework(){
+  if(!needTeacher("hwRealStatus"))return;
+  var title=$("hwRealTitle").value.trim(),kind=$("hwRealKind").value;
+  var details=$("hwRealDetails").value.trim();
+  if(!title){setStatus("hwRealStatus","اكتب عنوان الواجب.");return}
+  var due=$("hwRealDue").value?new Date($("hwRealDue").value).getTime():0;
+  var base=Object.assign(teacherFields(),{title:title,kind:kind,details:details,
+    image:"",fileName:"",fileData:"",questions:[],dueAt:due,createdAt:Date.now()});
+  function save(answers){
+    var ref=db.collection("expHomework").doc();
+    ref.set(base).then(function(){
+      if(answers)return db.collection("expItemAnswers").doc(ref.id).set(
+        {teacherUid:user.uid,answers:answers,createdAt:Date.now()});
+    }).then(function(){
+      setStatus("hwRealStatus","الواجب اتنشر لطلبتك ✅");
+      $("hwRealTitle").value=$("hwRealDetails").value=$("hwRealDue").value="";
+    }).catch(function(e){setStatus("hwRealStatus",errText(e))});
+  }
+  if(kind==="interactive"){
+    var built=hwBuilder.readQuestions();
+    if(!built){setStatus("hwRealStatus","كمّل كل سؤال واختياراته الأربعة.");return}
+    base.questions=built.questions;save(built.answers);return;
+  }
+  if(kind==="text"){
+    if(!details){setStatus("hwRealStatus","اكتب المطلوب في الواجب.");return}
+    save(null);return;
+  }
+  var f=$("hwRealFile").files&&$("hwRealFile").files[0];
+  if(!f){setStatus("hwRealStatus","اختار الصورة أو الملف.");return}
+  if(kind==="image"){
+    compressImage(f,function(data){
+      if(!data){setStatus("hwRealStatus","الصورة كبيرة أو مش مقروءة.");return}
+      base.image=data;save(null);});
+  }else{
+    readSmallFile(f,function(data){
+      if(!data){setStatus("hwRealStatus","الملف أكبر من ٦٠٠ كيلو. حطه في ملفات المدرس برابط، أو صغّره.");return}
+      base.fileName=f.name.slice(0,150);base.fileData=data;save(null);});
+  }
+}
+function publishQuiz(){
+  if(!needTeacher("quizRealStatus"))return;
+  var title=$("quizRealTitle").value.trim();
+  if(!title){setStatus("quizRealStatus","اكتب عنوان الكويز.");return}
+  var built=quizBuilder.readQuestions();
+  if(!built){setStatus("quizRealStatus","كمّل كل سؤال واختياراته الأربعة.");return}
+  var ref=db.collection("expQuizzes").doc();
+  ref.set(Object.assign(teacherFields(),{title:title,questions:built.questions,createdAt:Date.now()}))
+  .then(function(){return db.collection("expItemAnswers").doc(ref.id).set(
+    {teacherUid:user.uid,answers:built.answers,createdAt:Date.now()})})
+  .then(function(){setStatus("quizRealStatus","الكويز اتنشر لطلبتك ✅");$("quizRealTitle").value=""})
+  .catch(function(e){setStatus("quizRealStatus",errText(e))});
+}
+function publishFile(){
+  if(!needTeacher("filesRealStatus"))return;
+  var title=$("fileRealTitle").value.trim(),url=$("fileRealUrl").value.trim();
+  var f=$("fileRealFile").files&&$("fileRealFile").files[0];
+  if(!title){setStatus("filesRealStatus","اكتب عنوان الملف.");return}
+  if(url&&!/^https?:\/\//i.test(url)){setStatus("filesRealStatus","الرابط لازم يبدأ بـ http:// أو https://");return}
+  if(!url&&!f){setStatus("filesRealStatus","حط رابط أو اختار ملف.");return}
+  function save(data,name){
+    db.collection("expTeacherFiles").add(Object.assign(teacherFields(),
+      {title:title,url:url,fileName:name||"",fileData:data||"",createdAt:Date.now()}))
+    .then(function(){setStatus("filesRealStatus","الملف اتضاف لطلبتك ✅");
+      $("fileRealTitle").value=$("fileRealUrl").value=$("fileRealFile").value=""})
+    .catch(function(e){setStatus("filesRealStatus",errText(e))});
+  }
+  if(f)readSmallFile(f,function(data){
+    if(!data){setStatus("filesRealStatus","الملف أكبر من ٦٠٠ كيلو، حط رابطه بدل كده.");return}
+    save(data,f.name.slice(0,150));});
+  else save("","");
+}
+
+/* ---------- عرض الطالب والتسليم ---------- */
+function itemRow(item,kind,idx){
+  var sub=subFor(kind,item.id);
+  var row=el("div","hw1-row");
+  var ico=el("div","hw1-ico",(item.subject||item.title||"ق").trim().charAt(0));
+  ico.style.background=COLORS[idx%COLORS.length];row.appendChild(ico);
+  var main=el("div","hw1-main");
+  main.appendChild(el("div","hw1-name",item.title));
+  var meta=(item.subject?item.subject+" · ":"")+(item.teacherName||"");
+  if(item.dueAt)meta+=" · آخر معاد "+fmtAt(item.dueAt);
+  if(sub&&sub.status==="graded")meta+=" · درجتك "+sub.grade;
+  main.appendChild(el("div","hw1-meta",meta));
+  row.appendChild(main);
+  if(sub){
+    row.appendChild(el("div","hw1-done",sub.status==="graded"?"✓ اتصحّح":"✓ اتسلّم"));
+  }else{
+    var b=el("button","hw1-send",kind==="quiz"?"ابدأ الكويز":(item.kind==="interactive"?"حل الأسئلة":"سلّم صورة"));
+    b.type="button";
+    b.onclick=function(){openItem=openItem===item.id?null:item.id;renderAll()};
+    row.appendChild(b);
+  }
+  var wrap=el("div");wrap.appendChild(row);
+  if(openItem===item.id&&!sub)wrap.appendChild(submitBox(item,kind));
+  if(sub&&sub.status==="graded"&&sub.feedback){
+    var fb=el("div","hw1-detail","ملاحظة المدرس: "+sub.feedback);wrap.appendChild(fb);
+  }
+  return wrap;
+}
+function submitBox(item,kind){
+  var box=el("div","hw1-detail");
+  if(item.details)box.appendChild(el("div","tw-note",item.details));
+  if(item.image){var im=el("img");im.src=item.image;im.style.maxWidth="100%";im.style.borderRadius="14px";box.appendChild(im)}
+  if(item.fileData){var a=el("a",null,"نزّل ملف الواجب: "+(item.fileName||""));a.href=item.fileData;a.download=item.fileName||"homework";
+    a.style.cssText="display:block;color:#f5c542;font-weight:800;margin:8px 0";box.appendChild(a)}
+  var answers=[],textEl=null,photoEl=null;
+  if(item.questions&&item.questions.length){
+    item.questions.forEach(function(q,qi){
+      var qd=el("div","hw1-q");
+      qd.appendChild(el("b",null,(qi+1)+". "+q.q));
+      var order=q.choices.map(function(c,i){return i});
+      for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+      order.forEach(function(ci,pos){
+        var lab=el("label");
+        var r=el("input");r.type="radio";r.name="tw-"+item.id+"-"+qi;r.value=ci;
+        lab.appendChild(r);
+        lab.appendChild(el("span",null,"أبجد".charAt(pos)+". "+q.choices[ci]));
+        qd.appendChild(lab);
+      });
+      box.appendChild(qd);
+    });
+  }else{
+    textEl=el("textarea");textEl.maxLength=3000;textEl.placeholder="اكتب حلك هنا…";box.appendChild(textEl);
+    var lab=el("label",null,"أو صورة الحل");box.appendChild(lab);
+    photoEl=el("input");photoEl.type="file";photoEl.accept="image/*";box.appendChild(photoEl);
+  }
+  var btn=el("button","primary","سلّم");btn.type="button";
+  btn.onclick=function(){
+    if(!user){setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","ادخل بجوجل الأول من البرنامج.");return}
+    var payload={kind:kind,itemId:item.id,itemTitle:item.title.slice(0,100),
+      teacherUid:item.teacherUid,teacherId:item.teacherId||item.teacherUid,
+      studentUid:user.uid,studentName:(user.displayName||"طالب").slice(0,100),
+      text:"",image:"",answers:[],status:"waiting",grade:"",feedback:"",
+      createdAt:Date.now(),gradedAt:0};
+    function send(){
+      btn.disabled=true;
+      db.collection("expTeacherSubmissions").doc(item.id+"_"+user.uid).set(payload)
+      .then(function(){openItem=null;
+        setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","اتسلّم ✅ درجتك هتظهر بعد مراجعة المدرس.");
+        renderAll();})
+      .catch(function(e){btn.disabled=false;
+        setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus",errText(e))});
+    }
+    if(item.questions&&item.questions.length){
+      var ok=true;
+      item.questions.forEach(function(q,qi){
+        var sel=box.querySelector('input[name="tw-'+item.id+"-"+qi+'"]:checked');
+        if(!sel)ok=false;else answers.push(parseInt(sel.value,10));
+      });
+      if(!ok){setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","جاوب على كل الأسئلة الأول.");return}
+      payload.answers=answers;send();return;
+    }
+    payload.text=textEl.value.trim();
+    var f=photoEl.files&&photoEl.files[0];
+    if(!payload.text&&!f){setStatus("hwRealStatus","اكتب حلك أو ارفع صورة الحل.");return}
+    if(f)compressImage(f,function(data){
+      if(!data){setStatus("hwRealStatus","الصورة كبيرة أو مش مقروءة.");return}
+      payload.image=data;send();});
+    else send();
+  };
+  box.appendChild(btn);
+  return box;
+}
+function renderHomeworkReal(){
+  var list=$("hwRealList");if(!list)return;
+  document.querySelectorAll("#hwCard .hw1-tabs button").forEach(function(b){
+    b.className=b.dataset.tab===hwTab?"on":""});
+  list.innerHTML="";
+  var items=homework.filter(function(h){
+    var done=!!subFor("homework",h.id);
+    return hwTab==="done"?done:!done;});
+  if(!items.length)list.appendChild(el("div","tw-note",
+    !user?"ادخل بجوجل الأول من البرنامج.":(hwTab==="done"?"لسه ما سلّمتش واجب.":"مفيش واجب عليك دلوقتي 🎉")));
+  items.forEach(function(h,i){list.appendChild(itemRow(h,"homework",i))});
+  renderTeacherInbox("hwTeacherInbox","homework");
+  syncAddBoxes();
+}
+function renderQuizReal(){
+  var list=$("quizRealList");if(!list)return;
+  list.innerHTML="";
+  if(!quizzes.length)list.appendChild(el("div","tw-note",!user?"ادخل بجوجل الأول من البرنامج.":"لسه مفيش كويزات."));
+  quizzes.forEach(function(q,i){list.appendChild(itemRow(q,"quiz",i))});
+  renderTeacherInbox("quizTeacherInbox","quiz");
+  syncAddBoxes();
+}
+function renderFilesReal(){
+  var list=$("filesRealList");if(!list)return;
+  list.innerHTML="";
+  if(!files.length)list.appendChild(el("div","tw-note",!user?"ادخل بجوجل الأول من البرنامج.":"لسه مفيش ملفات."));
+  files.forEach(function(f,i){
+    var row=el("div","hw1-row");
+    var ico=el("div","hw1-ico",(f.subject||"م").trim().charAt(0));
+    ico.style.background=COLORS[i%COLORS.length];row.appendChild(ico);
+    var main=el("div","hw1-main");
+    main.appendChild(el("div","hw1-name",f.title));
+    main.appendChild(el("div","hw1-meta",(f.subject?f.subject+" · ":"")+(f.teacherName||"")));
+    row.appendChild(main);
+    var a=el("a","hw1-send",f.fileData?"نزّل":"افتح");
+    a.href=f.fileData||f.url||"#";a.style.textDecoration="none";
+    if(f.fileData)a.download=f.fileName||f.title;
+    else{a.target="_blank";a.rel="noopener noreferrer"}
+    row.appendChild(a);
+    list.appendChild(row);
+  });
+  syncAddBoxes();
+}
+function syncAddBoxes(){
+  ["hwAddBox","filesAddBox","quizAddBox"].forEach(function(id){
+    var b=$(id);if(b)b.style.display=isTeacher()?"":"none";});
+}
+
+/* ---------- تصحيح المدرس ---------- */
+function renderTeacherInbox(boxId,kind){
+  var box=$(boxId);if(!box)return;
+  box.innerHTML="";
+  if(!isTeacher())return;
+  box.appendChild(el("b",null,kind==="quiz"?"تصحيح الكويزات":"تصحيح الواجب"));
+  var subs=teacherSubs.filter(function(s){return s.kind===kind});
+  if(!subs.length){box.appendChild(el("div","tw-note","لسه مفيش تسليمات."));return}
+  subs.slice().sort(function(a,b){return b.createdAt-a.createdAt}).forEach(function(s){
+    var d=el("div","hw1-detail");
+    d.appendChild(el("b",null,s.studentName+" — "+s.itemTitle+" — "+fmtAt(s.createdAt)));
+    if(s.text)d.appendChild(el("div","tw-note",s.text));
+    if(s.image){var im=el("img");im.src=s.image;im.style.maxWidth="100%";im.style.borderRadius="14px";d.appendChild(im)}
+    if(s.answers&&s.answers.length)
+      d.appendChild(el("div","tw-note","إجاباته: "+s.answers.map(function(a){return "أبجد".charAt(a)}).join("، ")));
+    if(s.status==="graded"){
+      d.appendChild(el("div","tw-grade","الدرجة: "+s.grade+(s.feedback?" — "+s.feedback:"")));
+      box.appendChild(d);return;
+    }
+    var draft=drafts[s.id];
+    if(draft)d.appendChild(el("div","tw-status","مسودة تصحيح الذكاء — راجعها وعدّلها قبل الاعتماد:"));
+    var grade=el("input");grade.type="text";grade.maxLength=30;grade.placeholder="الدرجة (مثال: ٨ من ١٠)";
+    grade.value=draft?draft.grade:"";d.appendChild(grade);
+    var fb=el("textarea");fb.maxLength=1000;fb.placeholder="ملاحظة للطالب (اختياري)";
+    fb.value=draft?draft.feedback:"";d.appendChild(fb);
+    var aiBtn=el("button","secondary","صحّح بالذكاء");aiBtn.type="button";
+    aiBtn.onclick=function(){aiGrade(s,aiBtn)};
+    d.appendChild(aiBtn);
+    var okBtn=el("button","primary","اعتمد الدرجة وابعتها للطالب");okBtn.type="button";
+    okBtn.onclick=function(){
+      if(!grade.value.trim()){alert("اكتب الدرجة الأول.");return}
+      okBtn.disabled=true;
+      db.collection("expTeacherSubmissions").doc(s.id).update({
+        grade:grade.value.trim(),feedback:fb.value.trim(),
+        status:"graded",gradedAt:Date.now()})
+      .then(function(){return db.collection("expGradingDrafts").doc(s.id).delete().catch(function(){})})
+      .catch(function(e){okBtn.disabled=false;alert(errText(e))});
+    };
+    d.appendChild(okBtn);
+    box.appendChild(d);
+  });
+}
+function saveDraft(s,grade,feedback){
+  return db.collection("expGradingDrafts").doc(s.id).set({
+    teacherUid:user.uid,grade:String(grade).slice(0,30),
+    feedback:String(feedback).slice(0,1000),createdAt:Date.now()});
+}
+function aiGrade(s,btn){
+  btn.disabled=true;btn.textContent="بيصحّح…";
+  function done(){btn.disabled=false;btn.textContent="صحّح بالذكاء"}
+  function fail(t){done();alert(t)}
+  if(s.answers&&s.answers.length){
+    db.collection("expItemAnswers").doc(s.itemId).get().then(function(doc){
+      if(!doc.exists){fail("الإجابات الصح مش موجودة للعنصر ده.");return}
+      var correct=doc.data().answers||[],score=0;
+      s.answers.forEach(function(a,i){if(a===correct[i])score++});
+      var wrong=[];
+      s.answers.forEach(function(a,i){if(a!==correct[i])wrong.push(i+1)});
+      return saveDraft(s,score+" من "+correct.length,
+        wrong.length?"راجع الأسئلة: "+wrong.join("، "):"إجاباتك كلها صح 👏")
+      .then(done);
+    }).catch(function(e){fail(errText(e))});
+    return;
+  }
+  if(!s.text){fail("التسليم صورة بس، الذكاء ما يقدرش يقراها هنا. صحّحها بنفسك.");return}
+  fetch("https://text.pollinations.ai/openai",{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai-fast",temperature:0.2,max_tokens:500,messages:[
+      {role:"system",content:"انت مصحح واجب ثانوية عامة. رد بسطرين بس: السطر الأول الدرجة من ١٠، والسطر التاني ملاحظة قصيرة للطالب بالعربي. ما تزودش كلام."},
+      {role:"user",content:"الواجب: "+s.itemTitle+"\nحل الطالب:\n"+s.text.slice(0,3000)}]})})
+  .then(function(r){if(!r.ok)throw new Error("ai");return r.json()})
+  .then(function(j){
+    var t=(((j.choices||[])[0]||{}).message||{}).content||"";
+    var lines=t.trim().split("\n").filter(Boolean);
+    if(!lines.length)throw new Error("ai");
+    return saveDraft(s,lines[0].slice(0,30),lines.slice(1).join(" ").slice(0,1000)).then(done);
+  })
+  .catch(function(){fail("خدمة الذكاء مش متاحة دلوقتي، صحّح بنفسك أو جرّب بعد شوية.")});
+}
+
+/* ---------- ربط Firestore ---------- */
+function renderAll(){renderHomeworkReal();renderQuizReal();renderFilesReal()}
+function clearSubs(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
+function watch(){
+  clearSubs();
+  if(!user||!db){renderAll();return}
+  function coll(name,cb){
+    unsubs.push(db.collection(name).onSnapshot(function(snap){
+      var items=[];snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;items.push(d)});
+      items.sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});cb(items);renderAll();
+    },function(e){setStatus("hwRealStatus",errText(e))}));
+  }
+  coll("expHomework",function(i){homework=i});
+  coll("expQuizzes",function(i){quizzes=i});
+  coll("expTeacherFiles",function(i){files=i});
+  unsubs.push(db.collection("expTeachers").doc(user.uid).onSnapshot(function(doc){
+    myTeacher=doc.exists?doc.data():null;renderAll();
+  },function(){}));
+  unsubs.push(db.collection("expTeacherSubmissions").where("studentUid","==",user.uid)
+    .onSnapshot(function(snap){mySubs=[];snap.forEach(function(doc){var d=doc.data();d.id=doc.id;mySubs.push(d)});renderAll()},
+    function(e){setStatus("hwRealStatus",errText(e))}));
+  unsubs.push(db.collection("expTeacherSubmissions").where("teacherUid","==",user.uid)
+    .onSnapshot(function(snap){teacherSubs=[];snap.forEach(function(doc){var d=doc.data();d.id=doc.id;teacherSubs.push(d)});renderAll()},
+    function(){}));
+  unsubs.push(db.collection("expGradingDrafts").where("teacherUid","==",user.uid)
+    .onSnapshot(function(snap){drafts={};snap.forEach(function(doc){drafts[doc.id]=doc.data()});renderAll()},
+    function(){}));
+}
+function init(){
+  buildHomeworkUI();buildFilesUI();buildQuizUI();renderAll();
+  if(location.hash==="#quiz")showQuizPage();
+  var tries=0;
+  (function waitSdk(){
+    if(window.firebase&&firebase.firestore){
+      try{firebase.app()}catch(e){
+        firebase.initializeApp({"apiKey": "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM", "authDomain": "study-thanaweya.firebaseapp.com", "projectId": "study-thanaweya", "storageBucket": "study-thanaweya.firebasestorage.app", "messagingSenderId": "1073653365207", "appId": "1:1073653365207:web:427db3b5a46d7127c6b392"});
+      }
+      auth=firebase.auth();db=firebase.firestore();
+      auth.onAuthStateChanged(function(u){user=u;watch()});
+      return;
+    }
+    if(++tries<100)setTimeout(waitSdk,200);
+  })();
+  if(typeof renderHomework==="function")renderHomework=renderHomeworkReal;
+  if(typeof renderFiles==="function")renderFiles=renderFilesReal;
+  window.__qimmaTeacherWork={renderAll:renderAll};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+<!-- QIMMA-TEACHER-WORK-REAL:END -->
 </body>
 </html>
