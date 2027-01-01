@@ -616,7 +616,7 @@ function renderTeachers(q){
    +(t.status!=='approved'?b('approved','موافقة'):'')
    +(t.status==='approved'?b('suspended','إيقاف','warnb'):'')
    +(t.status!=='rejected'?b('rejected','رفض','danger'):'')
-   +'</div></article>';
+  +'</div></article>';
  }).join('');
 }
 
@@ -716,9 +716,10 @@ document.addEventListener('input',e=>{
    المختبرين المدمجين (محمد ومدير أعماله) شغالين بالبصمة المدمجة
    لحد ما يتسجلوا هنا؛ أول إيقاف/تفعيل من هنا بيكتب مستندهم،
    وبعد نشر قواعد Firestore الإيقاف بيقفل البرنامج عندهم فعلًا. */
-const BUILTIN_TESTERS=[{"name": "محمد", "hash": "65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9"}, {"name": "مدير أعمال محمد", "hash": "173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"}];
+const BUILTIN_TESTERS=[];
+const REMOVED_TESTERS=["65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9","173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"];
 function testerRows(){
- const byId={};testers.forEach(t=>{byId[t.id]=t});
+ const byId={};testers.forEach(t=>{if(!REMOVED_TESTERS.includes(t.id))byId[t.id]=t});
  const rows=BUILTIN_TESTERS.map(b=>{
   const d=byId[b.hash];delete byId[b.hash];
   return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt}
@@ -728,6 +729,19 @@ function testerRows(){
  return rows;
 }
 const testerNorm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]+/g,'');
+let removedTestersCleaned=false;
+async function cleanRemovedTesters(){
+ if(removedTestersCleaned||role!=='owner')return;removedTestersCleaned=true;
+ for(const h of REMOVED_TESTERS){try{await fs('/expTesters/'+encodeURIComponent(h),{method:'DELETE'})}catch(e){}}
+}
+window.deleteTester=async(hash,btn)=>{
+ const row=testerRows().find(t=>t.id===hash);if(!row)return;
+ if(!confirm('تمسح '+row.name+'؟'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
+ try{clearAlert();await fs('/expTesters/'+encodeURIComponent(hash),{method:'DELETE'});
+  $('status').textContent='اتمسح '+row.name+'.';await listen('expTesters');
+ }catch(e){fail(e,'مسح المختبر ما كملش');render()}
+};
 window.setTesterActive=async(hash,active,btn)=>{
  const row=testerRows().find(t=>t.id===hash);if(!row)return;
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
@@ -771,9 +785,10 @@ function renderTesters(){
   +'<div class="acts"><button onclick="addTester(this)">إضافة</button></div>'
   +(lastTesterCode?'<div class="msg">الكود الجديد:<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(lastTesterCode)+'</b></div>':'')
   +'</div>';
+ if(loaded.expTesters)cleanRemovedTesters();
  if(!loaded.expTesters)return head+'<div class="card">دوس تحديث.</div>'
   +testerRows().map(t=>testerCard(t)).join('');
- return head+testerRows().map(t=>testerCard(t)).join('');
+ const rows2=testerRows();return head+(rows2.length?rows2.map(t=>testerCard(t)).join(''):'<div class="card">مفيش مختبرين.</div>');
 }
 function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
@@ -783,6 +798,7 @@ function testerCard(t){
   +(t.active
     ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
     :'<button onclick="setTesterActive(\''+t.id+'\',true,this)">تفعيل الكود</button>')
+  +'<button class="danger" onclick="deleteTester(\''+t.id+'\',this)">مسح</button>'
   +'</div></article>';
 }
 
