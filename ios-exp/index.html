@@ -12063,9 +12063,8 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
       }
     }catch(e){}
     var url="meeting.html"+(anchor?"#"+anchor:"");
-    var w=null;
-    try{ w=window.open(url,"_blank"); }catch(e){}
-    if(!w) location.href=url;
+    /* آيفون في وضع التطبيق بيمنع النوافذ الجديدة، فبنفتح في نفس الصفحة */
+    location.href=url;
   }
   var mBtn=$("expMeetingBtn"), tBtn=$("expTeachersBtn");
   if(mBtn) mBtn.addEventListener("click",function(){ openExp(""); });
