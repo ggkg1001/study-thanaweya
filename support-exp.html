@@ -65,7 +65,7 @@ label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#ffc61a);
 @keyframes twinkle{from{opacity:.12}to{opacity:.85}}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-26px)}}
 @media (prefers-reduced-motion:reduce){#stars i{animation:none}}</style></head>
-<body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة الإدارة</h1><div class="sub">كل حاجة في مكان واحد</div></div><button id="notifyBtn" class="hidden">تنبيه: مقفول</button><span id="notifyState" class="hidden"></span></header><div id="status"></div><div id="alert" role="alert"></div>
+<body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة الإدارة</h1></div><button id="notifyBtn" class="hidden">تنبيه: مقفول</button><span id="notifyState" class="hidden"></span></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
 <section id="app" class="hidden"><div class="tabs"><button data-tab="problems">المشاكل</button><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
 <script>
@@ -535,7 +535,7 @@ window.copyCode=async id=>{const c=savedCodes[id];if(!c)return;
 function codeRow(id){
  if(!can('backup')&&!can('changeCodes'))return '';
  const c=savedCodes[id];
- if(!c)return '<div class="muted">الكود مش محفوظ (اتعمل قبل كده).</div>';
+ if(!c)return '<div class="muted">الكود مش محفوظ.</div>';
  return '<div class="row" style="margin:6px 0"><b style="direction:ltr">'+(shownCodes[id]?esc(c):'••••••••')+'</b>'
   +'<button class="alt" onclick="toggleCode(\''+id+'\')">'+(shownCodes[id]?'إخفاء':'إظهار الكود')+'</button>'
   +'<button class="alt" onclick="copyCode(\''+id+'\')">نسخ</button></div>';
@@ -556,7 +556,7 @@ function newCodeBox(code,id){
    إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
    الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
    يقدر يسبقه وينشئه بكلمة سر تانية. */
-const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج واللينكات',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة'};
+const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة'};
 const PERM_KEYS=Object.keys(PERM_LABELS);
 const emptyPerms=()=>Object.fromEntries(PERM_KEYS.map(k=>[k,false]));
 async function assistantCreds(code){
@@ -760,7 +760,7 @@ window.exportBackup=()=>{
   testers:testerRows().filter(t=>t.registered).map(t=>({name:t.name,hash:t.id,active:t.active,deviceHash:t.deviceHash||'',deviceAt:t.deviceAt||0,createdAt:t.createdAt||0,code:savedCodes['tester_'+t.id]||null})),
   assistants:assistants.map(a=>({name:a.name,perms:a.perms||emptyPerms(),active:a.active===true,deviceHash:a.deviceHash||'',deviceAt:a.deviceAt||0,createdAt:a.createdAt||0,code:savedCodes['assistant_'+a.uid]||null}))};
  downloadFile('qimma-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2));
- $('status').textContent='النسخة الاحتياطية نزلت. خليها في مكان خاص، فيها الأكواد.';
+ $('status').textContent='النسخة نزلت.';
 };
 window.importBackup=async input=>{
  const f=input.files&&input.files[0];input.value='';if(!f)return;
@@ -811,7 +811,7 @@ function renderAssistants(q){
   const perms={...emptyPerms(),...(a.perms||{})};
   return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
    +'<span class="badge '+(a.active?'ok':'')+'">'+(a.active?'شغال':'موقوف')+'</span></div>'
-   +'<div class="muted">اتعمل '+esc(when(a.createdAt))+' · '+(a.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
+   +'<div class="muted">اتعمل '+esc(when(a.createdAt))+' · '+(a.deviceHash?'مربوط بجهاز':'مش مربوط')+'</div>'
    +codeRow('assistant_'+a.uid)
    +'<div class="permgrid">'+Object.keys(PERM_LABELS).map(k=>
      '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
@@ -961,7 +961,7 @@ function renderStats(){
  let out='';
  if(statsLoading&&!statsData)out+='<div class="card">جاري التحميل…</div>';
  else if(statsData&&statsData.error){
-  out+='<div class="card">'+(statsData.error==='PERMISSION_DENIED'?'القواعد الجديدة مش منشورة.':
+  out+='<div class="card">'+(statsData.error==='PERMISSION_DENIED'?'القواعد مش منشورة.':
    statsData.error==='RESOURCE_EXHAUSTED'?'حصّة Firebase خلصت النهاردة.':'ما اتحمّلتش. دوس تحديث.')+'</div>';
  }
  else if(statsData&&statsData.counts&&(can('stats')||can('statsExport'))){
@@ -979,7 +979,7 @@ function renderStats(){
   const vbars=dayAvg.map((v,i)=>'<i class="'+(i===dayAvg.length-1?'last':'')+'" style="height:'+Math.max(14,Math.round(v/maxAvg*72))+'px"></i>').join('');
   out+='<div class="card"><div class="hero"><div><div class="ht">متوسط الاستخدام اليومي</div>'
    +'<div class="hv">'+(fullDevs?arNum(fmtMins(avgMins)):'—')+'</div>'
-   +'<div class="hs">لكل جهاز في آخر ٧ أيام · لايف '+new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'</div></div>'
+   +'<div class="hs">لايف '+new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'</div></div>'
    +'<div class="vbars">'+vbars+'</div></div></div>'
    +'<div class="statgrid">'
    +'<div class="stat pink"><b>'+arNum(open)+'</b><span>مشاكل مفتوحة</span></div>'
@@ -1001,12 +1001,12 @@ function renderStats(){
   out+='<div class="card">دوس تحديث.</div>';
  }
  if(can('appStatus')){
-  out+='<div class="card"><b>حالة البرنامج واللينكات</b>'
-   +'<div class="tplrow"><b>المنشور</b><span class="muted" style="flex:1">v66 أندرويد وويندوز</span><span class="badge ok">شغال</span></div>'
+  out+='<div class="card"><b>حالة البرنامج</b>'
+   +'<div class="tplrow"><b>المنشور</b><span class="muted" style="flex:1">v66</span><span class="badge ok">شغال</span></div>'
    +'<div class="tplrow"><b>متجر مايكروسوفت</b><span class="muted" style="flex:1">v66</span><span class="badge ok">لايف</span></div>'
-   +'<div class="tplrow"><b>التجريبي</b><span class="muted" style="flex:1">منفصل عن المنشور</span><span class="badge">تجريبي</span></div>'
+   +'<div class="tplrow"><b>التجريبي</b><span class="muted" style="flex:1"></span><span class="badge">تجريبي</span></div>'
    +'<div class="acts">'
-   +'<a href="https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-latest.apk" target="_blank" rel="noopener"><button class="alt">أندرويد أحدث نسخة</button></a>'
+   +'<a href="https://raw.githubusercontent.com/ggkg1001/study-thanaweya/main/study-thanaweya-latest.apk" target="_blank" rel="noopener"><button class="alt">أندرويد</button></a>'
    +'<a href="https://apps.microsoft.com/detail/9NZCK8BCPZ81" target="_blank" rel="noopener"><button class="alt">المتجر</button></a>'
    +'<a href="https://github.com/ggkg1001/study-thanaweya/releases/download/windows-v66/Qimma-windows-v66.zip" target="_blank" rel="noopener"><button class="alt">ويندوز</button></a>'
    +'<a href="https://github.com/ggkg1001/study-thanaweya/releases/download/experimental-meeting-1/Qimma-experimental.apk" target="_blank" rel="noopener"><button class="alt">تجريبي أندرويد</button></a>'
@@ -1017,28 +1017,27 @@ function renderStats(){
   const v=statsData&&statsData.version;
   out+='<div class="card"><b>آخر تحديث</b>'
    +'<div class="muted">المنشور v66'+(v&&(v.version||v.latest)?' · ملف التحديث: '+esc(v.version||v.latest):'')+'</div>'
-   +'<div class="msg">إيه الجديد في v66: شريط سفلي 6 أقسام، أمان وأداء أحسن، أذونات ميكروفون أوضح، ولينك سياسة الخصوصية.</div>'
-   +'<div class="muted">التجريبي فيه ميتنج ومدرسين وأسئلة موثقة وإشعارات، ولسه ما نزلش للطلبة.</div></div>';
+   +'</div>';
  }
  if(can('subjectStats')&&statsData&&!statsData.error){
   const subs=statsData.subjects||[];
-  out+='<div class="card"><b>أكتر مادة بتتفتح</b>'
+  out+='<div class="card"><b>أكتر مادة</b>'
    +(subs.length?barRows(subs.slice(0,10).map(x=>({label:x.name,value:x.opens})),subs[0].opens)
-    :'<div class="muted">لسه مفيش بيانات. هتبدأ تتجمع من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+    :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
  }
  if(can('peakTimes')&&statsData&&!statsData.error){
   const hours=(statsData.hours||[]).filter(x=>x.minutes>0).sort((a,b)=>b.minutes-a.minutes);
   out+='<div class="card"><b>أوقات الذروة</b>'
    +(hours.length?barRows(hours.slice(0,8).map(x=>({label:x.h+':00',value:Math.round(x.minutes)+' دقيقة'})),hours[0].minutes)
-    :'<div class="muted">لسه مفيش بيانات. هتبدأ تتجمع من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+    :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
  }
  if(can('teacherFollows')&&statsData&&!statsData.error){
   const tf=statsData.teacherFollows||[];
   out+='<div class="card"><b>المدرسين الأكثر متابعة</b>'
    +(tf.length?barRows(tf.slice(0,10).map(x=>({label:x.name+(x.subject?' — '+x.subject:''),value:x.followers})),tf[0].followers)
-    :'<div class="muted">لسه مفيش متابعين على السيرفر. المدرسين لسه نموذج محلي، والعدّ هيبدأ من النسخة التجريبية الجديدة بعد نشر القواعد.</div>')
+    :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
  }
  if(can('loginLog')){
@@ -1046,12 +1045,11 @@ function renderStats(){
    +(loginLog.length?loginLog.slice(0,30).map(l=>'<div class="tplrow"><b>'+esc(l.name||'')+'</b>'
      +'<span class="muted" style="flex:1">'+esc(l.role==='owner'?'مالك':'مساعد')+'</span>'
      +'<span class="muted">'+esc(when(l.at))+'</span></div>').join('')
-    :'<div class="muted">لسه مفيش دخول متسجل.</div>')
+    :'<div class="muted">مفيش دخول لسه.</div>')
    +'</div>';
  }
  if(can('backup')){
   out+='<div class="card"><b>نسخة احتياطية</b>'
-   +'<div class="muted">الأكواد والصلاحيات. خلي الملف في مكان خاص.</div>'
    +'<div class="acts"><button onclick="exportBackup()">تنزيل نسخة</button>'
    +'<label class="chk" style="cursor:pointer">استرجاع نسخة<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>'
    +'</div></div>';
@@ -1213,7 +1211,7 @@ function renderTesters(q){
 function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
   +'<span class="badge '+(t.active?'ok':'')+'">'+(t.active?'شغال':'موقوف')+'</span></div>'
-  +'<div class="muted">'+(t.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
+  +'<div class="muted">'+(t.deviceHash?'مربوط بجهاز':'مش مربوط')+'</div>'
   +codeRow('tester_'+t.id)
   +'<div class="acts">'
   +(t.active
@@ -1272,7 +1270,7 @@ function render(){
     ...(t.replies||[]).map(x=>({who:'ردك',text:typeof x==='string'?x:x.text,at:typeof x==='string'?null:x.at,cls:' reply'}))]
    .sort((a,b)=>(a.at||t.createdAt||0)-(b.at||t.createdAt||0))
    .map(x=>`<div class="msg${x.cls}"><b>${x.who}:</b> ${esc(x.text)}${x.at?`<div class="muted">${esc(when(x.at))}</div>`:''}</div>`).join('')}
- ${(t.replies||[]).length>=50?'<div class="msg">وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد جديد. لو الطالب محتاج يكمل يفتح تذكرة جديدة.</div>':''}
+ ${(t.replies||[]).length>=50?'<div class="msg">وصلت لحد 50 رد.</div>':''}
  <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea>
  <div class="row"><select onchange="applyTemplate(this,${i})"><option value="">رد جاهز…</option>${tplOpts}</select><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></div></article>`}).join(''):(loaded.users?'<div class="card">'+(q?'مفيش نتائج.':'مفيش مشاكل.')+'</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>'));
  window._data=data}
