@@ -124,6 +124,26 @@
   #expNav button.on{color:#fff}
   #expNav button.on::after{content:"";position:absolute;bottom:-1px;right:22%;left:22%;height:3px;border-radius:99px;background:linear-gradient(90deg,#ffb52e,#ff5c8a);box-shadow:0 0 12px rgba(255,92,138,.85)}
   @media (max-width:430px){#expNav button{font-size:12px!important}#expNav button svg{width:21px;height:21px}}
+  /* meeting-light: الشكل الخفيف المعتمد */
+  #meetingCard{background:linear-gradient(170deg,rgba(58,32,116,.92),rgba(40,20,88,.94));border:1.5px solid #5a3fa8;border-radius:24px;padding:16px;margin-bottom:14px}
+  #meetingCard #googleName{padding:2px 4px 10px;color:#cbb8ff;font-size:14px;font-weight:700}
+  #meetingCard #createBtn{margin:0;padding:17px;border-radius:16px;font-size:20px;font-weight:900;background:linear-gradient(90deg,#ffd23e,#ffb52e);box-shadow:0 12px 26px rgba(255,181,46,.25)}
+  .join-row{display:flex;gap:10px;margin-top:12px}
+  .join-row #joinCode{flex:1;min-width:0;padding:15px;border-radius:14px;border:1.5px solid #4a2f8f;background:#1c0d3d;font-size:16px}
+  .join-row #joinCode::placeholder{color:#8f7cc0;letter-spacing:0}
+  .join-row #joinBtn{flex:0 0 92px;width:auto;margin:0;padding:15px 0;border-radius:14px;font-size:17px;font-weight:900;background:linear-gradient(90deg,#ff7aa8,#ff5c8a);color:#241243}
+  .light-note{margin:12px 4px 0;font-size:13px;color:#b9a5e8}
+  .light-consent{display:flex;align-items:center;gap:8px;margin:10px 4px 2px;font-size:13px;color:#d9ccff;cursor:pointer}
+  .light-consent input{width:17px;height:17px;accent-color:#f5c542;margin:0}
+  #upcomingCard{background:linear-gradient(170deg,rgba(58,32,116,.92),rgba(40,20,88,.94));border:1.5px solid #5a3fa8;border-radius:24px;padding:16px 18px 8px}
+  #upcomingCard .up-title{font-size:18px;font-weight:900;margin-bottom:4px}
+  #upcomingList .up-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(107,75,184,.45)}
+  #upcomingList .up-row:first-child{border-top:0}
+  #upcomingList .up-main{font-size:15px;font-weight:800;color:#fff;line-height:1.5}
+  #upcomingList .up-sub{font-size:13px;color:#b9a5e8;font-weight:400}
+  #upcomingList .up-time{flex:none;background:rgba(24,10,54,.75);border:1px solid #4a2f8f;color:#ffd97a;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+  #upcomingList .up-empty{padding:10px 0 14px;font-size:14px;color:#b9a5e8}
+  @media (max-width:899px){.wrap{max-width:680px}}
 </style>
 </head>
 <body>
@@ -132,8 +152,8 @@
 
 <div class="wrap">
   <button id="backBtn" class="off" type="button" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <h1 id="pageTitle">ميتنج ومدرسين <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
-  <div class="sub" id="pageSub">ذاكر مع صحابك، وتابع مدرسينك</div>
+  <h1 id="pageTitle">ورك سبيس <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
+  <div class="sub" id="pageSub">ذاكر مع صحابك</div>
 
     <div id="expNav" role="tablist" aria-label="الورك سبيس">
     <button type="button" data-page=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>ميتنج</button>
@@ -143,28 +163,19 @@
     <button type="button" data-page="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/><circle cx="8.5" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r=".7" fill="currentColor" stroke="none"/></svg>اسأل مدرس</button>
   </div>
 <div id="lobby">
-    <div class="card">
-      <div style="text-align:center;font-size:22px;font-weight:800">ابدأ غرفة مذاكرة</div><div class="note" style="text-align:center">صوت على طول، كاميرا بزرارك</div>
-      
-      <div id="googleName" style="padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-weight:700">ادخل بجوجل</div>
-      <div class="consent">
-        <input type="checkbox" id="consent">
-        <div>موافق أشغّل <b>المايك</b>. <b>الكاميرا مقفولة</b> لحد ما أفتحها بنفسي.</div>
+    <div class="card" id="meetingCard">
+      <div id="googleName">ادخل بجوجل</div>
+      <button class="primary" id="createBtn">بداية ميتنج</button>
+      <div class="join-row">
+        <input type="text" id="joinCode" maxlength="6" style="direction:ltr;text-align:center;letter-spacing:4px;text-transform:uppercase" placeholder="كود الغرفة" aria-label="كود الغرفة">
+        <button class="secondary" id="joinBtn">دخول</button>
       </div>
-    </div>
-    <div class="card">
-      <button class="primary" id="createBtn" style="font-size:20px;padding:18px">بداية ميتنج</button>
-    </div>
-    <div class="card">
-      <b>ادخل غرفة صاحبك</b>
-      <label>كود الغرفة (٦ حروف/أرقام)</label>
-      <input type="text" id="joinCode" maxlength="6" style="direction:ltr;text-align:center;letter-spacing:4px;text-transform:uppercase" placeholder="ABC123">
-      <button class="secondary" id="joinBtn">دخول الغرفة</button>
+      <div class="light-note">الصوت بس، والكاميرا بزرار من جوه.</div>
+      <label class="light-consent"><input type="checkbox" id="consent"> موافق أشغّل المايك</label>
     </div>
     <div id="status"></div>
-    <p class="note">مذاكرة واحترام بس.</p>
 
-    <div class="card" id="upcomingCard"><b>🔔 حصص جاية</b><div id="upcomingList" class="note">لسه مفيش حصص جاية.</div></div>
+    <div class="card" id="upcomingCard"><div class="up-title">حصص جاية 🔔</div><div id="upcomingList"><div class="up-empty">لسه مفيش حصص جاية.</div></div></div>
     <button class="secondary" id="teachersToggle" type="button" aria-expanded="false" aria-controls="teachersCard" style="margin-bottom:14px">افتح المدرسين ومواعيد الحصص</button>
     <div class="card hidden" id="teachersCard">
       <div id="teacherFilters" role="tablist" aria-label="فلترة المدرسين">
@@ -1287,7 +1298,7 @@ function showExpPage(){
     b.classList.toggle("on",b.getAttribute("data-page")===p);
     b.setAttribute("aria-selected",b.getAttribute("data-page")===p?"true":"false");
   });
-  var sub=$("pageSub"); if(sub) sub.textContent=(p==="teachers")?"تابع مدرسينك واعرف مواعيد حصصهم":"ذاكر مع صحابك، وتابع مدرسينك";
+  var sub=$("pageSub"); if(sub) sub.textContent=(p==="teachers")?"تابع مدرسينك واعرف مواعيد حصصهم":"ذاكر مع صحابك";
   var up=$("upcomingCard"); if(up&&p!=="") up.style.display="none";
   if(typeof renderUpcoming==="function") renderUpcoming();
   window.scrollTo(0,0);
@@ -1298,6 +1309,7 @@ document.querySelectorAll("#expNav button").forEach(function(b){
 if(location.hash.indexOf("#join-")===0){ var jc=location.hash.slice(6).toUpperCase(); if(jc.length===6) $("joinCode").value=jc; }
 function renderUpcoming(){
   var box=$("upcomingList"); if(!box) return;
+  var esc=function(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   try{
     var db=JSON.parse(localStorage.getItem("qimmaTeachersProto")||"null")||{};
     var teachers={}; (db.teachers||[]).forEach(function(t){ teachers[t.id]=t; });
@@ -1305,9 +1317,16 @@ function renderUpcoming(){
     var lessons=(db.lessons||[]).filter(function(l){ return new Date(l.when).getTime()>now-3600000; })
       .sort(function(a,b){ return new Date(a.when)-new Date(b.when); }).slice(0,5);
     box.innerHTML=lessons.length?lessons.map(function(l){ var t=teachers[l.teacherId]||{};
-      return "<div style='padding:8px 0;border-bottom:1px solid #4a2f8f'><b>"+(t.name||"مدرس")+"</b> · "+(t.subject||"")+"<br>"+(l.title||"حصة")+" — "+new Date(l.when).toLocaleString("ar-EG")+"</div>"; }).join("")
-      :"لسه مفيش حصص جاية.";
-  }catch(e){ box.textContent="لسه مفيش حصص جاية."; }
+      var d=new Date(l.when), today=new Date(); today.setHours(0,0,0,0);
+      var day=new Date(d); day.setHours(0,0,0,0);
+      var diff=Math.round((day-today)/86400000);
+      var when=(diff===0?"النهاردة":diff===1?"بكرة":d.toLocaleDateString("ar-EG",{weekday:"long"}))
+        +" "+d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+      return "<div class='up-row'><div><div class='up-main'>"+esc(t.name||"مدرس")+(t.subject?" · "+esc(t.subject):"")+"</div>"
+        +"<div class='up-sub'>"+esc(l.title||"حصة")+"</div></div>"
+        +"<div class='up-time'>"+esc(when)+"</div></div>"; }).join("")
+      :"<div class='up-empty'>لسه مفيش حصص جاية.</div>";
+  }catch(e){ box.innerHTML="<div class='up-empty'>لسه مفيش حصص جاية.</div>"; }
 }
 showExpPage(); renderUpcoming();
 window.addEventListener("hashchange",showExpPage);
