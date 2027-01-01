@@ -30,15 +30,39 @@
   .row{display:flex;gap:10px}.row>*{flex:1}
   #status{font-size:14px;color:#ffd97a;min-height:22px;margin-top:10px}
   .code{font-size:30px;letter-spacing:4px;font-weight:800;color:#f5c542;direction:ltr;text-align:center}
-  #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-  .tile{position:relative;background:#160a33;border-radius:16px;overflow:hidden;aspect-ratio:4/3;border:2px solid transparent}
-  .tile.speaking{border-color:#f5c542}
-  .tile video{width:100%;height:100%;object-fit:cover;background:#160a33}
-  .tile .name{position:absolute;bottom:8px;right:8px;background:rgba(20,8,48,.75);padding:3px 10px;border-radius:20px;font-size:13px}
-  .tile .acts{position:absolute;top:8px;left:8px;display:flex;gap:6px}
+  #grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{position:relative;background:linear-gradient(160deg,#341a6e,#241243);border:1px solid #4a2f8f;border-radius:20px;overflow:hidden;aspect-ratio:1/1.14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+  .tile.speaking{border-color:#f5c542;box-shadow:0 0 0 2px #f5c542 inset}
+  .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#160a33;display:none}
+  .tile.cam-on video{display:block}
+  .tile .avatar{width:68px;height:68px;margin-top:16px;border-radius:50%;background:linear-gradient(140deg,#f5c542,#ff6fa5);color:#241243;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:1}
+  .tile.cam-on .avatar{display:none}
+  .tile .pname{font-size:17px;font-weight:800;z-index:1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile.cam-on .pname{position:absolute;bottom:34px;right:10px;background:rgba(20,8,48,.75);padding:3px 12px;border-radius:20px;font-size:13px}
+  .tile .micpill{z-index:1;background:rgba(20,8,48,.8);padding:4px 14px;border-radius:20px;font-size:13px;font-weight:700}
+  .tile.cam-on .micpill{position:absolute;bottom:8px;right:10px}
+  .tile .ownerbadge{position:absolute;top:10px;right:10px;z-index:2;background:#f5c542;color:#241243;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800}
+  .tile .acts{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:2}
   .tile .acts button{padding:5px 10px;font-size:12px;border-radius:20px;background:rgba(20,8,48,.8);color:#fff}
-  .bar{position:fixed;bottom:0;right:0;left:0;background:rgba(22,10,51,.96);padding:12px;display:none;justify-content:center;gap:10px;flex-wrap:wrap}
-  .bar button{min-width:110px}
+  .tile.empty{background:transparent;border:1.5px dashed #4a2f8f;color:#b9a5e8;font-size:15px}
+  .room-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+  .room-head .rt{font-size:22px;font-weight:800}
+  .room-head .rc{color:#cbb8ff;font-size:14px}
+  .code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#2f1a5e;border:1px solid #4a2f8f;border-radius:20px;padding:16px 18px;margin-bottom:14px}
+  .code-card .cl{color:#cbb8ff;font-size:14px}
+  .code-card .code{font-size:30px;letter-spacing:4px;font-weight:800;color:#f5c542;direction:ltr;text-align:right}
+  .code-card .cbtns{display:flex;flex-direction:column;gap:8px}
+  .code-card .cbtns button{background:#4a2f8f;color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;white-space:nowrap}
+  #status2{font-size:14px;color:#ffd97a;margin:0 0 12px;text-align:center;min-height:20px}
+  .bar{position:fixed;bottom:14px;right:14px;left:14px;max-width:560px;margin:0 auto;background:rgba(38,20,84,.97);border:1px solid #4a2f8f;border-radius:28px;padding:14px 10px 10px;display:none;justify-content:space-around;gap:4px;z-index:45}
+  .bar .ctrl{background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:700;min-width:0}
+  .bar .ctrl .ic{width:56px;height:56px;border-radius:50%;background:#4a2f8f;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .bar .ctrl.on .ic{background:#f5c542}
+  .bar .ctrl.leave .ic{background:#e5484d;color:#fff}
+  #extraBar{position:fixed;bottom:118px;right:14px;left:14px;max-width:560px;margin:0 auto;display:none;justify-content:flex-start;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;z-index:44;scrollbar-width:none}
+  #extraBar::-webkit-scrollbar{display:none}
+  #extraBar .chip{flex:none;background:rgba(38,20,84,.97);border:1px solid #5a3fa8;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px}
+  #extraBar .chip.on{background:#f5c542;color:#241243}
   .off{background:#4a2f8f;color:#fff}.on{background:#f5c542;color:#241243}
   .leave{background:#e5484d;color:#fff}
   .hidden{display:none!important}
@@ -51,15 +75,13 @@
     #lobby .card{margin-bottom:0}
     #teachersCard{grid-column:1/-1}
     #status{grid-column:1/-1}
-    #grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-    .bar{gap:8px;padding:14px 20px}
-    .bar button{min-width:0;padding:13px 20px}
-    #panel{max-width:860px;bottom:92px}
+    #grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    #panel{max-width:860px;bottom:170px}
   }
   @media (max-width:560px){
-    .bar button{min-width:0;flex:1 1 30%;padding:11px 6px;font-size:14px}
-    .wrap{padding-bottom:170px}
-    #panel{bottom:150px}
+    .wrap{padding-bottom:190px}
+    #panel{bottom:190px}
+    .bar .ctrl .ic{width:52px;height:52px}
   }
 </style>
 </head>
@@ -69,8 +91,8 @@
 
 <div class="wrap">
   <button id="backBtn" class="off" style="margin-bottom:12px">رجوع لقمة</button>
-  <h1>ميتنج ومدرسين <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
-  <div class="sub">ذاكر مع صحابك، وتابع مدرسينك</div>
+  <h1 id="pageTitle">ميتنج ومدرسين <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
+  <div class="sub" id="pageSub">ذاكر مع صحابك، وتابع مدرسينك</div>
 
     <div id="expNav" style="display:flex;gap:6px;background:#1c0d3d;border:1px solid #5a3fa8;border-radius:99px;padding:6px;margin:14px 0">
     <button type="button" data-page="" style="flex:1;border:0;border-radius:99px;padding:12px;font-weight:800;cursor:pointer">ميتنج</button>
@@ -83,12 +105,11 @@
       <div id="googleName" style="padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-weight:700">ادخل بجوجل الأول من البرنامج</div>
       <div class="consent">
         <input type="checkbox" id="consent">
-        <div>أنا موافق أشغّل <b>الميكروفون</b> في الميتنج ده. <b>الكاميرا مقفولة</b> ومش هتفتح غير لو دوست زرار «افتح الكاميرا» بنفسي. أقدر أكتم الميكروفون في أي وقت، ومفيش تسجيل.</div>
+        <div>موافق أشغّل <b>المايك</b>. <b>الكاميرا مقفولة</b> لحد ما أفتحها بنفسي.</div>
       </div>
     </div>
     <div class="card">
       <button class="primary" id="createBtn" style="font-size:20px;padding:18px">بداية ميتنج</button>
-      <div class="note" style="text-align:center;margin-top:8px">هيفتح مكالمة صوتية على طول، والكاميرا مقفولة لحد ما تفتحها بنفسك من جوه.</div>
     </div>
     <div class="card">
       <b>ادخل غرفة صاحبك</b>
@@ -97,7 +118,7 @@
       <button class="secondary" id="joinBtn">دخول الغرفة</button>
     </div>
     <div id="status"></div>
-    <p class="note">قواعد الغرفة: مذاكرة بس، احترام الكل، صاحب الغرفة يقدر يطرد أي حد، وأي إساءة تتبلّغ من زرار «إبلاغ».</p>
+    <p class="note">مذاكرة واحترام بس.</p>
 
     <div class="card" id="upcomingCard"><b>🔔 حصص جاية</b><div id="upcomingList" class="note">لسه مفيش حصص جاية.</div></div>
     <div id="expBottom" style="display:flex;gap:10px;margin:14px 0">
@@ -142,7 +163,7 @@
         <div id="hwStatus" class="note"></div>
         <hr style="border-color:#4a2f8f;margin:16px 0">
         <b>الطالب: سلّم واجبك</b>
-        <label>اسمك</label><input type="text" id="hwStudentName" maxlength="40" placeholder="اكتب اسمك">
+        <label>اسمك من حساب جوجل</label><div class="googleNameBox" style="padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-weight:700">ادخل بجوجل الأول من البرنامج</div>
         <div id="hwList"></div>
         <hr style="border-color:#4a2f8f;margin:16px 0">
         <b>المدرس: مين سلّم؟</b>
@@ -169,14 +190,21 @@
       <button class="secondary" id="askToggle" type="button" aria-expanded="false" aria-controls="askCard" style="margin-bottom:10px">افتح اسأل مدرس</button>
       <div id="askCard" class="hidden">
         <b style="font-size:18px">اسأل مدرس — تجريبي</b>
-        <div class="note">الطالب يبعت سؤال والمدرس يرد جوه البرنامج. النموذج ده على الجهاز ده بس؛ الأسئلة والردود بين أجهزة حقيقية محتاجة مزامنة Firestore بقواعد أمان (موثقة في README).</div>
-        <label>اسمك</label><input type="text" id="askStudentName" maxlength="40" placeholder="اكتب اسمك">
+        <div class="note">اكتب سؤالك أو ارفع صورة، وهيوصل للمدرس باسمك والمدرس يرد هنا.</div>
+        <label>اسمك من حساب جوجل</label><div class="googleNameBox" style="padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-weight:700">ادخل بجوجل الأول من البرنامج</div>
+        <div id="askAuthRow"><button class="secondary" id="askSignIn" type="button">ادخل بجوجل</button></div>
         <label>المدرس</label><select id="askTeacher"></select>
-        <label>سؤالك</label><textarea id="askText" maxlength="800" placeholder="اكتب سؤالك للمدرس…"></textarea>
+        <label>سؤالك</label><textarea id="askText" maxlength="1000" placeholder="اكتب سؤالك للمدرس…"></textarea>
+        <label>أو صورة السؤال</label><input type="file" id="askPhoto" accept="image/*">
+        <img id="askPhotoPreview" alt="صورة السؤال" style="display:none;max-width:100%;border-radius:12px;margin-top:10px">
         <button class="primary" id="askSend">ابعت السؤال</button>
         <div id="askStatus" class="note"></div>
-        <label>الأسئلة والردود</label>
-        <div id="askList" class="note">لسه مفيش أسئلة.</div>
+        <label>أسئلتي والردود</label>
+        <div id="askList" class="note">لسه ما سألتش مدرس.</div>
+        <div id="askInboxBox" style="display:none">
+          <label>أسئلة طلبتي (للمدرس)</label>
+          <div id="askInbox" class="note">لسه مفيش أسئلة من طلبتك.</div>
+        </div>
       </div>
       <hr style="border-color:#4a2f8f;margin:16px 0">
       <b>مراجعة محمد (تجريبي)</b>
@@ -186,16 +214,22 @@
   </div>
 
   <div id="room" class="hidden">
-    <div class="card">
-      <div style="text-align:center;font-size:14px;color:#cbb8ff">كود الغرفة — ابعته لصحابك بس</div>
-      <div class="code" id="roomCode"></div>
-      <div class="row">
-        <button class="off" id="copyBtn">نسخ الكود</button>
-        <button class="off" id="shareBtn">مشاركة</button>
-        <button class="off" id="copyLinkBtn">نسخ لينك الغرفة</button>
-      </div>
-      <div id="status2" style="font-size:14px;color:#ffd97a;margin-top:10px;text-align:center"></div>
+    <div class="room-head">
+      <div class="rt">ميتنج <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;vertical-align:middle">تجريبي</span></div>
+      <div class="rc" id="roomCount"></div>
     </div>
+    <div class="code-card">
+      <div>
+        <div class="cl">كود الغرفة</div>
+        <div class="code" id="roomCode"></div>
+      </div>
+      <div class="cbtns">
+        <button id="copyLinkBtn" type="button">نسخ اللينك</button>
+        <button id="copyBtn" type="button">نسخ الكود</button>
+        <button id="shareBtn" type="button">مشاركة</button>
+      </div>
+    </div>
+    <div id="status2"></div>
     <div id="grid"></div>
   </div>
 </div>
@@ -261,18 +295,20 @@
   </div>
 </div>
 
+<div id="extraBar">
+  <button id="screenBtn" aria-pressed="false" class="chip off" type="button">مشاركة شاشة</button>
+  <button id="boardBtn" aria-pressed="false" class="chip off" type="button">السبورة</button>
+  <button id="peopleBtn" aria-pressed="false" class="chip off" type="button">المشاركين</button>
+  <button id="attendanceBtn" aria-pressed="false" class="chip off" type="button">الحضور</button>
+  <button id="quizBtn" aria-pressed="false" class="chip off" type="button">كويز سريع</button>
+  <button id="recBtn" aria-pressed="false" class="chip off" type="button">⏺ تسجيل</button>
+</div>
 <div class="bar" id="bar">
-  <button id="micBtn" aria-pressed="false" class="on">اكتم الميكروفون</button>
-  <button id="camBtn" aria-pressed="false" class="off">افتح الكاميرا</button>
-  <button id="screenBtn" aria-pressed="false" class="off">مشاركة شاشة</button>
-  <button id="handBtn" aria-pressed="false" class="off">✋ رفع إيد</button>
-  <button id="chatBtn" aria-pressed="false" class="off">الشات</button>
-  <button id="boardBtn" aria-pressed="false" class="off">السبورة</button>
-  <button id="peopleBtn" aria-pressed="false" class="off">المشاركين</button>
-  <button id="attendanceBtn" aria-pressed="false" class="off">الحضور</button>
-  <button id="quizBtn" aria-pressed="false" class="off">كويز سريع</button>
-  <button id="recBtn" aria-pressed="false" class="off">⏺ تسجيل</button>
-  <button id="leaveBtn" class="leave">مغادرة</button>
+  <button id="micBtn" aria-pressed="false" class="ctrl on" type="button"><span class="ic">🎙️</span><span class="lb">المايك</span></button>
+  <button id="camBtn" aria-pressed="false" class="ctrl off" type="button"><span class="ic">📷</span><span class="lb">الكاميرا</span></button>
+  <button id="chatBtn" aria-pressed="false" class="ctrl off" type="button"><span class="ic">💬</span><span class="lb">الشات</span></button>
+  <button id="handBtn" aria-pressed="false" class="ctrl off" type="button"><span class="ic">✋</span><span class="lb">رفع إيد</span></button>
+  <button id="leaveBtn" class="ctrl leave" type="button"><span class="ic">✕</span><span class="lb">مغادرة</span></button>
 </div>
 
 <script>
@@ -322,8 +358,14 @@ function addTile(peerId,name,stream,isMe){
   const d=document.createElement("div"); d.className="tile"; d.id="tile-"+peerId;
   const v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=!!isMe;
   if(stream) v.srcObject=stream;
-  const n=document.createElement("div"); n.className="name"; n.textContent=name+(isMe?" (انت)":"");
-  d.append(v,n);
+  const av=document.createElement("div"); av.className="avatar"; av.textContent=(name||"ط").trim().charAt(0)||"ط";
+  const n=document.createElement("div"); n.className="pname"; n.textContent=name+(isMe?" (انت)":"");
+  const mic=document.createElement("div"); mic.className="micpill"; mic.textContent="🎙️ شغال";
+  d.append(v,av,n,mic);
+  if(roomCode && peerId===hostId(roomCode)){
+    const b=document.createElement("div"); b.className="ownerbadge"; b.textContent="👑 صاحب الغرفة";
+    d.append(b);
+  }
   if(!isMe){
     const acts=document.createElement("div"); acts.className="acts";
     const rep=document.createElement("button"); rep.textContent="إبلاغ";
@@ -336,9 +378,33 @@ function addTile(peerId,name,stream,isMe){
     }
     d.append(acts);
   }
-  $("grid").append(d);
+  const grid=$("grid");
+  const empty=grid.querySelector(".tile.empty");
+  if(empty) grid.insertBefore(d,empty); else grid.append(d);
   if(stream) watchSpeaking(peerId,stream,d);
   v.play().catch(()=>{});
+  refreshTiles();
+}
+function refreshTiles(){
+  const grid=$("grid"); if(!grid||!peer) return;
+  names.forEach((name,id)=>{
+    const t=$("tile-"+id); if(!t) return;
+    const micOn=id===peer.id?(localStream?.getAudioTracks()[0]?.enabled):micStates.get(id);
+    const pill=t.querySelector(".micpill");
+    if(pill) pill.textContent=micOn===false?"🔇 مكتوم":"🎙️ شغال";
+    const stream=id===peer.id?localStream:remoteStreams.get(id);
+    const vt=stream?.getVideoTracks?.()[0];
+    t.classList.toggle("cam-on",!!(vt&&vt.enabled&&!vt._isBlank&&vt.readyState==="live"));
+  });
+  grid.querySelectorAll(".tile.empty").forEach(e=>e.remove());
+  const empties=[["مستني صحابك…"],["لحد ٦ طلبة"]];
+  const need=Math.max(0,Math.min(2,MAX_PEOPLE-names.size));
+  for(let i=0;i<need;i++){
+    const e=document.createElement("div"); e.className="tile empty"; e.textContent=empties[i][0];
+    grid.append(e);
+  }
+  const rc=$("roomCount");
+  if(rc) rc.textContent=names.size+" في الغرفة";
 }
 function removeTile(peerId){ const t=$("tile-"+peerId); if(t) t.remove(); }
 
@@ -466,7 +532,7 @@ function wireDataConn(conn){
       (msg.people||[]).forEach(p=>{
         names.set(p.id,p.name);
         if(p.id!==peer.id) callPeer(p.id);
-        const t=$("tile-"+p.id); if(t) t.querySelector(".name").textContent=p.name;
+        const t=$("tile-"+p.id); if(t){ const pn=t.querySelector(".pname"); if(pn) pn.textContent=p.name; const av=t.querySelector(".avatar"); if(av) av.textContent=(p.name||"ط").charAt(0); }
       });
       // drop tiles of people who left
       [...names.keys()].forEach(id=>{
@@ -489,8 +555,13 @@ function wireDataConn(conn){
 
 function enterRoomUI(){
   $("lobby").classList.add("hidden");
+  $("backBtn").classList.add("hidden");
+  $("pageTitle").classList.add("hidden");
+  $("pageSub").classList.add("hidden");
+  $("expNav").classList.add("hidden");
   $("room").classList.remove("hidden");
   $("bar").style.display="flex";
+  $("extraBar").style.display="flex";
   $("roomCode").textContent=roomCode;
   addTile(peer.id,myName,localStream,true);
   recordJoin(peer.id,myName);
@@ -531,7 +602,7 @@ $("createBtn").onclick=async()=>{
   startPeer(hostId(roomCode),()=>{
     names.set(peer.id,myName);
     enterRoomUI();
-    setStatus("الغرفة جاهزة، ابعت الكود لصحابك.");
+    setStatus("الغرفة جاهزة.");
   });
 };
 
@@ -557,12 +628,13 @@ function camTrack(){
 }
 function syncButtons(){
   const a=localStream?.getAudioTracks()[0], v=camTrack();
-  $("micBtn").textContent=a&&a.enabled?"اكتم الميكروفون":"شغّل الميكروفون";
-  $("micBtn").className=a&&a.enabled?"on":"off";
+  $("micBtn").querySelector(".lb").textContent=a&&a.enabled?"المايك":"مكتوم";
+  $("micBtn").classList.toggle("on",!!(a&&a.enabled)); $("micBtn").classList.toggle("off",!(a&&a.enabled));
   $("micBtn").setAttribute("aria-pressed",a&&a.enabled?"true":"false");
   const camOn=!!(v&&!v._isBlank&&v.enabled);
-  $("camBtn").textContent=camOn?"اقفل الكاميرا":"افتح الكاميرا";
-  $("camBtn").className=camOn?"on":"off";
+  $("camBtn").querySelector(".lb").textContent=camOn?"الكاميرا شغالة":"الكاميرا";
+  $("camBtn").classList.toggle("on",camOn); $("camBtn").classList.toggle("off",!camOn);
+  refreshTiles();
   $("camBtn").setAttribute("aria-pressed",camOn?"true":"false");
 }
 $("micBtn").onclick=()=>{
@@ -608,7 +680,7 @@ function leave(reload=true){
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
   if(peer) try{peer.destroy()}catch(e){}
   if(reload) location.reload();
-  else { $("room").classList.add("hidden"); $("bar").style.display="none"; $("lobby").classList.remove("hidden"); }
+  else { $("room").classList.add("hidden"); $("bar").style.display="none"; $("extraBar").style.display="none"; $("lobby").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); $("pageTitle").classList.remove("hidden"); $("pageSub").classList.remove("hidden"); $("expNav").classList.remove("hidden"); }
 }
 $("leaveBtn").onclick=()=>leave(true);
 
@@ -628,7 +700,7 @@ function syncPanelBtns(){
   Object.values(PANELS).forEach(([panelId,btnId])=>{
     const open=!$(panelId).classList.contains("hidden");
     if(open) anyOpen=true;
-    $(btnId).className=open?"on":"off";
+    $(btnId).classList.toggle("on",open); $(btnId).classList.toggle("off",!open);
     $(btnId).setAttribute("aria-pressed",open?"true":"false");
   });
   $("panel").classList.toggle("hidden",!anyOpen);
@@ -662,7 +734,7 @@ function googleDisplayName(){
     return (ws.nameSource==="google"?(ws.name||""):"").trim().slice(0,40);
   }catch(e){ return ""; }
 }
-function syncGoogleName(){ const el=$("googleName"); if(el) el.textContent=googleDisplayName()||"ادخل بجوجل الأول من البرنامج"; }
+function syncGoogleName(){ const t=googleDisplayName()||"ادخل بجوجل الأول من البرنامج"; const el=$("googleName"); if(el) el.textContent=t; document.querySelectorAll(".googleNameBox").forEach(b=>b.textContent=t); }
 syncGoogleName();
 function showJoinToast(text){ const t=$("joinToast"); if(!t) return; t.textContent=text; t.classList.remove("hidden"); clearTimeout(showJoinToast._t); showJoinToast._t=setTimeout(()=>t.classList.add("hidden"),4000); }
 function renderPinned(){ const b=$("pinnedBox"); if(!b) return; b.textContent=pinnedQ?("📌 "+pinnedQ):""; b.classList.toggle("hidden",!pinnedQ); const r=$("pinRow"); if(r) r.classList.toggle("hidden",!isHost); }
@@ -687,9 +759,9 @@ $("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); }
 $("handBtn").onclick=()=>{
   if(!peer) return;
   handUp=!handUp;
-  $("handBtn").className=handUp?"on":"off";
+  $("handBtn").classList.toggle("on",handUp); $("handBtn").classList.toggle("off",!handUp);
   $("handBtn").setAttribute("aria-pressed",handUp?"true":"false");
-  $("handBtn").textContent=handUp?"✋ نزّل إيدك":"✋ رفع إيد";
+  $("handBtn").querySelector(".lb").textContent=handUp?"نزّل إيدك":"رفع إيد";
   handUp?hands.add(peer.id):hands.delete(peer.id);
   markHand(peer.id,handUp); refreshPeople();
   sendAll({type:"hand",up:handUp});
@@ -702,7 +774,7 @@ function refreshPeople(){
   names.forEach((name,id)=>{
     const row=document.createElement("div");
     const micOn=id===peer.id?(localStream?.getAudioTracks()[0]?.enabled):micStates.get(id);
-    row.textContent=(hands.has(id)?"✋ ":"")+name+(id===peer.id?" (انت)":"")+(id===hostId(roomCode)?" — صاحب الغرفة":"")+"  "+(micOn===false?"🔇":"🎙️");
+    row.textContent=(hands.has(id)?"✋ ":"")+name+(id===peer.id?" (انت)":"")+(id===hostId(roomCode)?" 👑 صاحب الغرفة":"")+"  "+(micOn===false?"🔇":"🎙️");
     if(isHost&&id!==peer.id){
       const mute=document.createElement("button");
       mute.textContent=micStates.get(id)===false?"شغّل مايكه":"اكتمه";
@@ -716,6 +788,7 @@ function refreshPeople(){
     }
     el.append(row);
   });
+  refreshTiles();
 }
 function applyHostMute(mute){
   hostMutedMe=mute;
@@ -778,7 +851,7 @@ $("screenBtn").onclick=async()=>{
     if(camTrackBeforeShare) localStream.removeTrack(camTrackBeforeShare);
     localStream.addTrack(screenTrack);
     calls.forEach(c=>{ const snd=c.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==="video"); if(snd) snd.replaceTrack(screenTrack); });
-    sharing=true; $("screenBtn").className="on"; $("screenBtn").setAttribute("aria-pressed","true"); $("screenBtn").textContent="وقف مشاركة الشاشة";
+    sharing=true; $("screenBtn").classList.add("on"); $("screenBtn").classList.remove("off"); $("screenBtn").setAttribute("aria-pressed","true"); $("screenBtn").textContent="وقف مشاركة الشاشة";
     addTile(peer.id,myName,localStream,true);
     screenTrack.onended=()=>stopShare();
     setStatus("انت بتشارك شاشتك دلوقتي.");
@@ -786,7 +859,7 @@ $("screenBtn").onclick=async()=>{
 };
 function stopShare(){
   if(!sharing) return;
-  sharing=false; $("screenBtn").className="off"; $("screenBtn").setAttribute("aria-pressed","false"); $("screenBtn").textContent="مشاركة شاشة";
+  sharing=false; $("screenBtn").classList.remove("on"); $("screenBtn").classList.add("off"); $("screenBtn").setAttribute("aria-pressed","false"); $("screenBtn").textContent="مشاركة شاشة";
   if(screenTrack){ localStream.removeTrack(screenTrack); screenTrack.stop(); screenTrack=null; }
   const back=camTrackBeforeShare;
   if(back){ localStream.addTrack(back);
@@ -799,7 +872,7 @@ function stopShare(){
 // ---------- recording (consent of everyone + clear banner) ----------
 function syncRecBtn(){
   $("recBtn").textContent=recorder?"⏹ وقف التسجيل":(recording?"🔴 بيتسجل":"⏺ تسجيل");
-  $("recBtn").className=(recorder||recording)?"on":"off";
+  $("recBtn").classList.toggle("on",!!(recorder||recording)); $("recBtn").classList.toggle("off",!(recorder||recording));
   $("recBtn").setAttribute("aria-pressed",(recorder||recording)?"true":"false");
 }
 $("recBtn").onclick=()=>{
@@ -1369,8 +1442,8 @@ function renderHomework(){
     const btn=document.createElement("button"); btn.type="button"; btn.className="primary";
     btn.textContent="سلّم صورة الحل";
     btn.onclick=async()=>{
-      const student=$("hwStudentName").value.trim();
-      if(!student){ $("hwStatus").textContent="اكتب اسمك الأول عشان المدرس يعرف مين سلّم."; return; }
+      const student=googleDisplayName();
+      if(!student){ $("hwStatus").textContent="ادخل بجوجل الأول."; return; }
       if(!file.files||!file.files[0]){ $("hwStatus").textContent="اختار أو صوّر صورة الحل الأول."; return; }
       btn.disabled=true; btn.textContent="بيتسلم…";
       try{
@@ -1484,9 +1557,9 @@ function renderAsk(){
   });
 }
 $("askSend").onclick=()=>{
-  const student=$("askStudentName").value.trim();
+  const student=googleDisplayName();
   const teacherId=$("askTeacher").value, text=$("askText").value.trim();
-  if(!student||!teacherId||!text){ $("askStatus").textContent="اكتب اسمك واختار المدرس واكتب سؤالك."; return; }
+  if(!student||!teacherId||!text){ $("askStatus").textContent="ادخل بجوجل واختار المدرس واكتب سؤالك."; return; }
   TDB.questions.push({id:"qa"+Date.now(),student,teacherId,text,answer:"",at:Date.now()});
   saveTeachers(); renderAsk();
   $("askText").value="";
@@ -1541,6 +1614,212 @@ if(AUTOTEST){
   },1000);
 }
 </script>
+<!-- QIMMA-ASK-TEACHER-REAL:START -->
+<script>
+/* اسأل مدرس — حقيقي عبر Firestore (تجريبي):
+   الطالب (داخل بجوجل) يكتب سؤال أو يرفع صورة، يوصل للمدرس
+   المعتمد باسمه من حساب جوجل، والمدرس يشوفه من حسابه ويرد،
+   والرد يظهر عند الطالب على طول. الصورة بتتضغط على الجهاز
+   وتتحفظ جوه مستند السؤال نفسه (من غير Storage مدفوع).
+   محتاج قواعد expTeacherQuestions منشورة في Firebase. */
+(function(){
+"use strict";
+var FB_CONFIG={"apiKey": "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM", "authDomain": "study-thanaweya.firebaseapp.com", "projectId": "study-thanaweya", "storageBucket": "study-thanaweya.firebasestorage.app", "messagingSenderId": "1073653365207", "appId": "1:1073653365207:web:427db3b5a46d7127c6b392"};
+function $(id){return document.getElementById(id)}
+var user=null, db=null, auth=null, teachers=[], photoData="", unsubs=[];
+function status(t){var el=$("askStatus"); if(el) el.textContent=t||""}
+function errText(e){
+  var c=(e&&e.code)||"";
+  if(c.indexOf("permission-denied")>-1) return "لسه قواعد اسأل مدرس ما اتنشرتش في Firebase، قول لمحمد ينشرها.";
+  if(c.indexOf("unauthenticated")>-1) return "ادخل بجوجل الأول من البرنامج.";
+  if(c.indexOf("unavailable")>-1||c.indexOf("network")>-1) return "النت فصل، جرّب تاني.";
+  if(c.indexOf("popup")>-1||c.indexOf("unauthorized-domain")>-1) return "ادخل بجوجل من البرنامج نفسه الأول، وبعدين ارجع هنا.";
+  return "حصلت مشكلة، جرّب تاني.";
+}
+function loadSdk(cb){
+  if(window.firebase&&firebase.firestore){cb();return}
+  var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"],i=0;
+  (function next(){
+    if(i>=files.length){cb();return}
+    var s=document.createElement("script");
+    s.src="https://www.gstatic.com/firebasejs/10.14.1/"+files[i++];
+    s.onload=next; s.onerror=function(){status("ما قدرناش نوصل لخدمة الأسئلة، اتأكد من النت وجرّب تاني.")};
+    document.head.appendChild(s);
+  })();
+}
+function fmtAt(ms){try{return new Date(ms).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function questionCard(q,canReply){
+  var d=document.createElement("div"); d.className="exp-row";
+  var b=document.createElement("b");
+  b.textContent="❓ "+(q.studentName||"طالب")+" سأل "+(q.teacherName||"المدرس")+" — "+fmtAt(q.createdAt);
+  d.appendChild(b);
+  if(q.text){var p=document.createElement("div"); p.textContent=q.text; d.appendChild(p)}
+  if(q.image&&/^data:image\/(jpeg|png|webp);base64,/.test(q.image)){
+    var im=document.createElement("img"); im.src=q.image; im.alt="صورة السؤال"; d.appendChild(im);
+  }
+  if(q.answer){
+    var a=document.createElement("div"); a.textContent="💬 رد المدرس: "+q.answer; d.appendChild(a);
+  }else if(canReply){
+    var ta=document.createElement("textarea"); ta.maxLength=2000; ta.placeholder="اكتب ردك للطالب…";
+    var btn=document.createElement("button"); btn.type="button"; btn.className="primary"; btn.textContent="ابعت الرد";
+    btn.onclick=function(){
+      var ans=ta.value.trim(); if(!ans){status("اكتب الرد الأول.");return}
+      btn.disabled=true;
+      db.collection("expTeacherQuestions").doc(q.id).update({
+        answer:ans,status:"answered",answeredAt:Date.now()
+      }).then(function(){status("الرد وصل للطالب ✅")})
+        .catch(function(e){btn.disabled=false;status(errText(e))});
+    };
+    d.appendChild(ta); d.appendChild(btn);
+  }else{
+    var w=document.createElement("div"); w.className="note"; w.textContent="لسه مستني رد المدرس."; d.appendChild(w);
+  }
+  return d;
+}
+function renderList(elId,items,canReply,emptyText){
+  var el=$(elId); if(!el) return;
+  el.innerHTML="";
+  if(!items.length){el.textContent=emptyText;return}
+  items.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})
+    .forEach(function(q){el.appendChild(questionCard(q,canReply))});
+}
+function clearSubs(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
+function watch(){
+  clearSubs();
+  if(!user||!db) return;
+  unsubs.push(db.collection("expTeachers").where("status","==","approved").onSnapshot(function(snap){
+    teachers=[];
+    var sel=$("askTeacher"); var keep=sel?sel.value:"";
+    if(sel) sel.innerHTML="";
+    snap.forEach(function(doc){
+      var t=doc.data()||{}; t.id=doc.id; teachers.push(t);
+      if(sel){var o=document.createElement("option");o.value=doc.id;
+        o.textContent=(t.name||"مدرس")+(t.subject?" — "+t.subject:"");sel.appendChild(o)}
+    });
+    if(sel&&keep) sel.value=keep;
+    if(!teachers.length) status("لسه مفيش مدرس معتمد. المدرس يسجل ومحمد يوافق عليه الأول.");
+  },function(e){status(errText(e))}));
+  unsubs.push(db.collection("expTeacherQuestions").where("studentUid","==",user.uid).onSnapshot(function(snap){
+    var items=[]; snap.forEach(function(doc){var q=doc.data()||{};q.id=doc.id;items.push(q)});
+    renderList("askList",items,false,"لسه ما سألتش مدرس.");
+  },function(e){status(errText(e))}));
+  unsubs.push(db.collection("expTeacherQuestions").where("teacherUid","==",user.uid).onSnapshot(function(snap){
+    var items=[]; snap.forEach(function(doc){var q=doc.data()||{};q.id=doc.id;items.push(q)});
+    var box=$("askInboxBox");
+    if(box) box.style.display=items.length?"":"none";
+    renderList("askInbox",items,true,"لسه مفيش أسئلة من طلبتك.");
+  },function(e){status(errText(e))}));
+}
+function syncAuthUI(){
+  var name=user?(user.displayName||""):"";
+  document.querySelectorAll(".googleNameBox").forEach(function(el){
+    el.textContent=name||"ادخل بجوجل الأول من البرنامج";
+  });
+  var row=$("askAuthRow"); if(row) row.style.display=user?"none":"";
+  if(!user){status("ادخل بجوجل الأول عشان سؤالك يوصل باسمك والمدرس يرد عليك.")}
+}
+function compressPhoto(file,done){
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var scale=Math.min(1,1280/Math.max(img.width,img.height));
+    var quality=0.72,out="";
+    for(var tries=0;tries<6;tries++){
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.width*scale));
+      c.height=Math.max(1,Math.round(img.height*scale));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL("image/jpeg",quality);
+      if(out.length<=700000) break;
+      scale*=0.75; quality=Math.max(0.45,quality-0.1);
+    }
+    done(out.length<=750000?out:"");
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);done("")};
+  img.src=url;
+}
+function init(){
+  if(!window.firebase){status("خدمة الأسئلة مش جاهزة دلوقتي.");return}
+  try{ firebase.app() }catch(e){ firebase.initializeApp(FB_CONFIG) }
+  auth=firebase.auth(); db=firebase.firestore();
+  auth.onAuthStateChanged(function(u){user=u;syncAuthUI();watch()});
+  var signBtn=$("askSignIn");
+  if(signBtn) signBtn.onclick=function(){
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function(e){status(errText(e))});
+  };
+  var photo=$("askPhoto");
+  if(photo) photo.onchange=function(){
+    var f=photo.files&&photo.files[0]; photoData="";
+    var prev=$("askPhotoPreview"); if(prev){prev.style.display="none";prev.removeAttribute("src")}
+    if(!f) return;
+    if(!/^image\//.test(f.type)){status("اختار صورة بس.");photo.value="";return}
+    status("بنجهز الصورة…");
+    compressPhoto(f,function(data){
+      if(!data){status("الصورة كبيرة أو مش مقروءة، جرّب صورة أصغر.");photo.value="";return}
+      photoData=data;
+      if(prev){prev.src=data;prev.style.display=""}
+      status("الصورة جاهزة ✅");
+    });
+  };
+  var send=$("askSend");
+  if(send) send.onclick=function(){
+    if(!user){status("ادخل بجوجل الأول من البرنامج.");return}
+    var sel=$("askTeacher"), teacherId=sel?sel.value:"";
+    var t=teachers.filter(function(x){return x.id===teacherId})[0];
+    var text=($("askText").value||"").trim();
+    if(!t){status("اختار مدرس معتمد الأول.");return}
+    if(!text&&!photoData){status("اكتب سؤالك أو ارفع صورة.");return}
+    send.disabled=true;
+    db.collection("expTeacherQuestions").add({
+      studentUid:user.uid,
+      studentName:(user.displayName||"طالب").slice(0,100),
+      teacherId:t.id, teacherUid:t.ownerUid||"",
+      teacherName:(t.name||"مدرس").slice(0,100),
+      text:text.slice(0,1000), image:photoData||"",
+      answer:"", status:"waiting", createdAt:Date.now(), answeredAt:0
+    }).then(function(){
+      $("askText").value=""; photoData="";
+      var ph=$("askPhoto"); if(ph) ph.value="";
+      var prev=$("askPhotoPreview"); if(prev){prev.style.display="none";prev.removeAttribute("src")}
+      status("سؤالك وصل لـ"+(t.name||"المدرس")+" ✅ والرد هيظهر هنا.");
+    }).catch(function(e){status(errText(e))})
+      .then(function(){send.disabled=false});
+  };
+  /* تسجيل المدرس بقى حقيقي: طلب في Firestore ومحمد يوافق من الإدارة */
+  var reg=$("tRegister");
+  if(reg) reg.onclick=function(){
+    var name=($("tName").value||"").trim(), subject=($("tSubject").value||"").trim();
+    var st=$("tStatus");
+    if(!name||!subject){if(st)st.textContent="اكتب الاسم والمادة.";return}
+    if(!user){if(st)st.textContent="ادخل بجوجل الأول من البرنامج، وبعدين سجل كمدرس.";return}
+    reg.disabled=true;
+    var ref=db.collection("expTeachers").doc(user.uid);
+    ref.get().then(function(doc){
+      var d=doc.exists?(doc.data()||{}):null;
+      if(d&&d.status==="approved"){
+        if(st)st.textContent="انت مدرس معتمد خلاص ✅ أسئلة طلبتك هتظهر في «اسأل مدرس».";
+        return null;
+      }
+      var payload={name:name.slice(0,100),subject:subject.slice(0,100),
+        status:d?(d.status||"pending"):"pending",ownerUid:user.uid,updatedAt:Date.now()};
+      if(!d) payload.createdAt=Date.now();
+      return ref.set(payload,{merge:true}).then(function(){
+        if(st)st.textContent="طلبك وصل ✅ حسابك هيشتغل بعد موافقة محمد.";
+        $("tName").value=$("tSubject").value="";
+        var ph=$("tPhone"); if(ph)ph.value="";
+      });
+    }).catch(function(e){if(st)st.textContent=errText(e)})
+      .then(function(){reg.disabled=false});
+  };
+  window.__qimmaAskReal={refresh:watch,user:function(){return user}};
+  if(typeof renderAsk==="function"){ renderAsk=function(){} }
+}
+loadSdk(init);
+})();
+</script>
+<!-- QIMMA-ASK-TEACHER-REAL:END -->
+
 <!-- QIMMA-EXP-TESTER-GATE:START -->
 <script>
 /* ===== حماية النسخة التجريبية: أكواد مختبرين (تجريبي بس) =====
