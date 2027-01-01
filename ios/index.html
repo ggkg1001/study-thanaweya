@@ -1503,6 +1503,41 @@ label.lab output{background:#fde3ee;color:#c2185b}
 :root[data-theme="dark"] .ws-msg.me .ws-actions button{color:#ffd7e8}
 :root[data-theme="dark"] .ws-chat-empty{color:#9d95cf}
 :root[data-theme="dark"] #wsChatBtn{border-color:#2a2160}
+
+/* ===== صفحة الأسئلة التفاعلية — الشكل ١ ===== */
+.q1-head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.q1-back{width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:1px solid var(--line);
+  background:var(--surface);color:var(--accent);font-size:22px;font-weight:700;cursor:pointer;font-family:inherit}
+.q1-title{flex:1;text-align:center;font-size:20px;font-weight:700;margin:0}
+.q1-count{flex:0 0 auto;border:1px solid var(--accent);color:var(--accent);border-radius:999px;
+  padding:4px 16px;font-weight:700;font-size:15px;background:var(--accent-soft)}
+.q1-bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:0 0 18px}
+.q1-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff5f8f,#ffb03a)}
+.q1-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:var(--shadow)}
+.q1-num{color:var(--pink);font-weight:700;font-size:15px;margin-bottom:10px}
+.q1-q{white-space:pre-line;font-weight:700;font-size:20px;line-height:1.85}
+.q1-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:right;margin:12px 0 0;
+  padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface2);
+  color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.q1-chip{flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#5b4b9e;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.q1-opt.ok{border-color:#2ecc71;background:rgba(46,204,113,.14)}
+.q1-opt.ok .q1-chip{background:#22b573}
+.q1-opt.bad{border-color:#e5534b;background:rgba(229,83,75,.13)}
+.q1-opt.bad .q1-chip{background:#e5534b}
+.q1-feed{margin-top:16px;font-weight:700;font-size:16px}
+.q1-feed.ok{color:#22b573}.q1-feed.bad{color:#e5534b}
+.q1-nav{display:flex;gap:12px;margin-top:18px}
+.q1-nav button{flex:1;padding:15px;border-radius:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.q1-prev{background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.q1-next{background:linear-gradient(135deg,#ff5f8f,#8b5cf6);border:0;color:#fff}
+.q1-nav button:disabled{opacity:.45;cursor:default}
+.q1-stats{display:flex;gap:12px;margin-top:16px}
+.q1-stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:14px 6px;text-align:center}
+.q1-stat b{display:block;font-size:22px;line-height:1.3}
+.q1-stat span{color:var(--muted);font-size:14px}
+.q1-stat.ok b{color:#22b573}.q1-stat.bad b{color:var(--pink)}.q1-stat.left b{color:var(--accent)}
 </style>
 </head>
 <body class="splash-open">
@@ -1889,7 +1924,6 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
     <!-- EXAM QUESTIONS PAGE -->
     <section class="view" id="view-examq">
-      <div class="btnrow" style="margin:4px 0 14px"><button class="btn small ghost" onclick="showView('exams')">رجوع للامتحانات ←</button></div>
       <div id="transferredExam"></div>
     </section>
 
@@ -6062,8 +6096,14 @@ function openTransferredExam(id,year){
     total:all.length, qs:all.filter(function(q){return q.essay||teValid(q)}).map(function(q){return q.essay?q:teShuffle(q)})};
   renderTransferredExam(); showView("examq");
 }
-function teGo(d){ teState.idx=Math.min(teState.qs.length-1,Math.max(0,teState.idx+d)); teState.shown=false; teState.picked=-1; renderTransferredExam(); }
-function tePick(i){ teState.picked=i; teState.shown=true; renderTransferredExam(); }
+function teGo(d){ teState.idx=Math.min(teState.qs.length-1,Math.max(0,teState.idx+d));
+  var prev=(teState.ans||{})[teState.idx];
+  teState.picked=(prev===undefined?-1:prev); teState.shown=prev!==undefined;
+  renderTransferredExam(); }
+function tePick(i){ teState.picked=i; teState.shown=true;
+  if(!teState.ans) teState.ans={}; teState.ans[teState.idx]=i;
+  renderTransferredExam(); }
+function teNum(n){ return String(n).replace(/[0-9]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
 function teShow(){ teState.shown=true; renderTransferredExam(); }
 
 function teEssayGrade(){
@@ -6082,32 +6122,40 @@ function teEssayGrade(){
 function renderTransferredExam(){
   var el=$("transferredExam"); if(!el) return;
   var qs=teState.qs||[], sub=subjectById(teState.id);
+  var title=(sub?sub.name:"")+(teState.year?" "+teNum(teState.year):"");
+  var head='<div class="q1-head"><button class="q1-back" onclick="showView(\'exams\')" aria-label="رجوع">›</button>'+
+    '<h2 class="q1-title">'+esc(title)+'</h2>'+
+    (qs.length?'<span class="q1-count">'+teNum(teState.idx+1)+' / '+teNum(qs.length)+'</span>':'<span></span>')+'</div>';
   if(!qs.length){
     var src=(typeof ARCHIVE_DIRECT!=="undefined"&&ARCHIVE_DIRECT[teState.id+"-"+teState.year+"-real0"])||"";
-    el.innerHTML='<div class="card"><h2>امتحان '+esc(sub?sub.name:"")+' '+teState.year+'</h2>'+
-      '<p class="sub">الأسئلة المنقولة جوه التطبيق لسه بتتراجع من المصدر (اختيارات وإجابات وصور)، فمش هنعرض سؤال ناقص أو إجابة مش مؤكدة. افتح ورقة الامتحان الحقيقية بالإجابات:</p>'+
+    el.innerHTML=head+'<div class="q1-card"><p class="sub">الأسئلة لسه بتتراجع، افتح ورقة الامتحان:</p>'+
       (src?'<div class="btnrow mt"><button class="btn small amber" onclick="openMinistryBook(\'امتحان '+(sub?esc(sub.name):"")+' '+teState.year+' بالإجابات\',\''+src+'\')">📝 افتح ورقة الامتحان بالإجابات</button></div>':'')+'</div>';
     return;
   }
   var q=qs[teState.idx], letters=["أ","ب","ج","د","هـ","و"];
-  var hidden=teState.total-qs.length;
-  el.innerHTML='<div class="card"><h2>'+esc(teState.title||("امتحان "+sub.name+" "+teState.year))+'</h2>'+
-   '<p class="sub">سؤال '+(teState.idx+1)+' من '+qs.length+'</p>'+
-   '<div class="bar" style="--c:var(--brand)"><i style="width:'+Math.round((teState.idx+1)/qs.length*100)+'%"></i></div>'+
-   '<div style="white-space:pre-line;font-weight:700;line-height:1.9;margin-top:8px">'+esc(q.q)+'</div>'+
-   (q.img?'<img src="'+esc(q.img)+'" alt="شكل السؤال" style="max-width:100%;border-radius:14px;margin-top:10px">':'')+
-   (q.essay?'<p class="sub mt">سؤال مقالي — اكتب إجابتك:</p><textarea id="teEssayAns" rows="5" style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:2px solid var(--line,#ddd);background:transparent;color:inherit;font:inherit"></textarea><div class="btnrow mt"><button class="btn small" onclick="teEssayGrade()">صحح بالذكاء الاصطناعي</button></div><div id="teEssayOut"></div>'
-   :'<div class="mt">'+q.o.map(function(o,i){
-     var style="display:block;width:100%;text-align:right;margin:6px 0;padding:12px;border-radius:12px;border:2px solid var(--line,#ddd);background:transparent;color:inherit;font:inherit;cursor:pointer";
-     if(teState.shown && i===q.a) style+=";border-color:#1a9e54;background:rgba(26,158,84,.15)";
-     else if(teState.shown && teState.picked===i) style+=";border-color:#d33;background:rgba(221,51,51,.12)";
-     else if(teState.picked===i) style+=";border-color:#7c5cff;background:rgba(124,92,255,.12)";
-     return '<button style="'+style+'" onclick="tePick('+i+')"><b>'+letters[i]+'</b> &nbsp;'+esc(o)+(teState.shown&&i===q.a?' &nbsp;✓ الإجابة الصح':'')+'</button>';
-   }).join("")+'</div>')+
-   (teState.shown?'<p class="sub mt">'+(teState.picked===q.a?'✅ صح! أحسنت':'❌ غلط — الصح: <b>'+letters[q.a]+' — '+esc(q.o[q.a])+'</b>')+'</p>':'')+
-   '<div class="btnrow mt" style="flex-wrap:nowrap"><button class="btn small ghost" style="flex:1" onclick="teGo(-1)"'+(teState.idx===0?' disabled':'')+'>السؤال اللي قبله</button>'+
-   '<button class="btn small" style="flex:1" onclick="teGo(1)"'+(teState.idx>=qs.length-1?' disabled':'')+'>السؤال اللي بعده</button></div></div>';
-  el.scrollIntoView({behavior:"smooth",block:"start"});
+  var ans=teState.ans||{}, okN=0, badN=0;
+  Object.keys(ans).forEach(function(k){ if(qs[k]&&!qs[k].essay){ if(ans[k]===qs[k].a) okN++; else badN++; } });
+  var leftN=qs.length-okN-badN;
+  el.innerHTML=head+
+   '<div class="q1-bar"><i style="width:'+Math.round((teState.idx+1)/qs.length*100)+'%"></i></div>'+
+   '<div class="q1-card"><div class="q1-num">سؤال '+teNum(teState.idx+1)+'</div>'+
+   '<div class="q1-q">'+esc(q.q)+'</div>'+
+   (q.img?'<img src="'+esc(q.img)+'" alt="شكل السؤال" style="max-width:100%;border-radius:14px;margin-top:12px">':'')+
+   (q.essay?'<p class="sub mt">سؤال مقالي — اكتب إجابتك:</p><textarea id="teEssayAns" rows="5" style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;font:inherit"></textarea><div class="btnrow mt"><button class="btn small" onclick="teEssayGrade()">صحح بالذكاء الاصطناعي</button></div><div id="teEssayOut"></div>'
+   : q.o.map(function(o,i){
+     var cls="q1-opt", chip=letters[i];
+     if(teState.shown && i===q.a){ cls+=" ok"; chip="✓"; }
+     else if(teState.shown && teState.picked===i){ cls+=" bad"; chip="✗"; }
+     return '<button class="'+cls+'" onclick="tePick('+i+')"><span class="q1-chip">'+chip+'</span><span>'+esc(o)+'</span></button>';
+   }).join(""))+
+   (!q.essay&&teState.shown?'<div class="q1-feed '+(teState.picked===q.a?'ok':'bad')+'">'+
+     (teState.picked===q.a?'✓ صح':'✗ غلط — الصح: '+letters[q.a]+' — '+esc(q.o[q.a]))+'</div>':'')+
+   '</div>'+
+   '<div class="q1-nav"><button class="q1-prev" onclick="teGo(-1)"'+(teState.idx===0?' disabled':'')+'>اللي قبله</button>'+
+   '<button class="q1-next" onclick="teGo(1)"'+(teState.idx>=qs.length-1?' disabled':'')+'>اللي بعده</button></div>'+
+   '<div class="q1-stats"><div class="q1-stat ok"><b>'+teNum(okN)+'</b><span>صح</span></div>'+
+   '<div class="q1-stat bad"><b>'+teNum(badN)+'</b><span>غلط</span></div>'+
+   '<div class="q1-stat left"><b>'+teNum(leftN)+'</b><span>باقي</span></div></div>';
 }
 function officialPaper(e){
   if(e.type==="guide" && e.year===2026 && GUIDE2026_PAGE[e.s.id])
