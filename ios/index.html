@@ -2497,7 +2497,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
             <button class="btn" id="wsStart" type="button">ابدأ</button>
             <button class="btn ghost" id="wsStop" type="button">إنهاء</button>
           </div>
-          <p class="sub mt">نقط الورك سبيس قليلة: نقطة كل ٥ دقايق.</p>
+          <p class="sub mt">نقط الورك سبيس قليلة: نقطتين كل ٥ دقايق، والسؤال المفاجئ ٤.</p>
           <div class="stats mt" style="grid-template-columns:1fr 1fr">
             <div class="stat" style="box-shadow:none"><b id="wsMonthHours">0 ساعة</b><span>مذاكرة الشهر ده</span></div>
             <div class="stat" style="box-shadow:none"><b id="wsMonthPts">0</b><span>نقط الشهر ده</span></div>
@@ -10411,7 +10411,7 @@ function acctReady(){return /^g[0-9a-f]{32}$/.test(String(W.uid||""))}
 function normName(n){return String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/[\u064b-\u0652\u0640]/g,"").trim().replace(/\s+/g," ").toLowerCase()}
 var pendingClear={};
 function clearRetained(t){if(connected)send(publishPacket(t,"",true));else pendingClear[t]=1}
-var Q_EVERY_MIN=25, Q_EVERY_MAX=35, Q_LIMIT_SEC=120, Q_POINTS=2;
+var Q_EVERY_MIN=25, Q_EVERY_MAX=35, Q_LIMIT_SEC=120, Q_POINTS=4;
 var HEARTBEAT_MS=60*1000;
 var STUDY_SEC=50*60, BREAK_SEC=10*60; /* 50 مذاكرة + 10 راحة إجباري */
 var PUBLIC_ROOM="ALLSTUDENTS";
@@ -11022,8 +11022,8 @@ function questionTimeout(){
 }
 
 /* --- Render --- */
-/* نقط الورك سبيس قليلة جدًا: نقطة واحدة كل ٥ دقايق مذاكرة */
-function boardScore(m,at){return memberPeriodPts(m)+Math.floor(memberPeriodSec(m,at)/300)}
+/* نقط الورك سبيس قليلة جدًا: نقطتين كل ٥ دقايق مذاكرة، والسؤال المفاجئ ٤ */
+function boardScore(m,at){return memberPeriodPts(m)+Math.floor(memberPeriodSec(m,at)/300)*2}
 function sortedMembers(at){
   var list=Object.keys(members).map(function(id){return members[id]});
   /* كل حساب جوجل مرة واحدة في أي أوضة (عامة أو خاصة): الدمج
@@ -11109,7 +11109,7 @@ function renderAll(){
   if($("wsStart"))$("wsStart").disabled=!!sess;if($("wsStop"))$("wsStop").disabled=!sess;
   $("wsSubject").disabled=!!sess;$("wsLesson").disabled=!!sess;
   $("wsMonthHours").textContent=fmtHours(W.monthBase+sessionSec(sess,at));
-  $("wsMonthPts").textContent=W.monthPts+Math.floor((W.monthBase+sessionSec(sess,at))/300);
+  $("wsMonthPts").textContent=W.monthPts+Math.floor((W.monthBase+sessionSec(sess,at))/300)*2;
   renderFloatTimer(at);
   if(sess&&!qItem){
     if(sess.phase==="break"){
