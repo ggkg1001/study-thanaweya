@@ -67,6 +67,7 @@ function fail(e,context){
   c==='notfound'?'مش موجودة دلوقتي. حدّث الصفحة.':
   c==='duplicate-ticket'?'تذكرة مكررة، الرد ما اتبعتش.':
   c==='assistant-stopped'?'الحساب موقوف.':
+  c==='device-bound-other'?'الكود مربوط بجهاز تاني.':
   'حصلت مشكلة'+(c?' ('+c+')':'')+'. جرّب تاني.';
  $('status').textContent=msg;
  showAlert(msg,'action');
@@ -184,6 +185,7 @@ async function openApp(){
   const d=await fs('/expAssistants/'+encodeURIComponent(s.uid));
   const f=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]));
   if(f.active!==true)throw {code:'assistant-stopped'};
+  await bindAssistantDevice(s.uid,f);
   role='assistant';myName=f.name||'مساعد';myPerms=f.perms||{};
   try{s.name=myName;s.perms=myPerms;localStorage.setItem('qimmaSupportSession',JSON.stringify(s))}catch(_){}
  }else{
@@ -245,10 +247,8 @@ async function listen(scope){
     broadcasts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }]
  ];
- const allowedJobs=role==='owner'?allJobs:allJobs.filter(j=>
-  (j[0]==='users'&&myPerms&&myPerms.problems)||
-  (j[0]==='reports'&&myPerms&&myPerms.reports)||
-  (j[0]==='moderation'&&myPerms&&myPerms.moderation));
+ const jobPerm={users:'problems',reports:'reports',moderation:'moderation',expTeachers:'teachers',expAssistants:'assistants',expTesters:'testers',expBroadcasts:'broadcast'};
+ const allowedJobs=role==='owner'?allJobs:allJobs.filter(j=>myPerms&&myPerms[jobPerm[j[0]]]);
  const jobs=(!scope||scope==='all')?allowedJobs:allowedJobs.filter(j=>j[0]===scope);
  const results=await Promise.allSettled(jobs.map(([collection])=>
   listAll(collection,collection==='users'?['name','supportTickets']:null)));
@@ -454,12 +454,30 @@ notifyUI();
    إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
    الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
    يقدر يسبقه وينشئه بكلمة سر تانية. */
-const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد'};
+const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين'};
+const PERM_KEYS=Object.keys(PERM_LABELS);
+const emptyPerms=()=>Object.fromEntries(PERM_KEYS.map(k=>[k,false]));
 async function assistantCreds(code){
  const codeHash=await sha256Hex(code);
  return {codeHash,
   email:'qimma-assistant-v1-'+codeHash.slice(0,32)+'@study-thanaweya.firebaseapp.com',
   password:'Qa!'+(await sha256Hex('qimma-assistant-password:'+code)).slice(0,40)};
+}
+function deviceId(){
+ let id=null;try{id=localStorage.getItem('qimmaDeviceId')}catch(_){}
+ if(!id||!/^[0-9a-f-]{36}$/.test(id)){
+  id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&0x3|0x8)).toString(16)}));
+  try{localStorage.setItem('qimmaDeviceId',id)}catch(_){}
+ }
+ return id;
+}
+async function bindAssistantDevice(uid,f){
+ const dh=await sha256Hex('qimma-device:'+deviceId());
+ if(f.deviceHash){
+  if(f.deviceHash!==dh)throw {code:'device-bound-other'};
+  return;
+ }
+ await patchDoc('/expAssistants/'+encodeURIComponent(uid),{deviceHash:dh,deviceAt:Date.now()});
 }
 async function tryAssistantEnter(code){
  const {email,password}=await assistantCreds(code);
@@ -485,24 +503,21 @@ function applyRoleUI(){
   ['problems','reports','restricted','stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,true));
   return;
  }
- showTab('problems',!!(myPerms&&myPerms.problems));
- showTab('reports',!!(myPerms&&myPerms.reports));
- showTab('restricted',!!(myPerms&&myPerms.moderation));
- /* دول للمالك بس دايمًا: إحصائيات، إشعار عام، مدرسين، مساعدين */
- ['stats','broadcast','teachers','assistants','testers'].forEach(t=>showTab(t,false));
+ const tabPerm={problems:'problems',reports:'reports',restricted:'moderation',stats:'stats',broadcast:'broadcast',teachers:'teachers',assistants:'assistants',testers:'testers'};
+ Object.entries(tabPerm).forEach(([t,k])=>showTab(t,!!(myPerms&&myPerms[k])));
  if(!document.querySelector('[data-tab="'+tab+'"]:not(.hidden)')){
-  tab=(myPerms&&myPerms.problems)?'problems':(myPerms&&myPerms.reports)?'reports':'restricted';
+  tab=Object.keys(tabPerm).find(t=>myPerms&&myPerms[tabPerm[t]])||'problems';
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
  }
 }
 window.createAssistant=async btn=>{
  const name=($('asst-name').value||'').trim();
  const code=($('asst-code').value||'').trim().toUpperCase().replace(/\s+/g,'');
- const perms={problems:$('asst-p-problems').checked,reports:$('asst-p-reports').checked,moderation:$('asst-p-moderation').checked};
+ const perms=Object.fromEntries(PERM_KEYS.map(k=>[k,!!($('asst-p-'+k)&&$('asst-p-'+k).checked)]));
  asstName=name;asstCode=code;
  if(!name){$('status').textContent='اكتب اسم المساعد الأول.';return}
  if(code.length<8){$('status').textContent='الكود 8 حروف على الأقل.';return}
- if(!perms.problems&&!perms.reports&&!perms.moderation){$('status').textContent='اختار صلاحية واحدة على الأقل.';return}
+ if(!PERM_KEYS.some(k=>perms[k])){$('status').textContent='اختار صلاحية واحدة على الأقل.';return}
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{
   clearAlert();
@@ -521,7 +536,7 @@ window.createAssistant=async btn=>{
    d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body});
    if(assistants.some(a=>a.uid===d.localId))throw {code:'assistant-duplicate'};
   }
-  const fields={name:name.slice(0,60),codeId:codeHash.slice(0,32),uid:d.localId,perms,active:true,createdAt:Date.now(),updatedAt:Date.now()};
+  const fields={name:name.slice(0,60),codeId:codeHash.slice(0,32),uid:d.localId,perms,active:true,deviceHash:'',deviceAt:0,createdAt:Date.now(),updatedAt:Date.now()};
   try{
    await fs('/expAssistants?documentId='+encodeURIComponent(d.localId),
     {method:'POST',body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,enc(v)]))})});
@@ -547,13 +562,19 @@ window.toggleAssistant=async(uid,active)=>{
 };
 window.setAssistantPerm=async(uid,perm,on)=>{
  const a=assistants.find(x=>x.uid===uid);if(!a)return;
- const perms={problems:false,reports:false,moderation:false,...(a.perms||{}),[perm]:on};
+ const perms={...emptyPerms(),...(a.perms||{}),[perm]:on};
  try{
   clearAlert();
   await patchDoc('/expAssistants/'+encodeURIComponent(uid),{perms,updatedAt:Date.now()});
   a.perms=perms;
   $('status').textContent='الصلاحيات اتعدلت.';
  }catch(e){fail(e,'تعديل الصلاحيات ما كملش');render()}
+};
+window.unbindAssistant=async(uid,name)=>{
+ if(!confirm('تفك ربط جهاز «'+name+'»؟ الكود هيشتغل على أول جهاز يدخل بيه بعد كده.'))return;
+ try{clearAlert();await patchDoc('/expAssistants/'+encodeURIComponent(uid),{deviceHash:'',deviceAt:0,updatedAt:Date.now()});
+  $('status').textContent='اتفك ربط الجهاز.';await listen('expAssistants');
+ }catch(e){fail(e,'فك ربط الجهاز ما كملش')}
 };
 window.deleteAssistant=async(uid,name)=>{
  if(!confirm('تمسح المساعد «'+name+'» خالص؟ كوده مش هيشتغل بعدها (بعد نشر القواعد).'))return;
@@ -568,18 +589,19 @@ function renderAssistants(){
  const head='<div class="card"><b>مساعد جديد</b>'
   +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
   +'<input id="asst-code" placeholder="الكود (8+ حروف)" value="'+esc(asstCode)+'">'
-  +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+(k==='problems'?' checked':'')+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
+  +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
   +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button></div></div>';
  if(!loaded.expAssistants)return head+'<div class="card">دوس تحديث.</div>';
  if(!assistants.length)return head+'<div class="card">مفيش مساعدين.</div>';
  return head+assistants.map(a=>{
-  const perms={problems:false,reports:false,moderation:false,...(a.perms||{})};
+  const perms={...emptyPerms(),...(a.perms||{})};
   return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
    +'<span class="badge '+(a.active?'ok':'')+'">'+(a.active?'شغال':'موقوف')+'</span></div>'
-   +'<div class="muted">اتعمل '+esc(when(a.createdAt))+'</div>'
+   +'<div class="muted">اتعمل '+esc(when(a.createdAt))+' · '+(a.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
    +'<div class="row" style="margin:8px 0">'+Object.keys(PERM_LABELS).map(k=>
      '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
    +'<div class="acts"><button class="'+(a.active?'warnb':'')+'" onclick="toggleAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),'+(!a.active)+')">'+(a.active?'وقف المساعد ده':'فعّل المساعد ده')+'</button>'
+   +(a.deviceHash?'<button class="alt" onclick="unbindAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">فك ربط الجهاز</button>':'')
    +'<button class="danger" onclick="deleteAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">مسح</button></div></article>';
  }).join('');
 }
@@ -635,13 +657,26 @@ async function countDocs(parentPath,collectionId){
  if(!v)throw {code:'bad-aggregation'};
  return dec(v)||0;
 }
+async function sumDocs(parentPath,collectionId,field){
+ const d=await fs(parentPath+':runAggregationQuery',{method:'POST',retryable:true,
+  body:JSON.stringify({structuredAggregationQuery:{
+   structuredQuery:{from:[{collectionId}]},
+   aggregations:[{alias:'total',sum:{field:{fieldPath:field}}}]}})});
+ const row=Array.isArray(d)?d.find(x=>x&&x.result):null;
+ const v=row&&row.result.aggregateFields&&row.result.aggregateFields.total;
+ return v?(dec(v)||0):0;
+}
+const fmtMins=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;
+ return h?(h+' ساعة'+(r?' و'+r+' دقيقة':'')):(r+' دقيقة')};
 async function loadStats(){
  if(statsLoading)return;statsLoading=true;
  try{
   const days=[];
-  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  for(let i=7;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const counts=await Promise.all(days.map(async d=>({
-   date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices')
+   date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices'),
+   minutes:await sumDocs('/statsUsage/'+dayKey(d),'devices','minutes').catch(()=>0),
+   usageDevices:await countDocs('/statsUsage/'+dayKey(d),'devices').catch(()=>0)
   })));
   statsData={counts,at:new Date()};
  }catch(e){
@@ -656,10 +691,15 @@ function renderStats(){
   if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase خلصت النهاردة.</div>';
   return '<div class="card">ما اتحمّلتش. دوس تحديث.</div>';
  }
- const c=statsData.counts,today=c[c.length-1].count,week=c.reduce((a,x)=>a+x.count,0);
- const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #eeeaff"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
+ const c=statsData.counts,today=c[c.length-1].count,full=c.slice(0,7),week=full.reduce((a,x)=>a+x.count,0),avg=Math.round((week/7)*10)/10;
+ const fullMins=full.reduce((a,x)=>a+(x.minutes||0),0),fullDevs=full.reduce((a,x)=>a+(x.usageDevices||0),0);
+ const avgMins=fullDevs?fullMins/fullDevs:0,todayMins=c[c.length-1].minutes||0;
+ const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #3a2780"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
  return '<div class="card"><div class="row"><b>أجهزة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
-  +'<div class="row"><span>آخر 7 أيام</span><span class="sp"></span><b>'+week+'</b></div>'
+  +'<div class="row"><span>متوسط الاستخدام يوميًا</span><span class="sp"></span><b>'+(fullDevs?fmtMins(avgMins)+' / جهاز':'لسه مفيش بيانات')+'</b></div>'
+  +'<div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
+  +'<div class="row"><span>متوسط الأجهزة يوميًا</span><span class="sp"></span><b>'+avg+' جهاز في اليوم</b></div>'
+  +'<div class="row"><span>آخر 7 أيام كاملة</span><span class="sp"></span><b>'+week+'</b></div>'
   + '<div class="row"><span>الطلبة المسجلين</span><span class="sp"></span><b>'+(userCount==null?'—':userCount)+'</b></div>'
   +'</div>'
   +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
@@ -689,7 +729,7 @@ window.sendBroadcast=async btn=>{
  bcSending=true;if(btn){btn.disabled=true;btn.textContent='بيتسجل…'}
  try{
   clearAlert();
-  await fs('/expBroadcasts',{method:'POST',body:JSON.stringify({fields:{title:enc(title),body:enc(body),createdAt:enc(Date.now())}})});
+  await fs('/expBroadcasts',{method:'POST',body:JSON.stringify({fields:{title:enc(title),body:enc(body),createdAt:enc(Date.now()),pageV:enc(2)}})});
   bcTitle='';bcBody='';
   $('status').textContent='الإشعار اتسجل وهيتبعت خلال 5 دقائق.';
   await listen('expBroadcasts');
@@ -722,10 +762,10 @@ function testerRows(){
  const byId={};testers.forEach(t=>{if(!REMOVED_TESTERS.includes(t.id))byId[t.id]=t});
  const rows=BUILTIN_TESTERS.map(b=>{
   const d=byId[b.hash];delete byId[b.hash];
-  return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt}
+  return d?{id:b.hash,name:d.name||b.name,active:d.active===true,builtin:true,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||''}
           :{id:b.hash,name:b.name,active:true,builtin:true,registered:false};
  });
- Object.values(byId).forEach(d=>rows.push({id:d.id,name:d.name||'مختبر',active:d.active===true,builtin:false,registered:true,createdAt:d.createdAt}));
+ Object.values(byId).forEach(d=>rows.push({id:d.id,name:d.name||'مختبر',active:d.active===true,builtin:false,registered:true,createdAt:d.createdAt,deviceHash:d.deviceHash||''}));
  return rows;
 }
 const testerNorm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]+/g,'');
@@ -741,6 +781,14 @@ window.deleteTester=async(hash,btn)=>{
  try{clearAlert();await fs('/expTesters/'+encodeURIComponent(hash),{method:'DELETE'});
   $('status').textContent='اتمسح '+row.name+'.';await listen('expTesters');
  }catch(e){fail(e,'مسح المختبر ما كملش');render()}
+};
+window.unbindTester=async(hash,btn)=>{
+ const row=testerRows().find(t=>t.id===hash);if(!row)return;
+ if(!confirm('تفك ربط جهاز '+row.name+'؟ الكود هيشتغل على أول جهاز يدخل بيه بعد كده.'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
+ try{clearAlert();await patchDoc('/expTesters/'+encodeURIComponent(hash),{deviceHash:'',deviceAt:0,updatedAt:Date.now()});
+  $('status').textContent='اتفك ربط جهاز '+row.name+'.';await listen('expTesters');
+ }catch(e){fail(e,'فك ربط الجهاز ما كملش');render()}
 };
 window.setTesterActive=async(hash,active,btn)=>{
  const row=testerRows().find(t=>t.id===hash);if(!row)return;
@@ -769,7 +817,7 @@ window.addTester=async btn=>{
   const hash=await sha256Hex(testerNorm(code));
   if(testerRows().some(t=>t.id===hash))throw {code:'tester-duplicate'};
   await patchDoc('/expTesters/'+encodeURIComponent(hash),
-   {name:name.slice(0,60),hash,active:true,createdAt:Date.now(),updatedAt:Date.now()});
+   {name:name.slice(0,60),hash,active:true,deviceHash:'',deviceAt:0,createdAt:Date.now(),updatedAt:Date.now()});
   testerName='';testerCode='';lastTesterCode=code;
   $('status').textContent='اتضاف '+name+'. ابعتله الكود.';
   await listen('expTesters');
@@ -793,11 +841,12 @@ function renderTesters(){
 function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
   +'<span class="badge '+(t.active?'ok':'')+'">'+(t.active?'شغال':'موقوف')+'</span></div>'
-  +''
+  +'<div class="muted">'+(t.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
   +'<div class="acts">'
   +(t.active
     ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
     :'<button onclick="setTesterActive(\''+t.id+'\',true,this)">تفعيل الكود</button>')
+  +(t.deviceHash?'<button class="alt" onclick="unbindTester(\''+t.id+'\',this)">فك ربط الجهاز</button>':'')
   +'<button class="danger" onclick="deleteTester(\''+t.id+'\',this)">مسح</button>'
   +'</div></article>';
 }
