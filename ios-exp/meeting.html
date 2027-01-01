@@ -155,6 +155,22 @@
     .code-card .cbtns button{padding:7px 9px;font-size:12px}
   }
 </style>
+
+<style id="qimma-theme-fix">
+:root:not([data-theme="dark"]) body{background:#f7eef8;color:#2c2145}
+:root:not([data-theme="dark"]) .sub{color:#7d739f}
+:root:not([data-theme="dark"]) .card{background:#ffffff;border-color:#ecdef5}
+:root:not([data-theme="dark"]) label{color:#2c2145}
+:root:not([data-theme="dark"]) input[type=text],:root:not([data-theme="dark"]) select,:root:not([data-theme="dark"]) textarea,:root:not([data-theme="dark"]) input[type=datetime-local],:root:not([data-theme="dark"]) input[type=number],:root:not([data-theme="dark"]) input[type=file]{background:#f6effc;border-color:#ecdef5;color:#2c2145}
+:root:not([data-theme="dark"]) .exp-row,:root:not([data-theme="dark"]) .consent{background:#f6effc;border-color:#ecdef5}
+:root:not([data-theme="dark"]) .tile{background:linear-gradient(160deg,#ffffff,#f3efff);border-color:#ecdef5}
+:root:not([data-theme="dark"]) #status{color:#b96a00}
+
+:root:not([data-theme="dark"]) #qimmaExpLockOverlay{background:#f7eef8!important}
+:root:not([data-theme="dark"]) #qimmaExpLockOverlay>div{background:#ffffff!important;border-color:#ecdef5!important;color:#2c2145!important}
+:root:not([data-theme="dark"]) #qimmaExpLockOverlay input{background:#f6effc!important;border-color:#ecdef5!important;color:#2c2145!important}
+</style>
+<script>(function(){try{var d=JSON.parse(localStorage.getItem("study-appdata-v1")||"{}");document.documentElement.dataset.theme=(d.theme==="dark"||d.theme==="light")?d.theme:((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 </head>
 <body>
 <div id="qimmaExpLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#140a2d;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box"><div dir="rtl" style="background:#2f1a5e;border:1px solid #5a3fa8;border-radius:18px;padding:22px;max-width:430px;width:100%;color:#fff;box-sizing:border-box"><div style="font-size:22px;font-weight:800;margin-bottom:14px">كود التجريبي</div><input id="qimmaExpCode2" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="الكود" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:17px;direction:ltr;text-align:center;letter-spacing:1px"><button id="qimmaExpUnlock2" type="button" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;background:#f5c542;color:#241243;font-size:16px;font-weight:800;cursor:pointer">دخول</button><p id="qimmaExpLockMsg2" role="status" style="color:#ffd97a;min-height:22px;margin:10px 0 0"></p></div></div>
