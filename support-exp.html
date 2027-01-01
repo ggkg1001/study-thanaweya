@@ -1398,6 +1398,36 @@ window.unbanLeaderboard=async(acct,name,btn)=>{
  }catch(e){fail(e,'رجوع الطالب ما كملش')}
  render();
 };
+window.resetLeaderboard=async(acct,name,banned,btn)=>{
+ if(!acct){$('status').textContent='الحساب ده من نسخة قديمة، استنى يحدّث.';return}
+ if(!confirm('ترجّع '+name+' للصفر؟ نقط وساعات الأسبوع والشهر هتبقى صفر.'))return;
+ if(btn){btn.disabled=true;btn.textContent='بيتصفّر…'}
+ const resetAt=Date.now();
+ /* تصفير فوري في قناة الصدارة نفسها، والبرنامج عند الطالب
+    بيطبّقه على بياناته المحلية أول ما يوصله resetAt. */
+ lbRows().filter(m=>m.acct===acct).forEach(m=>{
+  const zero={...m,monthBase:0,monthPts:0,weekBase:0,weekPts:0,accum:0,
+   startedAt:m.status==='studying'?resetAt:0,resetAt,updatedAt:resetAt};
+  delete zero.topics;delete zero._id;delete zero._topic;
+  (m.topics||[]).forEach(t=>lbPublish(t,JSON.stringify(zero)));
+ });
+ Object.values(lbMembers).forEach(m=>{
+  if(String(m.acct||'')===acct)Object.assign(m,{monthBase:0,monthPts:0,
+   weekBase:0,weekPts:0,accum:0,startedAt:m.status==='studying'?resetAt:0,
+   resetAt,updatedAt:resetAt});
+ });
+ try{
+  await patchDoc('/expLeaderboardBans/'+encodeURIComponent(acct),
+   {acct,name:String(name||'طالب').slice(0,40),banned:!!banned,
+    reason:banned?'cheat':'reset',resetAt,updatedAt:resetAt});
+  $('status').textContent='رجع '+name+' للصفر.';
+  await loadLbBans();
+ }catch(e){
+  $('status').textContent='اتصفّر دلوقتي. تثبيت التصفير محتاج نشر القواعد النهائية.';
+  showAlert('اتصفّر دلوقتي، بس تثبيته على جهاز الطالب محتاج نشر القواعد النهائية.','leaderboard');
+ }
+ render();
+};
 function renderLeaderboard(q){
  if(!can('leaderboardReview'))return '<div class="card">مش معاك صلاحية مراجعة الصدارة.</div>';
  const bannedAccts=new Set(lbBans.filter(x=>x.banned).map(x=>x.acct));
@@ -1424,14 +1454,16 @@ function renderLeaderboard(q){
    +(m.updatedAt?'<br>آخر تحديث: '+esc(when(m.updatedAt)):'')+'</div>'
    +'<div class="muted">'+(lbBindings[m.acct]?'مربوط بجهاز واحد':'مش مربوط لسه')+'</div>'
    +'<div class="acts"><button class="danger" onclick="banLeaderboard(decodeURIComponent(\''+encodeURIComponent(m.acct||'')+'\'),decodeURIComponent(\''+encodeURIComponent(m.name||'طالب')+'\'),this)">شيل الغشاش</button>'
+   +'<button class="alt" onclick="resetLeaderboard(decodeURIComponent(\''+encodeURIComponent(m.acct||'')+'\'),decodeURIComponent(\''+encodeURIComponent(m.name||'طالب')+'\'),false,this)">رجّعه للصفر</button>'
    +(lbBindings[m.acct]?'<button class="alt" onclick="unbindLeaderboardDevice(decodeURIComponent(\''+encodeURIComponent(m.acct||'')+'\'),decodeURIComponent(\''+encodeURIComponent(m.name||'طالب')+'\'),this)">فك ربط الجهاز</button>':'')
    +'</div></article>';
  }).join(''):'<div class="card">'+(lbConnected?'لسه مفيش حد في الصدارة.':'بيتصل بالصدارة…')+'</div>';
  const banned=lbBans.filter(x=>x.banned&&matchesQ(q,x.name));
  const bannedCards=banned.length?'<div class="card"><b>اتشالوا من الصدارة</b></div>'+banned.map(x=>
   '<article class="card"><div class="row"><b>'+esc(x.name||'طالب')+'</b><span class="sp"></span><span class="badge">مشال</span></div>'
-  +'<div class="muted">'+esc(when(x.updatedAt))+'</div>'
-  +'<div class="acts"><button class="alt" onclick="unbanLeaderboard(decodeURIComponent(\''+encodeURIComponent(x.acct)+'\'),decodeURIComponent(\''+encodeURIComponent(x.name||'طالب')+'\'),this)">رجّعه</button></div></article>'
+  +'<div class="muted">'+esc(when(x.updatedAt))+(x.resetAt?'<br>اتصفّر: '+esc(when(x.resetAt)):'')+'</div>'
+  +'<div class="acts"><button class="alt" onclick="unbanLeaderboard(decodeURIComponent(\''+encodeURIComponent(x.acct)+'\'),decodeURIComponent(\''+encodeURIComponent(x.name||'طالب')+'\'),this)">رجّعه</button>'
+  +'<button class="danger" onclick="resetLeaderboard(decodeURIComponent(\''+encodeURIComponent(x.acct)+'\'),decodeURIComponent(\''+encodeURIComponent(x.name||'طالب')+'\'),true,this)">رجّعه للصفر</button></div></article>'
  ).join(''):'';
  return head+cards+bannedCards;
 }
