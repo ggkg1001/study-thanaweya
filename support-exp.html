@@ -1,8 +1,34 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دعم قمة</title>
-<style>body{font-family:system-ui,sans-serif;background:#f4f2ff;color:#17142e;margin:0;padding:18px}main{max-width:850px;margin:auto}h1{margin:4px 0 14px}.card{background:#fff;border:1px solid #e3def7;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px rgba(60,40,160,.08)}button{border:0;border-radius:12px;padding:11px 16px;background:#4f46c8;color:#fff;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button.alt{background:#eeeaff;color:#342a7a}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9d2f5;border-radius:12px;padding:11px;font:inherit;margin:8px 0}textarea{min-height:82px;resize:vertical}.muted{color:#6d6785}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.badge{background:#fff1f2;color:#be123c;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}.badge.ok{background:#ecfdf5;color:#047857}.msg{white-space:pre-wrap;line-height:1.7;background:#f7f5ff;border-radius:12px;padding:11px;margin:9px 0}.reply{background:#eefcf5}.hidden{display:none}.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tabs button{flex:1 1 28%}.tabs button{flex:1;background:#eeeaff;color:#342a7a}.tabs button.on{background:#4f46c8;color:#fff}select{border:1.5px solid #d9d2f5;border-radius:12px;padding:10px;font:inherit;background:#fff}.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.acts button{padding:9px 12px}.danger{background:#be123c}.warnb{background:#d97706}#status{font-weight:800;margin:10px 0}#alert{display:none;background:#fff1f2;border:1.5px solid #fda4af;color:#881337;border-radius:12px;padding:11px 13px;margin:10px 0;font-weight:700;line-height:1.7;white-space:pre-wrap}#counts{margin:6px 0}.tplrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eeeaff}label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:700}label.chk input{width:auto;margin:0}</style></head>
-<body><main><h1>دعم قمة</h1><div id="status">جاري التحميل…</div><div id="alert" role="alert"></div>
-<section id="login" class="card"><p>اكتب كود التفعيل بتاعك.</p><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="كود التفعيل"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="دوّر بالاسم أو الكود أو نص المشكلة أو الحالة (مستني / اترد)" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">فعّل تنبيه المشاكل الجديدة</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="list"></div></section></main>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قمة — الإدارة</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#17102e;color:#241d45;margin:0;padding:0 14px 28px}main{max-width:820px;margin:auto}
+header{display:flex;align-items:center;gap:12px;padding:20px 4px 14px;color:#fff}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#2b1a5e,#3d2380);border:1.5px solid #f5c54255;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#f5c542;position:relative;flex:none}
+.logo:after{content:'';position:absolute;bottom:7px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom:9px solid #ff5c8a;border-top:0}
+header h1{margin:0;font-size:24px;color:#fff}header .sub{color:#c9bdf5;font-size:13px;margin-top:2px}
+.card{background:#fff;border:0;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+button{border:0;border-radius:12px;padding:11px 16px;background:#4f2fb8;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}button.alt{background:#efeaff;color:#3d2380}
+button.danger{background:#e11d48}button.warnb{background:#d97706}
+input,textarea,select{width:100%;box-sizing:border-box;border:1.5px solid #ddd4f7;border-radius:12px;padding:11px;font:inherit;margin:7px 0;background:#fff;color:#241d45}
+textarea{min-height:76px;resize:vertical}select{width:auto;margin:0}
+.muted{color:#7a7396;font-size:14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.badge{background:#ffe4ec;color:#be123c;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.badge.ok{background:#dcfce7;color:#15803d}
+.msg{white-space:pre-wrap;line-height:1.7;background:#f6f2ff;border-radius:12px;padding:11px;margin:9px 0}
+.msg.reply{background:#ecfdf5}.hidden{display:none!important}
+.tabs{display:flex;gap:7px;margin:4px 0 12px;flex-wrap:wrap}
+.tabs button{flex:1 1 21%;background:#2b1a5e;color:#d9cfff;padding:10px 6px;font-size:14px;border:1px solid #ffffff22}
+.tabs button.on{background:#f5c542;color:#2b1a5e}
+.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.acts button{padding:9px 12px}
+#status{font-weight:800;margin:8px 2px;color:#efeaff;min-height:22px}
+#alert{display:none;background:#fff1f2;color:#881337;border-radius:12px;padding:11px 13px;margin:10px 0;font-weight:700}
+#counts{margin:6px 2px;color:#c9bdf5}
+.tplrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #efeaff}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-weight:700}label.chk input{width:auto;margin:0}
+#login{max-width:420px;margin:26px auto;text-align:center}
+#login .logo{margin:0 auto 10px;width:64px;height:64px;font-size:38px}</style></head>
+<body><main><header><div class="logo">ق</div><div><h1>قمة</h1><div class="sub">الإدارة</div></div></header><div id="status"></div><div id="alert" role="alert"></div>
+<section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="problems" class="on">المشاكل</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="stats">إحصائيات</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button></div><div class="row"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div class="row"><button id="notifyBtn" class="alt">تنبيه المشاكل</button><span id="notifyState" class="muted"></span></div><div id="counts" class="muted"></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
@@ -25,20 +51,21 @@ function fail(e,context){
  console.error(e);const c=(e&&e.code)||'';
  const isLogin=(context||'').includes('الدخول');
  const msg=
-  c==='replies-full'?'وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد رقم 51. لو الطالب محتاج يكمل يفتح تذكرة جديدة.':
-  c==='PERMISSION_DENIED'||c==='permission-denied'?(isLogin?'الكود غلط، أو قواعد الأمان لسه ما اتنشرتش في Firebase، أو صاحب الدعم متسجل بحساب تاني.':'القواعد رفضت العملية (PERMISSION_DENIED). الأسباب المحتملة: وصلت لحد مسموح (زي 50 رد على التذكرة)، أو قواعد v65 لسه ما اتنشرتش، أو جلستك مش صاحب الدعم. حدّث الصفحة وشوف الحالة قبل ما تعيد المحاولة.'):
-  c==='RESOURCE_EXHAUSTED'?'حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED). استنى لبكرة، وقلّل التحديث اليدوي.':
-  c==='UNAUTHENTICATED'?'جلستك انتهت. اخرج وادخل بالكود تاني.':
-  c==='FAILED_PRECONDITION'?'المستند اتعدّل أثناء ما كنت بتبعت. حدّث الصفحة وجرّب تاني.':
-  c==='INVALID_ARGUMENT'?'البيانات اللي اتبعتت مش مطابقة لشكل القواعد (INVALID_ARGUMENT). حدّث الصفحة وجرّب تاني.':
-  c==='TOO_MANY_ATTEMPTS_TRY_LATER'?'محاولات كتير. استنى شوية وجرّب تاني.':
+  c==='replies-full'?'وصلت لحد 50 رد.':
+  c==='rules-not-published'?'القواعد الجديدة مش منشورة في Firebase.':
+  c==='PERMISSION_DENIED'||c==='permission-denied'?(isLogin?'الكود غلط.':'اترفضت العملية. حدّث الصفحة وجرّب تاني.'):
+  c==='RESOURCE_EXHAUSTED'?'حصّة Firebase خلصت النهاردة.':
+  c==='UNAUTHENTICATED'?'جلستك انتهت. ادخل تاني.':
+  c==='FAILED_PRECONDITION'?'اتعدّلت أثناء الإرسال. حدّث وجرّب تاني.':
+  c==='INVALID_ARGUMENT'?'البيانات مش مطابقة. حدّث وجرّب تاني.':
+  c==='TOO_MANY_ATTEMPTS_TRY_LATER'?'محاولات كتير. استنى شوية.':
   c==='network'?'النت بيقطع. جرّب تاني.':
-  c==='notfound'?'التذكرة دي مش موجودة دلوقتي، حدّث الصفحة وجرّب تاني.':
-  c==='duplicate-ticket'?'فيه أكتر من تذكرة بنفس الكود والتوقيت، الرد مبعتش عشان ميروحش لغلط.':
-  c==='assistant-stopped'?'حساب المساعد ده موقوف أو اتشال من محمد، فالدخول اترفض.':
-  'حصلت مشكلة'+(c?' ('+c+')':'')+'، جرّب تاني.';
+  c==='notfound'?'مش موجودة دلوقتي. حدّث الصفحة.':
+  c==='duplicate-ticket'?'تذكرة مكررة، الرد ما اتبعتش.':
+  c==='assistant-stopped'?'الحساب موقوف.':
+  'حصلت مشكلة'+(c?' ('+c+')':'')+'. جرّب تاني.';
  $('status').textContent=msg;
- showAlert((context?context+': ':'')+msg+'\nاللي كان ظاهر قدامك لسه موجود ومتمسحش. ('+new Date().toLocaleTimeString('ar-EG')+')','action');
+ showAlert(msg,'action');
 }
 async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -117,7 +144,7 @@ function enc(v){
 async function enter(){
  if(entering)return;
  const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
- if(!code){$('status').textContent='اكتب كود التفعيل الأول.';return}
+ if(!code){$('status').textContent='اكتب الكود.';return}
  entering=true;$('enter').disabled=true;$('status').textContent='جاري الدخول…';clearAlert();
  try{
   /* كود المساعد الأول: حسابه معمول مسبقًا من محمد، فتسجيل دخول بس
@@ -161,7 +188,7 @@ async function openApp(){
   role='owner';myName='';myPerms=null;
  }
  applyRoleUI();
- show('app');$('status').textContent=role==='assistant'?('أهلًا بيك يا '+myName+' في دعم قمة'):'أهلًا بيك في دعم قمة';$('list').innerHTML='<div class="card">جاري تحميل رسايل الدعم…</div>';
+ show('app');$('status').textContent=role==='assistant'?('أهلًا يا '+myName):'أهلًا بيك';$('list').innerHTML='<div class="card">جاري التحميل…</div>';
  await listen('all');lastAuto=Date.now();
  if(poll)clearInterval(poll);poll=setInterval(autoRefresh,30000);
 }
@@ -229,12 +256,10 @@ async function listen(scope){
   else errors.push(label+' ('+((r.reason&&r.reason.code)||'خطأ')+')');
  });
  render();
- $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')+
-  ' · المشاكل: '+rows.length+' · البلاغات: '+reports.length+' · سجلات التقييد: '+mods.length+
-  ' · تحديث تلقائي كل دقيقتين للتبويب المفتوح وبيقف والصفحة مخفية، ودوس «تحديث» للكل';
+ $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');
  if(errors.length){
-  showAlert('التحديث ما كملش في: '+errors.join('، ')+'.\nاللي ظاهر دلوقتي هو آخر نسخة وصلت، ومفيش حاجة اتمسحت. دوس تحديث تاني.','listen');
-  $('status').textContent='فيه جزء ما اتحدّثش، شوف التنبيه اللي فوق.';
+  showAlert('ما اتحدّثش: '+errors.join('، ')+'.','listen');
+  $('status').textContent='فيه جزء ما اتحدّثش.';
  }else clearAlert('listen');
 }
 async function patchDoc(path,fields){
@@ -251,7 +276,7 @@ window.actMod=async(uid,name,act)=>{
  let partial='';
  try{
   clearAlert();
-  if(act==='warn'){const t=prompt('اكتب التحذير اللي هيوصل للطالب في الإشعارات:');if(!t)return;await warnUser(uid,t);$('status').textContent='التحذير وصل للطالب في إشعاراته.'}
+  if(act==='warn'){const t=prompt('اكتب التحذير:');if(!t)return;await warnUser(uid,t);$('status').textContent='التحذير اتبعت.'}
   else if(act==='free'){await setMod(uid,name,'free',0,'');$('status').textContent='اتشال التقييد.'}
   else if(act==='ban'||act==='60'||act==='1440'||act==='10080'){
    const mins=act==='ban'?0:+act;
@@ -260,10 +285,10 @@ window.actMod=async(uid,name,act)=>{
    else await setMod(uid,name,'restricted',Date.now()+mins*60000,'manual');
    /* التقييد اتطبق خلاص؛ لو الإشعار فشل نقول كده بالظبط من غير ما نوهم إنه ما اتطبقش */
    try{
-    await warnUser(uid,act==='ban'?'اتحظرت من شات الورك سبيس.':'اتقيدت من شات الورك سبيس لحد '+new Date(Date.now()+mins*60000).toLocaleString('ar-EG')+'.');
-    $('status').textContent=act==='ban'?'اتحظر من الشات ووصل له إشعار.':'اتقيد ووصل له إشعار.';
+    await warnUser(uid,act==='ban'?'اتحظرت من الشات.':'اتقيدت من الشات لحد '+new Date(Date.now()+mins*60000).toLocaleString('ar-EG')+'.');
+    $('status').textContent=act==='ban'?'اتحظر.':'اتقيد.';
    }catch(e){
-    partial='التقييد اتطبق، لكن إشعار الطالب فشل ('+((e&&e.code)||'خطأ')+'). متدوسش تقييد تاني؛ ابعت التحذير من زرار «ابعت تحذير» لو عايز.';
+    partial='التقييد اتطبق، الإشعار ما وصلش.';
    }
   }
   await listen('moderation');
@@ -279,7 +304,7 @@ function modActs(uid,name){
 $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 $('retry').onclick=()=>location.reload();
-$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت. اكتب الكود عشان تدخل تاني.'};
+$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
 $('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
 $('search').oninput=render;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
@@ -317,7 +342,7 @@ window.applyTemplate=(sel,i)=>{
  const r=window._data&&window._data[i];if(!r)return;
  const ta=$('reply-'+i);if(!ta)return;
  const text=t.text.split('{الاسم}').join(r.name||'طالب');
- if(ta.value.trim()&&ta.value.trim()!==text&&!confirm('خانة الرد فيها كلام مكتوب. نستبدله بالرد الجاهز؟'))return;
+ if(ta.value.trim()&&ta.value.trim()!==text&&!confirm('نستبدل الرد المكتوب؟'))return;
  ta.value=text;drafts[ticketKey(r)]=text;ta.focus();
 };
 window.addTemplate=()=>{
@@ -335,10 +360,10 @@ window.delTemplate=idx=>{
 function renderTemplatesManager(){
  const arr=loadTemplates();
  return '<div class="card"><b>الردود الجاهزة</b>'
-  +'<div class="muted" style="margin:6px 0">اختار رد جاهز من القائمة اللي تحت كل مشكلة فيتملى في خانة الرد وتقدر تعدّله قبل الإرسال. اكتب {الاسم} في النص وهيتبدل باسم الطالب. القوالب محفوظة على الجهاز ده بس.</div>'
-  +(arr.length?arr.map((t,i)=>'<div class="tplrow"><b>'+esc(t.title)+'</b><span class="muted" style="flex:1">'+esc(t.text.slice(0,80))+(t.text.length>80?'…':'')+'</span><button class="alt" onclick="delTemplate('+i+')">مسح</button></div>').join(''):'<div class="muted">مفيش ردود جاهزة دلوقتي، ضيف واحد تحت.</div>')
-  +'<input id="tpl-title" maxlength="60" placeholder="عنوان الرد الجاهز" value="'+esc(tplTitle)+'">'
-  +'<textarea id="tpl-text" maxlength="1500" placeholder="نص الرد الجاهز — مثال: أهلًا {الاسم}، …">'+esc(tplText)+'</textarea>'
+  +'<div class="muted" style="margin:6px 0">{الاسم} بيتبدل باسم الطالب.</div>'
+  +(arr.length?arr.map((t,i)=>'<div class="tplrow"><b>'+esc(t.title)+'</b><span class="muted" style="flex:1">'+esc(t.text.slice(0,80))+(t.text.length>80?'…':'')+'</span><button class="alt" onclick="delTemplate('+i+')">مسح</button></div>').join(''):'')
+  +'<input id="tpl-title" maxlength="60" placeholder="العنوان" value="'+esc(tplTitle)+'">'
+  +'<textarea id="tpl-text" maxlength="1500" placeholder="نص الرد">'+esc(tplText)+'</textarea>'
   +'<button class="alt" onclick="addTemplate()">ضيف رد جاهز</button></div>';
 }
 
@@ -351,8 +376,8 @@ let notifyEnabled=false,knownTickets=null,audioCtx=null,titleTimer=null;
 const ORIG_TITLE=document.title;
 function notifyUI(){
  const b=$('notifyBtn');if(!b)return;
- b.textContent=notifyEnabled?'تنبيه المشاكل الجديدة: شغال (دوس للإيقاف)':'فعّل تنبيه المشاكل الجديدة';
- $('notifyState').textContent=notifyEnabled?'هيوصلك إشعار وصوت وعنوان بيومض لما تيجي مشكلة جديدة والصفحة مفتوحة.':'';
+ b.textContent=notifyEnabled?'التنبيه: شغال':'التنبيه: مقفول';
+ $('notifyState').textContent=notifyEnabled?'التنبيه شغال.':'';
 }
 function beep(){
  try{
@@ -399,7 +424,7 @@ async function toggleNotify(){
   try{await Notification.requestPermission()}catch(_){}
  }
  if(typeof Notification!=='undefined'&&Notification.permission==='denied'){
-  $('notifyState').textContent='المتصفح رافض الإشعارات للصفحة دي. فعّلها من إعدادات الموقع في المتصفح، ولحد ما تعمل كده التنبيه هيبقى صوت وعنوان بيومض بس.';
+  $('notifyState').textContent='المتصفح رافض الإشعارات.';
  }
  notifyEnabled=true;
  try{localStorage.setItem('qimmaSupportNotify','1')}catch(_){}
@@ -424,7 +449,7 @@ notifyUI();
    إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
    الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
    يقدر يسبقه وينشئه بكلمة سر تانية. */
-const PERM_LABELS={problems:'المشاكل والرد عليها',reports:'البلاغات',moderation:'التقييد والتحذير'};
+const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد'};
 async function assistantCreds(code){
  const codeHash=await sha256Hex(code);
  return {codeHash,
@@ -471,11 +496,15 @@ window.createAssistant=async btn=>{
  const perms={problems:$('asst-p-problems').checked,reports:$('asst-p-reports').checked,moderation:$('asst-p-moderation').checked};
  asstName=name;asstCode=code;
  if(!name){$('status').textContent='اكتب اسم المساعد الأول.';return}
- if(code.length<8){$('status').textContent='كود المساعد لازم يكون 8 حروف/أرقام على الأقل، وكل مساعد بكود مختلف.';return}
- if(!perms.problems&&!perms.reports&&!perms.moderation){$('status').textContent='اختار صلاحية واحدة على الأقل للمساعد.';return}
+ if(code.length<8){$('status').textContent='الكود 8 حروف على الأقل.';return}
+ if(!perms.problems&&!perms.reports&&!perms.moderation){$('status').textContent='اختار صلاحية واحدة على الأقل.';return}
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{
   clearAlert();
+  /* فحص سريع: قراءة المساعدين للمالك بس. لو اترفضت يبقى القواعد
+     الجديدة مش منشورة، ونقول كده بدل خطأ عام. */
+  try{await listAll('expAssistants')}
+  catch(e){if(e&&(e.code==='PERMISSION_DENIED'||e.code==='permission-denied'))throw {code:'rules-not-published'};throw e}
   const {codeHash,email,password}=await assistantCreds(code);
   const authUrl=a=>'https://identitytoolkit.googleapis.com/v1/accounts:'+a+'?key='+API_KEY;
   const body=JSON.stringify({email,password,returnSecureToken:true});
@@ -487,21 +516,27 @@ window.createAssistant=async btn=>{
    d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body});
    if(assistants.some(a=>a.uid===d.localId))throw {code:'assistant-duplicate'};
   }
-  await patchDoc('/expAssistants/'+encodeURIComponent(d.localId),
-   {name:name.slice(0,60),codeId:codeHash.slice(0,32),uid:d.localId,perms,active:true,createdAt:Date.now(),updatedAt:Date.now()});
+  const fields={name:name.slice(0,60),codeId:codeHash.slice(0,32),uid:d.localId,perms,active:true,createdAt:Date.now(),updatedAt:Date.now()};
+  try{
+   await fs('/expAssistants?documentId='+encodeURIComponent(d.localId),
+    {method:'POST',body:JSON.stringify({fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,enc(v)]))})});
+  }catch(e){
+   if(e&&e.code==='ALREADY_EXISTS')throw {code:'assistant-duplicate'};
+   throw e;
+  }
   asstName='';asstCode='';
-  $('status').textContent='المساعد «'+name+'» اتعمل. ابعتله الكود في مكان خاص، وهو يدخل بيه من نفس الصفحة دي.';
+  $('status').textContent='اتضاف «'+name+'». ابعتله الكود.';
   await listen('expAssistants');
  }catch(e){
-  if(e&&e.code==='assistant-duplicate'){$('status').textContent='الكود ده مستخدم لمساعد موجود أصلًا. اختار كود مختلف لكل مساعد.';render()}
+  if(e&&e.code==='assistant-duplicate'){$('status').textContent='الكود مستخدم قبل كده.';render()}
   else fail(e,'إضافة المساعد ما كملتش');
- }finally{if(btn){btn.disabled=false;btn.textContent='ضيف المساعد'}}
+ }finally{if(btn){btn.disabled=false;btn.textContent='إضافة'}}
 };
 window.toggleAssistant=async(uid,active)=>{
  try{
   clearAlert();
   await patchDoc('/expAssistants/'+encodeURIComponent(uid),{active,updatedAt:Date.now()});
-  $('status').textContent=active?'المساعد اتفعّل تاني.':'المساعد اتوقف. الإيقاف بيبقى فعلي من السيرفر بعد نشر القواعد المقترحة، وبيتطبق عليه هو بس من غير ما يأثر على باقي المساعدين.';
+  $('status').textContent=active?'اتفعّل.':'اتوقف.';
   await listen('expAssistants');
  }catch(e){fail(e,'تغيير حالة المساعد ما كملش')}
 };
@@ -512,7 +547,7 @@ window.setAssistantPerm=async(uid,perm,on)=>{
   clearAlert();
   await patchDoc('/expAssistants/'+encodeURIComponent(uid),{perms,updatedAt:Date.now()});
   a.perms=perms;
-  $('status').textContent='صلاحيات «'+(a.name||'المساعد')+'» اتعدلت.';
+  $('status').textContent='الصلاحيات اتعدلت.';
  }catch(e){fail(e,'تعديل الصلاحيات ما كملش');render()}
 };
 window.deleteAssistant=async(uid,name)=>{
@@ -520,20 +555,18 @@ window.deleteAssistant=async(uid,name)=>{
  try{
   clearAlert();
   await fs('/expAssistants/'+encodeURIComponent(uid),{method:'DELETE'});
-  $('status').textContent='المساعد اتمسح.';
+  $('status').textContent='اتمسح.';
   await listen('expAssistants');
  }catch(e){fail(e,'مسح المساعد ما كملش')}
 };
 function renderAssistants(){
- const head='<div class="card"><b>المساعدين</b>'
-  +'<div class="muted" style="margin:6px 0">كل مساعد بكوده وصلاحياته لوحده، وتقدر توقف أي واحد من غير ما يأثر على الباقيين. المساعد يشوف ويرد بس حسب صلاحياته، ومش بيشوف إحصائيات ولا يبعت إشعار عام ولا يوافق على مدرسين ولا يدير مساعدين — دول ليك انت بس. '
-  +'بصراحة: إخفاء التبويبات هنا شكلي، والحماية الحقيقية والإيقاف الفعلي بييجوا من قواعد Firestore المقترحة (ملف exp-support-rules-addition.txt) بعد ما تنشرها؛ لحد ما تتنشر، المساعد هيدخل بالكود بس قراءة المشاكل هتترفض لأن القواعد الحالية للمالك بس.</div>'
+ const head='<div class="card"><b>مساعد جديد</b>'
   +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
-  +'<input id="asst-code" placeholder="كود المساعد (8 حروف/أرقام على الأقل، مختلف لكل مساعد)" value="'+esc(asstCode)+'">'
+  +'<input id="asst-code" placeholder="الكود (8+ حروف)" value="'+esc(asstCode)+'">'
   +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+(k==='problems'?' checked':'')+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
-  +'<div class="acts"><button onclick="createAssistant(this)">ضيف المساعد</button></div></div>';
- if(!loaded.expAssistants)return head+'<div class="card">المساعدين لسه ما اتحمّلوش، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد المساعدين لسه ما اتنشرتش.</div>';
- if(!assistants.length)return head+'<div class="card">مفيش مساعدين لسه. ضيف أول مساعد من فوق.</div>';
+  +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button></div></div>';
+ if(!loaded.expAssistants)return head+'<div class="card">دوس تحديث.</div>';
+ if(!assistants.length)return head+'<div class="card">مفيش مساعدين.</div>';
  return head+assistants.map(a=>{
   const perms={problems:false,reports:false,moderation:false,...(a.perms||{})};
   return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
@@ -542,7 +575,7 @@ function renderAssistants(){
    +'<div class="row" style="margin:8px 0">'+Object.keys(PERM_LABELS).map(k=>
      '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
    +'<div class="acts"><button class="'+(a.active?'warnb':'')+'" onclick="toggleAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),'+(!a.active)+')">'+(a.active?'وقف المساعد ده':'فعّل المساعد ده')+'</button>'
-   +'<button class="danger" onclick="deleteAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">مسح خالص</button></div></article>';
+   +'<button class="danger" onclick="deleteAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),decodeURIComponent(\''+encodeURIComponent(a.name||'مساعد')+'\'))">مسح</button></div></article>';
  }).join('');
 }
 
@@ -556,16 +589,16 @@ window.setTeacherStatus=async(id,status,name)=>{
  try{
   clearAlert();
   await patchDoc('/expTeachers/'+encodeURIComponent(id),{status,updatedAt:Date.now()});
-  $('status').textContent=status==='approved'?('تمت الموافقة على «'+name+'»، وهيظهر للطلبة في البرنامج.'):
-   status==='rejected'?('اترفض «'+name+'».'):('اتوقف «'+name+'» ومش هيظهر للطلبة.');
+  $('status').textContent=status==='approved'?('اتقبل «'+name+'».'):
+   status==='rejected'?('اترفض «'+name+'».'):('اتوقف «'+name+'».');
   await listen('expTeachers');
  }catch(e){fail(e,'تغيير حالة المدرس ما كملش')}
 };
 function renderTeachers(q){
- if(!loaded.expTeachers)return '<div class="card">المدرسين لسه ما اتحمّلوش، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد المدرسين لسه ما اتنشرتش.</div>';
+ if(!loaded.expTeachers)return '<div class="card">دوس تحديث.</div>';
  const data=teachers.filter(t=>matchesQ(q,t.name,t.subject,t.status,
    t.status==='pending'?'مستني موافقة جديد':t.status==='approved'?'موافق عليه':'مرفوض موقوف'));
- if(!data.length)return '<div class="card">'+(teachers.length?'مفيش مدرس مطابق للبحث.':'مفيش مدرسين سجلوا لسه. أول ما مدرس يسجل من البرنامج التجريبي هيظهر هنا مستني موافقتك.')+'</div>';
+ if(!data.length)return '<div class="card">'+(teachers.length?'مفيش نتائج.':'مفيش مدرسين.')+'</div>';
  const badge=t=>t.status==='pending'?'<span class="badge">مستني موافقة</span>':
   t.status==='approved'?'<span class="badge ok">موافق عليه</span>':
   '<span class="badge">'+(t.status==='suspended'?'موقوف':'مرفوض')+'</span>';
@@ -611,19 +644,19 @@ async function loadStats(){
  }finally{statsLoading=false;if(tab==='stats')render()}
 }
 function renderStats(){
- if(statsLoading&&!statsData)return '<div class="card">جاري تحميل الإحصائيات…</div>';
- if(!statsData)return '<div class="card">دوس تحديث عشان تحمل الإحصائيات.</div>';
+ if(statsLoading&&!statsData)return '<div class="card">جاري التحميل…</div>';
+ if(!statsData)return '<div class="card">دوس تحديث.</div>';
  if(statsData.error){
-  if(statsData.error==='PERMISSION_DENIED')return '<div class="card">الإحصائيات مش متاحة: القواعد رفضت القراءة (PERMISSION_DENIED). غالبًا قواعد v65 لسه ما اتنشرتش في Firebase، أو جلستك مش صاحب الدعم. انشر القواعد ودوس تحديث.</div>';
-  if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED)، فالإحصائيات مش هتتحمل دلوقتي. جرّب بكرة.</div>';
-  return '<div class="card">الإحصائيات ما اتحمّلتش ('+esc(statsData.error)+'). دوس تحديث وجرّب تاني.</div>';
+  if(statsData.error==='PERMISSION_DENIED')return '<div class="card">القواعد الجديدة مش منشورة.</div>';
+  if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase خلصت النهاردة.</div>';
+  return '<div class="card">ما اتحمّلتش. دوس تحديث.</div>';
  }
  const c=statsData.counts,today=c[c.length-1].count,week=c.reduce((a,x)=>a+x.count,0);
  const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #eeeaff"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
- return '<div class="card"><div class="row"><b>أجهزة نشطة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
-  +'<div class="row"><span>مجموع آخر 7 أيام (جهاز-يوم)</span><span class="sp"></span><b>'+week+'</b></div>'
-  + '<div class="row"><span>مستندات users (طلبة عملوا مستند، مش كل حسابات جوجل)</span><span class="sp"></span><b>'+(userCount==null?'لسه ما اتحمّلش':userCount)+'</b></div>'
-  +'<div class="muted" style="margin-top:8px">العدّ تجميعي من بصمات مموّهة بتتغير كل يوم، من غير أسماء أو إيميلات، ومش بيظهر للطلبة، وبيتحسب باستعلام تجميعي من غير قراءة كل بصمة. آخر تحميل '+esc(statsData.at.toLocaleTimeString('ar-EG'))+'</div></div>'
+ return '<div class="card"><div class="row"><b>أجهزة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
+  +'<div class="row"><span>آخر 7 أيام</span><span class="sp"></span><b>'+week+'</b></div>'
+  + '<div class="row"><span>الطلبة المسجلين</span><span class="sp"></span><b>'+(userCount==null?'—':userCount)+'</b></div>'
+  +'</div>'
   +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
 }
 /* إشعار عام (تجريبي، النسخة دي غير منشورة): بيكتب مستند في
@@ -631,21 +664,21 @@ function renderStats(){
    بيبعته لموضوع qimma_all_exp في أقرب تشغيل (كل 5 دقائق)
    وبعدين يعلّمه sentAt. الصفحة نفسها ما بتبعتش إشعارات. */
 function renderBroadcast(){
- return '<div class="card"><b>إشعار عام لكل الطلبة</b>'
-  +'<div class="muted" style="margin:6px 0">نسخة تجريبية غير منشورة. الإشعار بيتبعت تلقائيًا خلال 5 دقائق لو مرسِل FCM مفعّل، وبيوصل للطلبة المشتركين في إشعارات قمة التجريبي.</div>'
-  +'<input id="bc-title" maxlength="120" placeholder="عنوان الإشعار" value="'+esc(bcTitle)+'">'
-  +'<textarea id="bc-body" maxlength="1000" placeholder="نص الإشعار">'+esc(bcBody)+'</textarea>'
-  +'<button id="bc-send" '+(bcSending?'disabled':'')+' onclick="sendBroadcast(this)">'+(bcSending?'بيتسجل…':'ابعت الإشعار')+'</button></div>'
+ return '<div class="card"><b>إشعار عام</b>'
+  
+  +'<input id="bc-title" maxlength="120" placeholder="العنوان" value="'+esc(bcTitle)+'">'
+  +'<textarea id="bc-body" maxlength="1000" placeholder="النص">'+esc(bcBody)+'</textarea>'
+  +'<button id="bc-send" '+(bcSending?'disabled':'')+' onclick="sendBroadcast(this)">'+(bcSending?'بيتسجل…':'إرسال')+'</button></div>'
   +(loaded.expBroadcasts&&broadcasts.length
-    ?'<div class="card"><b>آخر إشعارات عامة</b>'+broadcasts.slice(0,10).map(b=>
+    ?'<div class="card"><b>آخر إشعارات</b>'+broadcasts.slice(0,10).map(b=>
       '<div class="tplrow"><b>'+esc(b.title||'')+'</b><span class="muted" style="flex:1">'+esc(String(b.body||'').slice(0,80))+'</span>'
-      +'<span class="badge '+(b.sentAt?'ok':'')+'">'+(b.sentAt?'اتبعت '+esc(when(b.sentAt)):'مستني الإرسال')+'</span></div>').join('')+'</div>'
+      +'<span class="badge '+(b.sentAt?'ok':'')+'">'+(b.sentAt?'اتبعت '+esc(when(b.sentAt)):'مستني')+'</span></div>').join('')+'</div>'
     :'');
 }
 window.sendBroadcast=async btn=>{
  const title=($('bc-title').value||'').trim(),body=($('bc-body').value||'').trim();
  bcTitle=title;bcBody=body;
- if(!title||!body){$('status').textContent='اكتب عنوان ونص الإشعار الأول.';return}
+ if(!title||!body){$('status').textContent='اكتب العنوان والنص.';return}
  if(bcSending)return;
  if(!confirm('تبعت الإشعار ده لكل الطلبة؟\n\n'+title+'\n'+body))return;
  bcSending=true;if(btn){btn.disabled=true;btn.textContent='بيتسجل…'}
@@ -653,7 +686,7 @@ window.sendBroadcast=async btn=>{
   clearAlert();
   await fs('/expBroadcasts',{method:'POST',body:JSON.stringify({fields:{title:enc(title),body:enc(body),createdAt:enc(Date.now())}})});
   bcTitle='';bcBody='';
-  $('status').textContent='الإشعار اتسجل، وهيتبعت في أقرب تشغيل لمرسِل FCM (لحد 5 دقائق).';
+  $('status').textContent='الإشعار اتسجل وهيتبعت خلال 5 دقائق.';
   await listen('expBroadcasts');
  }catch(e){
   /* النص اللي كتبته لسه في المسودة ومضاعش */
@@ -698,7 +731,7 @@ window.setTesterActive=async(hash,active,btn)=>{
   const fields={name:row.name,hash,active,updatedAt:Date.now()};
   if(!row.registered)fields.createdAt=Date.now();
   await patchDoc('/expTesters/'+encodeURIComponent(hash),fields);
-  $('status').textContent=active?('اتفعّل كود '+row.name+'.'):('اتوقف كود '+row.name+'، والبرنامج هيقفل عنده أول ما يفتح وهو متصل بالنت (بعد نشر القواعد).');
+  $('status').textContent=active?('اتفعّل كود '+row.name+'.'):('اتوقف كود '+row.name+'.');
   await listen('expTesters');
  }catch(e){fail(e,'تغيير حالة المختبر ما كملش');render()}
 };
@@ -710,7 +743,7 @@ window.addTester=async btn=>{
   const alpha='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const buf=new Uint8Array(20);crypto.getRandomValues(buf);
   const raw=[...buf].map(b=>alpha[b%alpha.length]).join('');
   code='QEXP-'+[0,5,10,15].map(i=>raw.slice(i,i+5)).join('-');
- }else if(code.length<12){$('status').textContent='الكود قصير، خليه 12 حرف/رقم على الأقل أو سيبه فاضي وأنا أولّد كود قوي.';return}
+ }else if(code.length<12){$('status').textContent='الكود 12 حرف على الأقل، أو سيبه فاضي.';return}
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{
   clearAlert();
@@ -719,32 +752,28 @@ window.addTester=async btn=>{
   await patchDoc('/expTesters/'+encodeURIComponent(hash),
    {name:name.slice(0,60),hash,active:true,createdAt:Date.now(),updatedAt:Date.now()});
   testerName='';testerCode='';lastTesterCode=code;
-  $('status').textContent='اتضاف المختبر '+name+'. ابعتله الكود اللي ظاهر تحت في مكان خاص، هو ده مفتاحه وما يشاركوش مع حد.';
+  $('status').textContent='اتضاف '+name+'. ابعتله الكود.';
   await listen('expTesters');
  }catch(e){
-  if(e&&e.code==='tester-duplicate'){$('status').textContent='الكود ده مستخدم لمختبر موجود أصلًا. اختار كود مختلف لكل مختبر.';render()}
+  if(e&&e.code==='tester-duplicate'){$('status').textContent='الكود مستخدم قبل كده.';render()}
   else fail(e,'إضافة المختبر ما كملتش');
- }finally{if(btn){btn.disabled=false;btn.textContent='ضيف المختبر'}}
+ }finally{if(btn){btn.disabled=false;btn.textContent='إضافة'}}
 };
 function renderTesters(){
- const head='<div class="card"><b>مختبرين النسخة التجريبية</b>'
-  +'<div class="muted" style="margin:6px 0">كل مختبر له كود خاص بيه، والميزات التجريبية ما بتفتحش غير بيه مرة واحدة على الجهاز. إيقاف كود بيقفل التجريبي عند صاحبه بس من غير ما يأثر على الباقيين. '
-  +'بصراحة: الإيقاف الفعلي محتاج نشر قواعد Firestore المقترحة (expTesters في ملف exp-support-rules-addition.txt)؛ لحد ما تتنشر، الكتابة هنا هتترفض والأكواد المدمجة هتفضل شغالة. وبعد النشر، القفل بيتنفذ أول ما البرنامج يفتح وهو متصل بالنت.</div>'
+ const head='<div class="card"><b>مختبر جديد</b>'
   +'<input id="tester-name" maxlength="60" placeholder="اسم المختبر" value="'+esc(testerName)+'">'
-  +'<input id="tester-code" placeholder="كود المختبر (سيبه فاضي وأنا أولّد كود قوي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
-  +'<div class="acts"><button onclick="addTester(this)">ضيف المختبر</button></div>'
-  +(lastTesterCode?'<div class="msg">كود المختبر الجديد (انسخه وابعهوله في مكان خاص، مش هيظهر تاني بعد تحديث الصفحة):<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(lastTesterCode)+'</b></div>':'')
+  +'<input id="tester-code" placeholder="الكود (فاضي = توليد تلقائي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
+  +'<div class="acts"><button onclick="addTester(this)">إضافة</button></div>'
+  +(lastTesterCode?'<div class="msg">الكود الجديد:<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(lastTesterCode)+'</b></div>':'')
   +'</div>';
- if(!loaded.expTesters)return head+'<div class="card">المختبرين لسه ما اتحمّلوش من Firestore، دوس تحديث. لو ظهر PERMISSION_DENIED يبقى قواعد expTesters لسه ما اتنشرتش — المختبرين المدمجين تحت شغالين بالبصمة المدمجة لحد ما تتنشر.</div>'
+ if(!loaded.expTesters)return head+'<div class="card">دوس تحديث.</div>'
   +testerRows().map(t=>testerCard(t)).join('');
  return head+testerRows().map(t=>testerCard(t)).join('');
 }
 function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
   +'<span class="badge '+(t.active?'ok':'')+'">'+(t.active?'شغال':'موقوف')+'</span></div>'
-  +'<div class="muted">'+(t.builtin?'كود مدمج في البرنامج':'كود مضاف من هنا')
-  +(t.registered?' · متسجل في Firestore':' · لسه مش متسجل في Firestore (شغال بالبصمة المدمجة، وأول إيقاف/تفعيل من هنا بيسجّله)')
-  +(t.createdAt?' · اتعمل '+esc(when(t.createdAt)):'')+'</div>'
+  +''
   +'<div class="acts">'
   +(t.active
     ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
@@ -769,17 +798,17 @@ function render(){
   if(tab==='testers'){$('list').innerHTML=renderTesters();return}
  if(tab==='reports'){
   const data=reports.filter(r=>matchesQ(q,r.targetName,r.reporterName,r.messageText,r.status==='reviewed'?'اتراجع':'جديد'));
-  const reasonAr={insult:'شتيمة (مراقبة)',flirt:'حك وتعارف (مراقبة)',spam:'سبام (مراقبة)',offstudy:'كلام برا الدراسة (مراقبة)',manual:'بلاغ طالب'};
+  const reasonAr={insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'برا الدراسة',manual:'بلاغ طالب'};
   $('list').innerHTML=data.length?data.map(r=>`<article class="card"><div class="row"><b>${esc(r.targetName||'طالب')}</b><span class="muted">${esc(reasonAr[r.reason]||r.reason||'')}</span><span class="sp"></span><span class="badge ${r.status==='reviewed'?'ok':''}">${r.status==='reviewed'?'اتراجع':'جديد'}</span></div>
   <div class="muted">${esc(when(r.createdAt))} · بلّغ: ${esc(r.reporterName||'')} · ${r.room==='ALLSTUDENTS'?'شات كل الطلبة':'روم خاصة'}</div>
   <div class="msg">${esc(r.messageText||'')}</div>${(role==='owner'||(myPerms&&myPerms.moderation))?modActs(r.targetUid,r.targetName):''}
-  <div class="acts"><button class="alt" onclick="reviewReport(decodeURIComponent('${encodeURIComponent(r.id)}'))">تمت المراجعة</button></div></article>`).join(''):(loaded.reports?'<div class="card">مفيش بلاغات.</div>':'<div class="card">البلاغات لسه ما اتحمّلتش، دوس تحديث.</div>');
+  <div class="acts"><button class="alt" onclick="reviewReport(decodeURIComponent('${encodeURIComponent(r.id)}'))">تمت المراجعة</button></div></article>`).join(''):(loaded.reports?'<div class="card">مفيش بلاغات.</div>':'<div class="card">دوس تحديث.</div>');
   return;
  }
  if(tab==='restricted'){
   const data=activeMods.filter(m=>matchesQ(q,m.name,m.status==='banned'?'محظور':'متقيد',m.reason));
-  $('list').innerHTML=data.length?data.map(m=>`<article class="card"><div class="row"><b>${esc(m.name||'طالب')}</b><span class="sp"></span><span class="badge">${m.status==='banned'?'محظور خالص':'متقيد'}</span></div>
-  <div class="muted">${m.status==='banned'?'حظر دائم من الشات':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'كلام برا الدراسة',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
+  $('list').innerHTML=data.length?data.map(m=>`<article class="card"><div class="row"><b>${esc(m.name||'طالب')}</b><span class="sp"></span><span class="badge">${m.status==='banned'?'محظور':'متقيد'}</span></div>
+  <div class="muted">${m.status==='banned'?'حظر دائم':'لحد '+esc(when(m.until))} · السبب: ${esc({insult:'شتيمة',flirt:'حك وتعارف',spam:'سبام',offstudy:'كلام برا الدراسة',manual:'قرار الدعم'}[m.reason]||m.reason||'')}</div>
   ${modActs(m.uid,m.name)}</article>`).join(''):(loaded.moderation?'<div class="card">مفيش حد متقيد دلوقتي.</div>':'<div class="card">المقيدين لسه ما اتحمّلوش، دوس تحديث.</div>');
   return;
  }
@@ -799,7 +828,7 @@ function render(){
    .map(x=>`<div class="msg${x.cls}"><b>${x.who}:</b> ${esc(x.text)}${x.at?`<div class="muted">${esc(when(x.at))}</div>`:''}</div>`).join('')}
  ${(t.replies||[]).length>=50?'<div class="msg">وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد جديد. لو الطالب محتاج يكمل يفتح تذكرة جديدة.</div>':''}
  <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea>
- <div class="row"><select onchange="applyTemplate(this,${i})"><option value="">رد جاهز…</option>${tplOpts}</select><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></div></article>`}).join(''):(loaded.users?'<div class="card">'+(q?'مفيش مشكلة مطابقة للبحث.':'مفيش رسايل دعم لسه.')+'</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>'));
+ <div class="row"><select onchange="applyTemplate(this,${i})"><option value="">رد جاهز…</option>${tplOpts}</select><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></div></article>`}).join(''):(loaded.users?'<div class="card">'+(q?'مفيش نتائج.':'مفيش مشاكل.')+'</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>'));
  window._data=data}
 /* الرد بيتبعت بشرط نسخة المستند (currentDocument.updateTime):
    لو الطالب كتب حاجة بين القراءة والكتابة، الكتابة بتترفض وبنقرا
@@ -839,7 +868,7 @@ window.sendReply=async(i,btn)=>{
   if(!sent)throw lastErr||{code:'FAILED_PRECONDITION'};
   delete drafts[key];
   const ta=$('reply-'+i);if(ta)ta.value='';
-  $('status').textContent='الرد اتبعت وهيظهر للطالب في إشعارات التطبيق.';
+  $('status').textContent='الرد اتبعت.';
   await listen('users');
  }catch(e){
   drafts[key]=text; /* الرد اللي كتبته مبيضيعش */
@@ -861,6 +890,6 @@ window.sendReply=async(i,btn)=>{
    }
   }
  }
- show('login');$('status').textContent='اكتب كود التفعيل بتاعك.';
+ show('login');$('status').textContent='';
 })();
 </script></body></html>
