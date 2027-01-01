@@ -86,7 +86,7 @@
 
   /* teachers-shape2: صفحة المدرسين كروت مربعة بفلاتر (الشكل ٢ المعتمد) */
   body{background:radial-gradient(2px 2px at 12% 8%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 14%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 4%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(2px 2px at 28% 22%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 94% 38%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 5% 46%,rgba(255,255,255,.3) 50%,transparent 51%),linear-gradient(180deg,#341463 0%,#241243 42%,#1d0d3d 100%)}
-  #backBtn{padding:8px 18px;font-size:14px;margin-bottom:6px!important}
+  #backBtn{width:38px;height:38px;padding:0!important;margin-bottom:6px!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}#backBtn svg{width:20px;height:20px;display:block}
   #pageTitle{font-size:33px;font-weight:900}
   #pageSub{font-size:16px}
   #expNav{border-radius:99px!important;padding:6px!important;background:rgba(24,10,54,.72)!important}
@@ -131,7 +131,7 @@
 <script>try{var qv=JSON.parse(localStorage.getItem("qimmaExpTester")||"null");if(qv&&typeof qv.hash==="string"&&/^[0-9a-f]{64}$/.test(qv.hash))document.getElementById("qimmaExpLockOverlay").style.display="none";}catch(e){}</script>
 
 <div class="wrap">
-  <button id="backBtn" class="off" style="margin-bottom:12px">رجوع لقمة</button>
+  <button id="backBtn" class="off" type="button" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <h1 id="pageTitle">ميتنج ومدرسين <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
   <div class="sub" id="pageSub">ذاكر مع صحابك، وتابع مدرسينك</div>
 
