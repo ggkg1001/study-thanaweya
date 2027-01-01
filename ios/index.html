@@ -2493,11 +2493,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <select id="wsSubject" style="width:100%"></select>
           <label class="lab" id="wsLessonLabel">الدرس — من فهرس كتاب الامتحان 2027</label>
           <select id="wsLesson" style="width:100%"></select>
-          <div class="btnrow mt">
-            <button class="btn" id="wsStart" type="button">ابدأ المذاكرة</button>
-            <button class="btn ghost" id="wsStop" type="button" disabled>خلصت</button>
-          </div>
-          <p class="sub mt" id="wsHint">المذاكرة 50 دقيقة وبعدها 10 دقايق راحة إجباري، والتايمر بيعد وقت المذاكرة الصافي بس. وكل نص ساعة تقريبًا هيطلعلك سؤال مفاجئ في مادتك. لو خرجت من التطبيق أكتر من دقيقة العداد بيقف ووقت الخروج مبيتحسبش.</p>
+          <p class="sub mt" id="wsHint">العد بيشتغل لوحده مع المذاكرة الحقيقية في البرنامج، ومبيبدأش بمجرد فتح البرنامج.</p>
           <div class="stats mt" style="grid-template-columns:1fr 1fr">
             <div class="stat" style="box-shadow:none"><b id="wsMonthHours">0 ساعة</b><span>مذاكرة الشهر ده</span></div>
             <div class="stat" style="box-shadow:none"><b id="wsMonthPts">0</b><span>نقط الشهر ده</span></div>
@@ -2539,7 +2535,6 @@ label.lab output{background:#fde3ee;color:#c2185b}
         <button class="btn" id="wsBoardMonth" type="button">الشهر</button>
       </div>
       <div id="wsBoard"></div>
-      <button class="ws-start-big" id="wsStartBig" type="button">ابدأ المذاكرة</button>
     </section>
 
     <!-- Surprise question -->
@@ -10437,6 +10432,7 @@ W.monthBase=+W.monthBase||0; W.monthPts=+W.monthPts||0;
 if(typeof W.xpSeen!=="number")W.xpSeen=+state.xp||0; /* نقط الشهر من هنا ورايح، من أي مذاكرة في البرنامج */
 W.autoOff=!!W.autoOff;
 if(W.session&&W.session.monthKey!==monthKey()) W.session=null;
+if(W.session){var _cut=W.session.hiddenAt?W.session.hiddenAt+AWAY_GRACE_MS:(W.session.startedAt||now());var _sec=0;try{_sec=sessionSec(W.session,_cut)}catch(e){} if(_sec>0&&_sec<12*3600){W.monthBase+=_sec;W.weekBase+=_sec} W.session=null;}
 
 var members={}; /* uid -> payload */
 var sock=null, connected=false, connecting=false, reconnectTimer=null, pingTimer=null, heartbeatTimer=null, republishTimer=null;
@@ -11031,7 +11027,7 @@ function renderAll(){
   $("wsMyState").textContent=!sess?"جاهز تبدأ؟":sess.phase==="break"
     ?("راحة إجباري — فاضل "+fmt(Math.max(0,(sess.phaseEndsAt-at)/1000)).slice(3)+" والتايمر واقف")
     :("بتذاكر "+sess.subjectName+(sess.lessonTitle?" · "+sess.lessonTitle:"")+" — فاضل "+fmt(Math.max(0,(sess.phaseEndsAt-at)/1000)).slice(3)+" على الراحة");
-  $("wsStart").disabled=!!sess;$("wsStop").disabled=!sess;
+  if($("wsStart"))$("wsStart").disabled=!!sess;if($("wsStop"))$("wsStop").disabled=!sess;
   $("wsSubject").disabled=!!sess;$("wsLesson").disabled=!!sess;
   $("wsMonthHours").textContent=fmtHours(W.monthBase+sessionSec(sess,at));
   $("wsMonthPts").textContent=W.monthPts;
@@ -11151,9 +11147,6 @@ $("wsSubject").addEventListener("change",function(){W.subjectId=this.value;lesso
 $("wsLesson").addEventListener("change",function(){
   var parts=this.value.split("|");W.lessonUnit=parts[0]||"";W.lessonTitle=parts.slice(1).join("|");saveAppData();
 });
-$("wsStart").addEventListener("click",startSession);
-$("wsStartBig").addEventListener("click",function(){if(W.session)return;startSession()});
-$("wsStop").addEventListener("click",function(){finishSession("خلصت الجلسة، اتسجلت في شهرك")});
 $("wsQClose").addEventListener("click",function(){
   $("wsModal").hidden=true;qItem=null;qAnswered=false;renderAll();
 });
