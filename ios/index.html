@@ -10600,8 +10600,13 @@ function trackAppStudy(){
   }catch(e){}
   var solving=(view==="examq"||view==="quiz"||view==="review")&&t-lastInteractAt<5*60*1000;
   var taskDone=window.__lastTaskDoneAt&&t-window.__lastTaskDoneAt<2*60*1000;
+  /* أي مهمة مذاكرة في البرنامج عمومًا تبدأ العد: درس، أسئلة، امتحان،
+     كتب، منصات، بطاقات/مراجعة، تركيز، أدوات، مهام. بشرط تفاعل قريب
+     أو فيديو/منصة شغالة، عشان فتح البرنامج وخلاص ميعدش. */
+  var studyViews=["lesson","examq","exams","books","platforms","quiz","review","focus","tools","subject"];
+  var inStudyTask=studyViews.indexOf(view)>-1&&t-lastInteractAt<5*60*1000;
   var active=!document.hidden&&appForeground&&W.nameSource==="google"&&!!W.name&&
-    (!!W.session||lessonPlaying||solving||taskDone||platformOpen);
+    (!!W.session||lessonPlaying||solving||taskDone||platformOpen||inStudyTask);
   var was=appStudying;appStudying=active;
   if(active&&!W.session&&elapsed>0&&elapsed<120){
     /* الوقت بيزيد على قد اللي عدى فعلًا بس، وبسقف التيك الواحد */
