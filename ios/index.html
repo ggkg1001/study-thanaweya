@@ -1681,6 +1681,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
 .pw-center{position:absolute;inset:17%;border-radius:50%;background:var(--tp-bg);display:grid;place-content:center;text-align:center;padding:10px}
 .pw-center b{font-size:36px;font-weight:900;line-height:1.25;color:var(--tp-ink)}
 .pw-center span{color:var(--tp-muted);font-size:16px;font-weight:800}
+.pw-stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px}.pw-stepper button{width:46px;height:46px;border-radius:50%;border:1px solid var(--tp-line);background:var(--tp-card);color:var(--tp-ink);font-size:26px;font-weight:900;cursor:pointer}.pw-stepper b{font-size:20px;min-width:110px;text-align:center}
 .pw-chips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pw-chip{display:flex;align-items:center;gap:5px;background:var(--tp-card);border:1px solid var(--tp-line);
   border-radius:18px;padding:14px 10px;font-weight:900;font-size:13.5px;min-width:0}
@@ -1883,6 +1884,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
         </div>
         <div class="card plan-wheel-card">
           <div class="pw-head"><h2>ظبط خطتك</h2><p id="planSummary">علمي علوم · ٤ ساعات في اليوم</p></div>
+          <div class="pw-stepper"><button type="button" id="planHoursMinus" aria-label="ساعة أقل">−</button><b id="planStepperHours">٤ ساعات</b><button type="button" id="planHoursPlus" aria-label="ساعة زيادة">+</button></div>
           <div class="pw-wheel" id="planWheel"><div class="pw-center"><b id="planWheelHours">٤ ساعات</b><span id="planWheelMeta">كل يوم</span></div></div>
           <div class="pw-chips" id="planChips"></div>
           <div class="pw-controls">
@@ -4283,8 +4285,25 @@ function renderPlanWheel(){
     return (ia<0?99:ia) - (ib<0?99:ib);
   });
   var total = state.hours*60, n = Math.max(1, subs.length);
-  var base = Math.floor(total/n/5)*5, rem = total - base*n;
-  var mins = subs.map(function(_,i){ return base + (rem>=5 && i<rem/5 ? 5 : 0); });
+  /* التوزيع حسب الدروس الباقية في كل مادة، مش بالتساوي */
+  var weights = subs.map(function(x){
+    var left = Math.max(1, lessonCount(x) - doneCount(x));
+    return left;
+  });
+  var wsum = weights.reduce(function(a,b){return a+b;},0) || n;
+  var units = Math.round(total/5);
+  var raw = weights.map(function(w){ return units*w/wsum; });
+  var mins = raw.map(function(r){ return Math.max(1, Math.floor(r))*5; });
+  var diff = total - mins.reduce(function(a,b){return a+b;},0);
+  var orderIdx = raw.map(function(r,i){return [r-Math.floor(r),i];}).sort(function(a,b){return b[0]-a[0];});
+  var k=0;
+  while(diff>=5 && orderIdx.length){ mins[orderIdx[k%orderIdx.length][1]]+=5; diff-=5; k++; }
+  k=0;
+  while(diff<=-5 && orderIdx.length){
+    var idx=orderIdx[orderIdx.length-1-(k%orderIdx.length)][1];
+    if(mins[idx]>5){ mins[idx]-=5; diff+=5; }
+    k++; if(k>500) break;
+  }
   var acc = 0, segs = [];
   subs.forEach(function(s,i){
     var from = acc/total*360; acc += mins[i];
@@ -4292,6 +4311,7 @@ function renderPlanWheel(){
   });
   wheel.style.background = "conic-gradient(from -90deg,"+segs.join(",")+")";
   $("planWheelHours").textContent = planHoursLabel(state.hours);
+  var stp=$("planStepperHours"); if(stp) stp.textContent=planHoursLabel(state.hours);
   var meta=$("planWheelMeta");
   if(meta) meta.textContent = arNum(subs.length)+" مواد · "+arNum(total)+" دقيقة";
   var range=$("hoursRange"), out=$("hoursOut");
@@ -6202,6 +6222,10 @@ function syncPlanHours(){
 }
 $("hoursRange").addEventListener("input", syncPlanHours);
 $("hoursRange").addEventListener("change", syncPlanHours);
+function stepPlanHours(d){ state.hours=Math.max(1,Math.min(10,(+state.hours||4)+d)); renderPlanNote(); if(window.saveAppData) saveAppData(); }
+var _pm=$("planHoursMinus"), _pp=$("planHoursPlus");
+if(_pm) _pm.addEventListener("click",function(){stepPlanHours(-1);});
+if(_pp) _pp.addEventListener("click",function(){stepPlanHours(1);});
 function examDaysLeft(){
   if(!state.examDate) return null;
   var t=new Date(state.examDate+"T00:00:00"), now=new Date();
