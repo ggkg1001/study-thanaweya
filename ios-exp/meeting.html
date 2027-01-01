@@ -69,13 +69,18 @@
 
 <div class="wrap">
   <button id="backBtn" class="off" style="margin-bottom:12px">رجوع لقمة</button>
-  <h1><span class="gold">قمة</span> — ميتنج <span class="pink">تجريبي</span></h1>
-  <div class="sub">نسخة تجريبية منفصلة للتجربة بس، مش جزء من قمة المنشورة ومش بتتحدث منها. الغرفة للأصحاب بالكود، بحد أقصى ٦ طلبة.</div>
+  <h1>ميتنج ومدرسين <span style="background:#ff5c8a;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;vertical-align:middle">تجريبي</span></h1>
+  <div class="sub">ذاكر مع صحابك، وتابع مدرسينك</div>
 
-  <div id="lobby">
+    <div id="expNav" style="display:flex;gap:6px;background:#1c0d3d;border:1px solid #5a3fa8;border-radius:99px;padding:6px;margin:14px 0">
+    <button type="button" data-page="" style="flex:1;border:0;border-radius:99px;padding:12px;font-weight:800;cursor:pointer">ميتنج</button>
+    <button type="button" data-page="teachers" style="flex:1;border:0;border-radius:99px;padding:12px;font-weight:800;cursor:pointer">مدرسين</button>
+  </div>
+<div id="lobby">
     <div class="card">
-      <label>اسمك (هيظهر للي معاك في الغرفة)</label>
-      <input type="text" id="name" maxlength="30" placeholder="اكتب اسمك">
+      <div style="text-align:center;font-size:22px;font-weight:800">ابدأ غرفة مذاكرة</div><div class="note" style="text-align:center">صوت على طول، كاميرا بزرارك</div>
+      <label>اسمك من حساب جوجل</label>
+      <div id="googleName" style="padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-weight:700">ادخل بجوجل الأول من البرنامج</div>
       <div class="consent">
         <input type="checkbox" id="consent">
         <div>أنا موافق أشغّل <b>الميكروفون</b> في الميتنج ده. <b>الكاميرا مقفولة</b> ومش هتفتح غير لو دوست زرار «افتح الكاميرا» بنفسي. أقدر أكتم الميكروفون في أي وقت، ومفيش تسجيل.</div>
@@ -94,6 +99,12 @@
     <div id="status"></div>
     <p class="note">قواعد الغرفة: مذاكرة بس، احترام الكل، صاحب الغرفة يقدر يطرد أي حد، وأي إساءة تتبلّغ من زرار «إبلاغ».</p>
 
+    <div class="card" id="upcomingCard"><b>🔔 حصص جاية</b><div id="upcomingList" class="note">لسه مفيش حصص جاية.</div></div>
+    <div id="expBottom" style="display:flex;gap:10px;margin:14px 0">
+      <button type="button" data-page="homework" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">✏️<br>واجب</button>
+      <button type="button" data-page="files" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">📄<br>ملفات</button>
+      <button type="button" data-page="ask" style="flex:1;background:#2f1a5e;border:1px solid #5a3fa8;color:#fff;border-radius:16px;padding:16px 6px;font-weight:800;cursor:pointer">💬<br>اسأل مدرس</button>
+    </div>
     <button class="secondary" id="teachersToggle" type="button" aria-expanded="false" aria-controls="teachersCard" style="margin-bottom:14px">افتح المدرسين ومواعيد الحصص</button>
     <div class="card hidden" id="teachersCard">
       <b style="font-size:18px">المدرسين ومواعيد الحصص</b>
@@ -181,6 +192,7 @@
       <div class="row">
         <button class="off" id="copyBtn">نسخ الكود</button>
         <button class="off" id="shareBtn">مشاركة</button>
+        <button class="off" id="copyLinkBtn">نسخ لينك الغرفة</button>
       </div>
       <div id="status2" style="font-size:14px;color:#ffd97a;margin-top:10px;text-align:center"></div>
     </div>
@@ -188,11 +200,14 @@
   </div>
 </div>
 
+<div id="joinToast" class="hidden" style="position:fixed;top:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#f5c542;color:#241243;text-align:center;padding:12px;border-radius:14px;font-weight:800;z-index:70"></div>
 <div id="recBanner" class="hidden" style="position:fixed;top:0;right:0;left:0;background:#e5484d;color:#fff;text-align:center;padding:8px;font-weight:800;z-index:50">🔴 الميتنج بيتسجل دلوقتي بموافقة كل اللي في الغرفة</div>
 
 <div id="panel" class="hidden" style="position:fixed;bottom:76px;right:12px;left:12px;max-width:640px;margin:0 auto;background:#2f1a5e;border:1px solid #5a3fa8;border-radius:16px;padding:14px;z-index:40;max-height:55vh;overflow:auto">
   <div id="panelChat" class="hidden">
     <b>شات الميتنج</b> <button class="off" type="button" data-close-panel="chat" style="padding:4px 12px;font-size:13px;float:left">اقفل الشات</button>
+    <div id="pinnedBox" class="hidden" style="background:#f5c542;color:#241243;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:800"></div>
+    <div id="pinRow" class="row hidden" style="margin-top:8px"><input type="text" id="pinInput" maxlength="200" placeholder="سؤال مثبّت فوق الشات (للمدرس)"><button class="primary" id="pinBtn" style="margin:0;flex:0 0 90px">ثبّت</button></div>
     <div id="chatLog" style="min-height:120px;max-height:32vh;overflow:auto;margin:10px 0;font-size:14px;line-height:1.9"></div>
     <div class="row"><input type="text" id="chatInput" maxlength="300" placeholder="اكتب رسالة…"><button class="primary" id="chatSend" style="margin:0;flex:0 0 90px">ابعت</button></div>
   </div>
@@ -271,7 +286,7 @@ let peer=null, localStream=null, myName="", roomCode="", isHost=false;
 let hostConn=null;                 // guest -> host data connection
 const calls=new Map();             // peerId -> MediaConnection
 const dataConns=new Map();         // peerId -> DataConnection (host side + guest mesh)
-const names=new Map();             // peerId -> display name
+const names=new Map(); let knownPeople=new Set();             // peerId -> display name
 let kicked=false;
 const hands=new Set(), micStates=new Map();
 let handUp=false, sharing=false, screenTrack=null, camTrackBeforeShare=null;
@@ -370,10 +385,11 @@ function sendAll(msg){
   if(isHost){ dataConns.forEach(c=>{ try{c.send(msg)}catch(e){} }); }
   else if(hostConn&&hostConn.open){ hostConn.send(msg); }
 }
-const RELAY_TYPES=["chat","hand","board","board-clear","mic-state","rec-request","rec-consent","rec-started","rec-stopped","mute-cmd","quiz-question","quiz-results","quiz-close"];
+const RELAY_TYPES=["chat","pin","hand","board","board-clear","mic-state","rec-request","rec-consent","rec-started","rec-stopped","mute-cmd","quiz-question","quiz-results","quiz-close"];
 function applyRoomMsg(msg){
   if(msg.from===peer.id) return;
   if(msg.type==="chat") addChat(msg.fromName,msg.text);
+  if(msg.type==="pin"){ pinnedQ=String(msg.text||"").slice(0,200); renderPinned(); }
   if(msg.type==="hand"){ msg.up?hands.add(msg.from):hands.delete(msg.from); refreshPeople(); markHand(msg.from,msg.up);
     if(msg.up) setStatus(msg.fromName+" رفع إيده ✋"); }
   if(msg.type==="mic-state"){ micStates.set(msg.from,msg.on); refreshPeople(); }
@@ -437,10 +453,14 @@ function wireDataConn(conn){
       names.set(conn.peer,msg.name||"طالب");
       recordJoin(conn.peer,msg.name||"طالب");
       if(recording||recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد.");
-      conn.send({type:"welcome",people:roster()});
+      conn.send({type:"welcome",people:roster(),chat:chatHistory,pinned:pinnedQ}); showJoinToast("دخل "+(msg.name||"طالب")+" الغرفة 👋");
       broadcastRoster(); broadcastAttendance();
       if(currentQuiz&&!currentQuiz.closed) conn.send({type:"quiz-question",quizId:currentQuiz.id,q:currentQuiz.q,opts:currentQuiz.opts,from:peer.id,fromName:myName});
       setStatus("دخل "+(msg.name||"طالب")+" — "+names.size+" في الغرفة");
+    }
+    if(msg.type==="welcome"){
+      (msg.chat||[]).forEach(m=>addChat(m.name,m.text));
+      if(msg.pinned){ pinnedQ=msg.pinned; renderPinned(); }
     }
     if(msg.type==="welcome" || msg.type==="roster"){
       (msg.people||[]).forEach(p=>{
@@ -452,6 +472,8 @@ function wireDataConn(conn){
       [...names.keys()].forEach(id=>{
         if(id!==peer.id && !(msg.people||[]).some(p=>p.id===id)) closePeer(id);
       });
+      (msg.people||[]).forEach(pp=>{ if(pp.id!==peer.id&&knownPeople.size&&!knownPeople.has(pp.id)) showJoinToast("دخل "+pp.name+" الغرفة 👋"); });
+      knownPeople=new Set((msg.people||[]).map(pp=>pp.id));
       setStatus("متصل — "+names.size+" في الغرفة");
     }
     if(msg.type==="full"){ setStatus("الغرفة مليانة (٦ طلبة)."); leave(false); }
@@ -494,8 +516,8 @@ function startPeer(id,onOpen){
 }
 
 async function prepare(){
-  myName=($("name").value||"").trim();
-  if(!myName){ setStatus("اكتب اسمك الأول."); return false; }
+  myName=googleDisplayName();
+  if(!myName){ setStatus("ادخل بجوجل الأول من البرنامج، اسمك هيظهر من حساب جوجل."); return false; }
   if(!$("consent").checked){ setStatus("لازم توافق على تشغيل الميكروفون الأول."); return false; }
   setStatus("بنجهّز الميكروفون…");
   try{ await getMedia(); }
@@ -630,7 +652,22 @@ document.querySelectorAll("[data-close-panel]").forEach(b=>{
 syncPanelBtns();
 
 // ---------- chat ----------
-function addChat(name,text){
+let chatHistory=[], pinnedQ="";
+function googleDisplayName(){
+  if(AUTOTEST) return myName||"";
+  try{
+    let raw=""; try{ if(window.AndroidBrowser&&AndroidBrowser.loadData) raw=AndroidBrowser.loadData()||""; }catch(e){}
+    if(!raw) raw=localStorage.getItem("study-appdata-v1")||"";
+    const d=JSON.parse(raw||"{}"); const ws=d.ws||{};
+    return (ws.nameSource==="google"?(ws.name||""):"").trim().slice(0,40);
+  }catch(e){ return ""; }
+}
+function syncGoogleName(){ const el=$("googleName"); if(el) el.textContent=googleDisplayName()||"ادخل بجوجل الأول من البرنامج"; }
+syncGoogleName();
+function showJoinToast(text){ const t=$("joinToast"); if(!t) return; t.textContent=text; t.classList.remove("hidden"); clearTimeout(showJoinToast._t); showJoinToast._t=setTimeout(()=>t.classList.add("hidden"),4000); }
+function renderPinned(){ const b=$("pinnedBox"); if(!b) return; b.textContent=pinnedQ?("📌 "+pinnedQ):""; b.classList.toggle("hidden",!pinnedQ); const r=$("pinRow"); if(r) r.classList.toggle("hidden",!isHost); }
+
+function addChat(name,text){ chatHistory.push({name:name,text:text}); if(chatHistory.length>100) chatHistory=chatHistory.slice(-100);
   const d=document.createElement("div");
   const b=document.createElement("b"); b.textContent=name+": ";
   d.append(b,document.createTextNode(text));
@@ -642,6 +679,8 @@ function sendChat(){
   sendAll({type:"chat",text:t.slice(0,300)});
 }
 $("chatSend").onclick=sendChat;
+$("pinBtn").onclick=()=>{ if(!isHost) return; pinnedQ=$("pinInput").value.trim().slice(0,200); renderPinned(); sendAll({type:"pin",text:pinnedQ}); };
+$("copyLinkBtn").onclick=async()=>{ const link=location.origin+location.pathname+"#join-"+roomCode; try{ await navigator.clipboard.writeText(link); setStatus("لينك الغرفة اتنسخ."); }catch(e){ setStatus("انسخ اللينك يدوي: "+link); } };
 $("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
 
 // ---------- raise hand ----------
@@ -1047,22 +1086,60 @@ $("backBtn").onclick=()=>{
   try{ window.close(); }catch(e){}
   setTimeout(()=>{ location.href="index.html"; },350);
 };
-function openTeachersFromHash(){
-  const map={"#teachers":null,"#homework":"hwCard","#files":"filesCard","#ask":"askCard"};
-  if(!(location.hash in map)) return;
-  setTeachersOpen(true);
-  const cardId=map[location.hash];
-  if(cardId){
-    const card=$(cardId);
-    if(card&&card.classList.contains("hidden")){
-      const btn={hwCard:"hwToggle",filesCard:"filesToggle",askCard:"askToggle"}[cardId];
-      if(btn&&$(btn)) $(btn).click();
-    }
+function showExpPage(){
+  const page=(location.hash||"").replace("#","");
+  const valid=["","teachers","homework","files","ask"];
+  const p=valid.indexOf(page)>=0?page:"";
+  const lobby=$("lobby"), tc=$("teachersCard");
+  if(!lobby||!tc) return;
+  // عناصر الميتنج: كل اللي في اللوبي ما عدا زرار وكارت المدرسين
+  Array.prototype.forEach.call(lobby.children,function(el){
+    if(el.id==="teachersToggle"||el.id==="teachersCard") return;
+    el.style.display=(p==="")?"":"none";
+  });
+  $("teachersToggle").style.display="none";
+  if(p===""){ tc.classList.add("hidden"); }
+  else{
+    tc.classList.remove("hidden");
+    const target={homework:"hwCard",files:"filesCard",ask:"askCard"}[p]||null;
+    Array.prototype.forEach.call(tc.children,function(el){
+      if(p==="teachers"){
+        el.style.display=(["hwToggle","hwCard","filesToggle","filesCard","askToggle","askCard"].indexOf(el.id)>=0)?"none":"";
+      }else{
+        el.style.display=(el.id===target)?"":"none";
+      }
+    });
+    if(target) $(target).classList.remove("hidden");
   }
-  setTimeout(()=>{ const el=$(cardId||"teachersCard"); if(el) el.scrollIntoView({behavior:"smooth"}); },350);
+  document.querySelectorAll("#expNav button").forEach(function(b){
+    const on=b.getAttribute("data-page")===p||(p!==""&&p!=="teachers"&&b.getAttribute("data-page")==="teachers");
+    b.style.background=on?"#f5c542":"transparent"; b.style.color=on?"#241243":"#cbb8ff";
+  });
+  var bot=$("expBottom"); if(bot) bot.style.display=(p===""||p==="teachers")?"flex":"none";
+  var up=$("upcomingCard"); if(up&&p!=="") up.style.display="none";
+  if(typeof renderUpcoming==="function") renderUpcoming();
+  window.scrollTo(0,0);
 }
-openTeachersFromHash();
-window.addEventListener("hashchange",openTeachersFromHash);
+document.querySelectorAll("#expNav button").forEach(function(b){
+  b.onclick=function(){ const p=b.getAttribute("data-page"); location.hash=p; if(!p) showExpPage(); };
+});
+if(location.hash.indexOf("#join-")===0){ var jc=location.hash.slice(6).toUpperCase(); if(jc.length===6) $("joinCode").value=jc; }
+document.querySelectorAll("#expBottom button").forEach(function(b){ b.onclick=function(){ location.hash=b.getAttribute("data-page"); }; });
+function renderUpcoming(){
+  var box=$("upcomingList"); if(!box) return;
+  try{
+    var db=JSON.parse(localStorage.getItem("qimmaTeachersProto")||"null")||{};
+    var teachers={}; (db.teachers||[]).forEach(function(t){ teachers[t.id]=t; });
+    var now=Date.now();
+    var lessons=(db.lessons||[]).filter(function(l){ return new Date(l.when).getTime()>now-3600000; })
+      .sort(function(a,b){ return new Date(a.when)-new Date(b.when); }).slice(0,5);
+    box.innerHTML=lessons.length?lessons.map(function(l){ var t=teachers[l.teacherId]||{};
+      return "<div style='padding:8px 0;border-bottom:1px solid #4a2f8f'><b>"+(t.name||"مدرس")+"</b> · "+(t.subject||"")+"<br>"+(l.title||"حصة")+" — "+new Date(l.when).toLocaleString("ar-EG")+"</div>"; }).join("")
+      :"لسه مفيش حصص جاية.";
+  }catch(e){ box.textContent="لسه مفيش حصص جاية."; }
+}
+showExpPage(); renderUpcoming();
+window.addEventListener("hashchange",showExpPage);
 
 
 // ---------- FCM topics (Android bridge; no-op on Windows/browser) ----------
@@ -1433,7 +1510,7 @@ window.__qimmaExpMeeting={get attendance(){return attendance;},
 
 // ---- automated test hook (headless browsers with fake camera/mic) ----
 if(AUTOTEST){
-  $("name").value = AUTOTEST==="host" ? "HostTest" : "GuestTest";
+  myName = AUTOTEST==="host" ? "HostTest" : "GuestTest";
   $("consent").checked = true;
   if(AUTOTEST==="host"){
     // fixed code for the test
@@ -1443,11 +1520,12 @@ if(AUTOTEST){
     // override generated code display is not needed; host id uses roomCode var
   } else {
     $("joinCode").value = params.get("code")||"TEST42";
-    setTimeout(()=>$("joinBtn").click(),1500);
+    setTimeout(()=>$("joinBtn").click(),8000);
   }
   // الاختبار الآلي بيدوس «افتح الكاميرا» بنفسه بعد الدخول، زي الطالب بالظبط
   setTimeout(()=>{ const t=localStream?.getVideoTracks()[0]; if(t&&t._isBlank) $("camBtn").click(); },6000);
   if(AUTOTEST==="host"){
+    setTimeout(()=>{ $("chatInput").value="رسالة قبل دخول الضيف"; sendChat(); $("pinInput").value="سؤال مثبت للاختبار"; $("pinBtn").click(); },4000);
     setTimeout(()=>{ $("chatInput").value="سلام من صاحب الغرفة"; sendChat(); $("handBtn").click();
       drawStroke({x0:.1,y0:.1,x1:.5,y1:.5,color:"#e5484d"},true); },9000);
     setTimeout(()=>$("recBtn").click(),14000);
@@ -1459,7 +1537,7 @@ if(AUTOTEST){
   setInterval(()=>{
     const tiles=document.querySelectorAll(".tile").length;
     const vids=[...document.querySelectorAll(".tile video")].filter(v=>v.srcObject&&v.videoWidth>0).length;
-    document.title="AUTOTEST role="+AUTOTEST+" code="+roomCode+" peerOpen="+(peer?peer.open:"nopeer")+" people="+names.size+" tiles="+tiles+" liveVideo="+vids+" chat="+$("chatLog").children.length+" hands="+hands.size+" recBanner="+(!$("recBanner").classList.contains("hidden"))+" peopleList="+$("peopleList").children.length+" dataConns="+dataConns.size+" dataOpen="+[...dataConns.values()].filter(c=>c.open).length+" ice="+[...dataConns.values()].map(c=>c.peerConnection?c.peerConnection.iceConnectionState:"?").join(",")+" calls="+calls.size+" lastErr="+(window.__lastErr||"-")+" status="+($("status2").textContent||$("status").textContent);
+    document.title="AUTOTEST role="+AUTOTEST+" code="+roomCode+" peerOpen="+(peer?peer.open:"nopeer")+" people="+names.size+" tiles="+tiles+" liveVideo="+vids+" chat="+$("chatLog").children.length+" hands="+hands.size+" recBanner="+(!$("recBanner").classList.contains("hidden"))+" peopleList="+$("peopleList").children.length+" dataConns="+dataConns.size+" dataOpen="+[...dataConns.values()].filter(c=>c.open).length+" ice="+[...dataConns.values()].map(c=>c.peerConnection?c.peerConnection.iceConnectionState:"?").join(",")+" calls="+calls.size+" lastErr="+(window.__lastErr||"-")+" pinned="+(!$("pinnedBox").classList.contains("hidden"))+" toast="+(!$("joinToast").classList.contains("hidden"))+" chatText="+$("chatLog").textContent.slice(0,80)+" status="+($("status2").textContent||$("status").textContent);
   },1000);
 }
 </script>
