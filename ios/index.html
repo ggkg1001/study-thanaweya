@@ -6395,7 +6395,7 @@ function teGo(d){ teState.idx=Math.min(teState.qs.length-1,Math.max(0,teState.id
   var prev=(teState.ans||{})[teState.idx];
   teState.picked=(prev===undefined?-1:prev); teState.shown=prev!==undefined;
   renderTransferredExam(); }
-function tePick(i){ if(teState.shown && teState.picked===i) return; teState.picked=i; teState.shown=true;
+function tePick(i){ if(teState.shown) return; teState.picked=i; teState.shown=true;
   if(!teState.ans) teState.ans={}; teState.ans[teState.idx]=i;
   renderTransferredExam(); }
 function teNum(n){ return String(n).replace(/[0-9]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
@@ -6518,7 +6518,7 @@ function renderTransferredExam(){
      if(teState.picked===i) cls+=" selected";
      if(teState.shown && (q.aAccepted||[q.a]).indexOf(i)>-1){ cls+=" ok"; chip="✓"; }
      else if(teState.shown && teState.picked===i){ cls+=" bad"; chip="✗"; }
-     return '<button type="button" class="'+cls+'" data-teopt="'+i+'" aria-pressed="'+(teState.picked===i)+'" onclick="tePick('+i+')"><span class="q1-chip">'+chip+'</span><span>'+esc(o)+'</span></button>';
+     return '<button type="button" class="'+cls+'" data-teopt="'+i+'" aria-pressed="'+(teState.picked===i)+'"'+(teState.shown?' disabled':'')+' onclick="tePick('+i+')"><span class="q1-chip">'+chip+'</span><span>'+esc(o)+'</span></button>';
    }).join(""))+
    (!q.essay&&teState.shown?'<div class="q1-feed '+((q.aAccepted||[q.a]).indexOf(teState.picked)>-1?'ok':'bad')+'">'+
      ((q.aAccepted||[q.a]).indexOf(teState.picked)>-1?'✓ صح':'✗ غلط — الصح: '+(q.aAccepted||[q.a]).map(function(x){return letters[x]+' — '+esc(q.o[x])}).join(' / '))+'</div>':'')+
@@ -6658,6 +6658,7 @@ function openFullPaper(key,isGuide,title){
       }).join("");
   el.querySelectorAll("[data-fullopt]").forEach(function(b){
     b.addEventListener("click",function(){
+      if(b.disabled) return;
       var parts=b.getAttribute("data-fullopt").split(":"), qi=+parts[0], oi=+parts[1], qq=all[qi]||{};
       var accepted=(qq.aAccepted||[qq.a]);
       var graded=qq.aVerified===true && typeof qq.a==="number" && qq.a>=0;
@@ -6666,7 +6667,7 @@ function openFullPaper(key,isGuide,title){
         x.classList.toggle("selected",oj===oi);
         x.classList.toggle("ok",graded && accepted.indexOf(oj)>-1);
         x.classList.toggle("bad",graded && oj===oi && accepted.indexOf(oj)<0);
-        x.setAttribute("aria-pressed",oj===oi?"true":"false");
+        x.setAttribute("aria-pressed",oj===oi?"true":"false"); x.disabled=true;
         var chip=x.querySelector(".q1-chip");
         if(chip) chip.textContent=graded ? (accepted.indexOf(oj)>-1?"✓":(oj===oi?"✗":letters[oj])) : letters[oj];
       });
