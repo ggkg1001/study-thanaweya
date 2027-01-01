@@ -11072,6 +11072,9 @@ function sortedMembers(at){
 function meInBoard(list){return list.some(function(m){return m.uid===myId()})}
 function renderAll(){
   var at=now();
+  /* داخل بجوجل = يظهر تلقائيًا في الورك سبيس العام والصدارة،
+     حتى لو كان خرج من روم قبل كده (autoOff قديمة متوقفهوش). */
+  if(W.nameSource==="google"&&W.name&&!W.room){W.room=PUBLIC_ROOM;W.autoOff=false;members={};roomEditing=false}
   if(W.room&&!members[myId()])members[myId()]=myPayload(W.session?"studying":"online");
   if(members[myId()])members[myId()]=myPayload(W.session?"studying":members[myId()].status);
   var isPublic=W.room===PUBLIC_ROOM;
@@ -11108,7 +11111,7 @@ function renderAll(){
   var avaCols=["#f06a9b","#5b8def","#7c5cf0","#2fbf9b","#f5b82e","#e0955a"];
   var nowList=studying.filter(function(m){return m.status==="studying"||m.status==="break"});
   $("wsMembers").innerHTML=!W.room
-    ?'<div class="ws-now-empty">ادخل بجوجل عشان تظهر هنا.</div>'
+    ?(W.nameSource==="google"&&W.name?'<div class="ws-now-empty">لسه محدش بيذاكر.</div>':'<div class="ws-now-empty">ادخل بجوجل عشان تظهر هنا.</div>')
     :nowList.length?'<div class="ws-now-row"><div class="ws-now-avas">'+nowList.slice(0,8).map(function(m,i){
       return '<span class="ws-now-ava" title="'+escW(m.name||"طالب")+'" style="background:'+avaCols[i%avaCols.length]+'">'+escW((m.name||"؟").slice(0,1))+'<i></i></span>';
     }).join("")+'</div><span class="ws-now-count">👥'+nowList.length+'</span></div>'
@@ -11145,7 +11148,7 @@ function renderAll(){
       +(board.length>3?'<div class="ws-rest">'+board.slice(3).map(function(m,i){
         return '<div class="ws-rest-row"><span class="r">'+(i+4)+'</span><span class="n">'+escW(m.name||"طالب")+(m.uid===myId()?" (انت)":"")+'</span><span>'+fmtHours(memberPeriodSec(m,at))+' · '+memberPeriodPts(m)+' نقطة</span></div>';
       }).join("")+'</div>':"")
-    :'<p class="sub">ادخل بجوجل عشان تظهر في الصدارة.</p>';
+    :(W.nameSource==="google"&&W.name?'<p class="sub">لسه مفيش حد في الصدارة.</p>':'<p class="sub">ادخل بجوجل عشان تظهر في الصدارة.</p>');
 }
 function tick(){
   trackAppStudy();
@@ -11219,8 +11222,9 @@ $("wsLeaveBar").addEventListener("click",function(){$("wsLeave").click()});
 $("wsLeave").addEventListener("click",function(){
   if(W.session)finishSession("");
   if(connected)send(publishPacket(topic(),"",true)); /* مسح وجودي من الأوضة */
-  W.room="";W.autoOff=true;members={};roomEditing=true;disconnect(true);saveAppData();renderAll();
-  toast("خرجت من الورك سبيس");
+  /* الخروج من روم الصحاب يرجّعه للعام تلقائيًا عشان يفضل في الصدارة */
+  W.room=PUBLIC_ROOM;W.autoOff=false;members={};roomEditing=false;disconnect(true);saveAppData();connect();publishMine();renderAll();
+  toast("رجعت لورك سبيس كل الطلبة");
 });
 $("wsSubject").addEventListener("change",function(){W.subjectId=this.value;lessonOptions();saveAppData()});
 $("wsLesson").addEventListener("change",function(){
@@ -11271,7 +11275,8 @@ window.addEventListener("online",function(){if(W.room)connect()});
 function ensureAutoPublic(googleUid){
   /* من غير ما يدوس ادخل الورك سبيس: أي طالب داخل بجوجل يظهر في
      الصدارة واللي بيذاكروا طول ما بيذاكر في أي حتة في البرنامج. */
-  if(W.nameSource!=="google"||!W.name||W.autoOff)return;
+  if(W.nameSource!=="google"||!W.name)return;
+  W.autoOff=false;
   if(googleUid){
     var derived="g"+wsHash(String(googleUid));
     if(derived!==W.uid){
