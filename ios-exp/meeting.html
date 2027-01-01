@@ -144,6 +144,16 @@
   #upcomingList .up-time{flex:none;background:rgba(24,10,54,.75);border:1px solid #4a2f8f;color:#ffd97a;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}
   #upcomingList .up-empty{padding:10px 0 14px;font-size:14px;color:#b9a5e8}
   @media (max-width:899px){.wrap{max-width:680px}}
+  /* meeting-banner-small: بانر الكود المصغر المعتمد */
+  .code-card{padding:10px 14px;border-radius:18px;gap:8px;justify-content:flex-start;margin-bottom:12px}
+  .code-card .code{font-size:24px;letter-spacing:2px}
+  .code-card .cbtns{flex-direction:row;gap:6px;flex-wrap:nowrap}
+  .code-card .cbtns button{padding:8px 13px;border-radius:99px;font-size:13px}
+  @media (max-width:430px){
+    .code-card{padding:9px 10px;gap:6px}
+    .code-card .code{font-size:20px;letter-spacing:1px}
+    .code-card .cbtns button{padding:7px 9px;font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -270,10 +280,7 @@
       <div class="rc" id="roomCount"></div>
     </div>
     <div class="code-card">
-      <div>
-        <div class="cl">كود الغرفة</div>
-        <div class="code" id="roomCode"></div>
-      </div>
+      <div class="code" id="roomCode"></div>
       <div class="cbtns">
         <button id="copyLinkBtn" type="button">نسخ اللينك</button>
         <button id="copyBtn" type="button">نسخ الكود</button>
