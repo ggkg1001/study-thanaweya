@@ -587,6 +587,40 @@ main{padding:34px clamp(18px,4vw,50px) 110px}
   .paper-bar .timer{font-size:15px;padding:5px 12px}
   .paper-bar .btn{padding:10px 16px;font-size:13.5px;white-space:nowrap;margin-inline-start:auto}
 }
+
+/* Platforms — approved shape 2: coloured square cards + filters */
+.plat2-head{padding:8px 2px 0}
+.plat2-title{font-family:"Readex Pro";font-size:42px;line-height:1.25;font-weight:800;color:var(--ink);margin:0}
+.plat2-sub{color:var(--muted);font-size:16px;margin:8px 0 0}
+.plat2-filters{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 18px}
+.plat2-filters button{border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:11px 27px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:.18s}
+.plat2-filters button:hover{color:var(--ink);border-color:var(--accent)}
+.plat2-filters button.active{background:linear-gradient(135deg,#ffd166,#ffb347);border-color:transparent;color:#2b1600;box-shadow:0 10px 24px -12px rgba(255,179,71,.85)}
+.plat2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(min-width:760px){.plat2-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1180px){.plat2-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.plat2-card{position:relative;min-height:218px;border:1.5px solid var(--line);border-radius:34px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,var(--surface)),var(--surface) 62%);box-shadow:var(--shadow);padding:28px 16px 22px;text-align:center;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.plat2-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 65%,var(--line));box-shadow:0 24px 42px -24px color-mix(in srgb,var(--c) 75%,transparent)}
+.plat2-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.plat2-ic{width:82px;height:82px;margin:0 auto 20px;border-radius:25px;display:grid;place-items:center;color:#25113d;font-family:"Readex Pro";font-size:34px;font-weight:800;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 72%,#fff),var(--c));box-shadow:0 18px 30px -16px color-mix(in srgb,var(--c) 85%,transparent)}
+.plat2-name{font-family:"Readex Pro";font-size:19px;font-weight:800;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.plat2-subject{color:var(--muted);font-size:14.5px;margin-top:7px}
+.plat2-add{border:1.5px dashed color-mix(in srgb,#ffb347 72%,var(--line));background:linear-gradient(160deg,rgba(255,179,71,.08),var(--surface) 65%)}
+.plat2-add .plat2-ic{background:rgba(255,179,71,.16);color:#ffb347;font-size:42px;box-shadow:none}
+.plat2-add .plat2-name{color:#ffb347}
+.plat2-menu-btn{position:absolute;top:12px;inset-inline-end:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.plat2-menu-btn:hover{background:var(--surface2);color:var(--ink)}
+.plat2-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:15px}
+.plat2-actions[hidden]{display:none}
+.plat2-actions button,.plat2-actions a{border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:7px 11px;font-family:inherit;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.plat2-actions button:hover,.plat2-actions a:hover{color:var(--ink);border-color:var(--accent)}
+.plat2-empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:8px 0 2px;font-size:15px}
+.plat2-note{display:flex;align-items:center;gap:14px;margin-top:18px;border:1.5px solid var(--line);border-radius:26px;background:var(--surface);padding:18px 20px;color:var(--muted);font-size:15.5px;line-height:1.8}
+.plat2-note .lock{font-size:27px;flex:none}
+.plat2-form{margin-top:18px}
+.plat2-form[hidden]{display:none}
+@media(max-width:430px){.plat2-title{font-size:38px}.plat2-card{min-height:202px;border-radius:30px;padding:24px 12px 19px}.plat2-ic{width:74px;height:74px;border-radius:23px;margin-bottom:17px}.plat2-name{font-size:17.5px}.plat2-filters button{padding:10px 22px}}
+
 .plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:17px}
 .plat{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,var(--surface)),var(--surface) 55%);
   border:2px solid var(--line);border-radius:var(--radius);padding:23px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -2038,32 +2072,31 @@ label.lab output{background:#fde3ee;color:#c2185b}
 
     <!-- PLATFORMS + AI ANALYSIS -->
     <section class="view" id="view-platforms">
-      <div class="sec-title" style="margin-top:4px"><h2>منصاتي</h2><span>كل اشتراكاتك في مكان واحد</span></div>
-      <div class="plat-grid" id="platformList"></div>
+      <div class="plat2-head">
+        <h2 class="plat2-title">منصاتي</h2>
+        <p class="plat2-sub">دوس على المنصة تفتح جوّه قمة</p>
+      </div>
+      <div class="plat2-filters" id="platformFilters" aria-label="تصفية المنصات">
+        <button type="button" data-platfilter="all" class="active">الكل</button>
+        <button type="button" data-platfilter="science">علمي</button>
+        <button type="button" data-platfilter="languages">لغات</button>
+      </div>
+      <div class="plat2-grid" id="platformList"></div>
+      <div class="plat2-note"><span class="lock" aria-hidden="true">🔐</span><span id="platformLoginNote">يوزر وباسورد كل منصة على جهازك بس</span></div>
 
-      <div class="grid cols2 mt">
-        <div class="card">
-          <h2>ضيف منصة مشترك فيها</h2>
-          <p class="sub">حط الاسم واللينك، وهتفتح على طول. بيانات الدخول اختيارية: اكتبها هنا، أو اكتبها جوه المنصة نفسها وقت الدخول وهتتحفظ مشفرة على جهازك وتتملى لوحدها بعد كده.</p>
-          <label class="lab">اسم المنصة أو المدرس</label>
-          <input type="text" id="platName" placeholder="مثال: منصة أستاذ الفيزياء">
-          <label class="lab">المادة</label>
-          <select id="platSubject" style="width:100%"></select>
-          <label class="lab">لينك المنصة</label>
-          <input type="url" id="platUrl" placeholder="لينك المنصة أو الحصة https://..." dir="ltr" style="text-align:left">
-          <label class="lab">اسم المستخدم أو رقم التلفون (اختياري)</label>
-          <input type="text" id="platUser" autocomplete="username" placeholder="يوزر المنصة">
-          <label class="lab">كلمة السر (اختياري)</label>
-          <input type="password" id="platPass" autocomplete="current-password" placeholder="بتتحفظ مشفرة على جهازك بس">
-          <p class="sub" style="margin-top:9px">يوتيوب والفيديو بيشتغلوا جوّه. غير كده هنفتحها برّه بضغطة.</p>
-          <div class="btnrow"><button class="btn" id="platAdd">ضيف المنصة</button></div>
-        </div>
-        <div class="card">
-          <h2>إزاي بتشتغل؟</h2>
-          <div class="point"><span class="num">1</span><span>ضيف منصتك مرة واحدة.</span></div>
-          <div class="point"><span class="num">2</span><span>افتح الحصة وشغّل التحليل اللايف: بيقرأ ترجمة/نص الصفحة أو يسمع صوت الحصة بموافقتك.</span></div>
-          <div class="point"><span class="num">3</span><span>النقط بتظهر لايف، وفي الآخر تقرير من نص الحصة الحقيقي بس.</span></div>
-        </div>
+      <div class="card plat2-form" id="platformAddCard" hidden>
+        <h2>ضيف منصة</h2>
+        <label class="lab">اسم المنصة أو المدرس</label>
+        <input type="text" id="platName" placeholder="مثال: منصة أستاذ الفيزياء">
+        <label class="lab">المادة</label>
+        <select id="platSubject" style="width:100%"></select>
+        <label class="lab">لينك المنصة</label>
+        <input type="url" id="platUrl" placeholder="لينك المنصة أو الحصة https://..." dir="ltr" style="text-align:left">
+        <label class="lab">اسم المستخدم أو رقم التلفون (اختياري)</label>
+        <input type="text" id="platUser" autocomplete="username" placeholder="يوزر المنصة">
+        <label class="lab">كلمة السر (اختياري)</label>
+        <input type="password" id="platPass" autocomplete="current-password" placeholder="بتتحفظ مشفرة على جهازك بس">
+        <div class="btnrow"><button class="btn" id="platAdd">ضيف المنصة</button></div>
       </div>
 
       <div class="sec-title"><h2>الحصة والتحليل</h2><span>افتح منصتك من فوق</span></div>
@@ -7045,51 +7078,105 @@ $("browserClose").addEventListener("click", function(){
     ? "قفلنا المنصة — تحليل الـ AI لسه شغال"
     : "قفلنا المنصة");
 });
+var platformFilter = "all";
+function platformCategory(p){
+  var id = p && p.subject ? p.subject.id : "";
+  if(["arabic","english","french"].indexOf(id) > -1) return "languages";
+  if(["physics","chemistry","biology","geology","math","applied","statistics","computer"].indexOf(id) > -1) return "science";
+  return "other";
+}
 function renderPlatforms(){
-  var list = state.platforms.filter(function(p){ return !p.sample; });
-  list.forEach(function(p){ if(p.subject) p.progress = p.subject.progress || 0;
+  var all = state.platforms.filter(function(p){ return !p.sample; });
+  all.forEach(function(p){ if(p.subject) p.progress = p.subject.progress || 0;
     if(p.url && window.AndroidBrowser && AndroidBrowser.hasLogin){
       try{ p.hasLogin = !!AndroidBrowser.hasLogin(p.url); }catch(e){}
     } });
-  if(!list.length){
-    $("platformList").innerHTML = '<div class="empty">لسه ما ضفتش منصات — ضيف منصتك من تحت باسمها ولينكها، وهتفضل محفوظة على جهازك.</div>';
-    return;
-  }
-  $("platformList").innerHTML = list.map(function(p,i){
-    return '<div class="plat" style="--c:'+p.subject.color+';--cs:'+p.subject.soft+'">'+
-      '<div class="plat-head"><div class="plat-ic">'+p.subject.short+'</div><div><b>'+esc(p.name)+'</b>'+
-      '<div class="meta">'+p.subject.name+'</div></div></div>'+
-      '<div class="meta mt">'+(p.last ? esc(p.last)+'<br>' : '')+esc(p.note)+'</div>'+
-      '<div class="bar" style="--c:'+p.subject.color+'"><i style="width:'+p.progress+'%"></i></div>'+
-      '<div class="bar-row"><span>اكتمال المادة</span><span>'+p.progress+'%</span></div>'+
-      '<div class="btnrow"><button class="btn small" data-platenter="'+i+'">'+(p.url ? "افتحها جوّه التطبيق" : "ادخل المنصة")+'</button>'+
-      (p.url ? '<a class="btn small ghost" href="'+esc(chromeUrl(p.url))+'" target="_blank" rel="noreferrer noopener">افتح في كروم ↗</a>' : '')+
-      (p.hasLogin ? '<button class="btn small ghost" data-platlogindel="'+i+'">مسح بيانات الدخول</button>' : '')+
-      (p.sample ? '' : '<button class="btn small ghost" data-platdel="'+i+'">حذف</button>')+'</div>'+
-      (p.hasLogin ? '<div class="meta mt">بيانات الدخول محفوظة مشفرة على جهازك</div>' : '')+'</div>';
+  document.querySelectorAll("[data-platfilter]").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-platfilter") === platformFilter);
+    if(!b.dataset.bound){
+      b.dataset.bound = "1";
+      b.addEventListener("click", function(){
+        platformFilter = b.getAttribute("data-platfilter");
+        renderPlatforms();
+      });
+    }
+  });
+  var note = $("platformLoginNote");
+  if(note) note.textContent = (window.AndroidBrowser && AndroidBrowser.saveLogin)
+    ? "يوزر وباسورد كل منصة بيتحفظوا مشفرين على جهازك"
+    : "يوزر وباسورد كل منصة على جهازك بس";
+  var list = all.filter(function(p){
+    return platformFilter === "all" || platformCategory(p) === platformFilter;
+  });
+  var cards = list.map(function(p){
+    var i = all.indexOf(p);
+    var short = p.subject && p.subject.short ? String(p.subject.short) : "ق";
+    if(short.length > 2) short = short.charAt(0);
+    var cardColor = {physics:"#ffb347",chemistry:"#2dd4bf",arabic:"#ff6b9d"}[p.subject ? p.subject.id : ""] || (p.subject ? p.subject.color : "#ffb347");
+    return '<article class="plat2-card" tabindex="0" role="button" data-platenter="'+i+'" aria-label="افتح '+esc(p.name)+'" style="--c:'+cardColor+'">' +
+      '<button type="button" class="plat2-menu-btn" data-platmenu="'+i+'" aria-label="اختيارات '+esc(p.name)+'">⋯</button>' +
+      '<div class="plat2-ic">'+esc(short)+'</div>' +
+      '<div class="plat2-name">'+esc(p.name)+'</div>' +
+      '<div class="plat2-subject">'+esc(p.subject ? p.subject.name : "")+'</div>' +
+      '<div class="plat2-actions" data-platactions="'+i+'" hidden>' +
+        (p.url ? '<a href="'+esc(chromeUrl(p.url))+'" target="_blank" rel="noreferrer noopener">افتح في كروم ↗</a>' : '') +
+        (p.hasLogin ? '<button type="button" data-platlogindel="'+i+'">مسح بيانات الدخول</button>' : '') +
+        '<button type="button" data-platdel="'+i+'">حذف</button>' +
+      '</div></article>';
   }).join("");
-  document.querySelectorAll("[data-platenter]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var p = list[+b.getAttribute("data-platenter")];
-      if(p.url){
-        /* The platform page itself opens inside, video and all,
-           with AI tracking running beside it from the first minute. */
-        openPlatformInside(p);
-        toast("فتحنا «"+p.name+"» — شغّل الحصة والتحليل شغال");
-      } else {
-        $("aiSubject").value = p.subject.id;
-        updateSessionLesson();
-        $("sessionCard").scrollIntoView({behavior:"smooth", block:"start"});
-        startSession();
-        toast("فتحت حصة "+p.subject.name+" — الذكاء الاصطناعي بيتابع معاك من أول دقيقة");
+  if(!list.length) cards += '<div class="plat2-empty">لسه مفيش منصات هنا</div>';
+  cards += '<article class="plat2-card plat2-add" tabindex="0" role="button" id="platformAddOpen" aria-label="ضيف منصة جديدة">' +
+    '<div class="plat2-ic">+</div><div class="plat2-name">ضيف منصة</div><div class="plat2-subject">جديدة</div></article>';
+  $("platformList").innerHTML = cards;
+
+  function openCard(p){
+    if(p.url){
+      openPlatformInside(p);
+      toast("فتحنا «"+p.name+"» — شغّل الحصة والتحليل شغال");
+    } else {
+      $("aiSubject").value = p.subject.id;
+      updateSessionLesson();
+      $("sessionCard").scrollIntoView({behavior:"smooth", block:"start"});
+      startSession();
+      toast("فتحت حصة "+p.subject.name+" — الذكاء الاصطناعي بيتابع معاك من أول دقيقة");
+    }
+  }
+  document.querySelectorAll("[data-platenter]").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if(e.target.closest("button,a")) return;
+      openCard(all[+card.getAttribute("data-platenter")]);
+    });
+    card.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        openCard(all[+card.getAttribute("data-platenter")]);
       }
     });
   });
+  document.querySelectorAll("[data-platmenu]").forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var box = document.querySelector('[data-platactions="'+b.getAttribute("data-platmenu")+'"]');
+      if(box) box.hidden = !box.hidden;
+    });
+  });
+  var addOpen = $("platformAddOpen");
+  function showAdd(){
+    var form = $("platformAddCard");
+    form.hidden = false;
+    form.scrollIntoView({behavior:"smooth", block:"start"});
+    setTimeout(function(){ $("platName").focus(); }, 250);
+  }
+  addOpen.addEventListener("click", showAdd);
+  addOpen.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showAdd(); }
+  });
   document.querySelectorAll("[data-platdel]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var p = list[+b.getAttribute("data-platdel")];
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var p = all[+b.getAttribute("data-platdel")];
       if(p.url && window.AndroidBrowser && AndroidBrowser.deleteLogin){
-        try{ AndroidBrowser.deleteLogin(p.url); }catch(e){}
+        try{ AndroidBrowser.deleteLogin(p.url); }catch(err){}
       }
       state.platforms = state.platforms.filter(function(x){ return x!==p; });
       savePlatforms();
@@ -7097,10 +7184,11 @@ function renderPlatforms(){
     });
   });
   document.querySelectorAll("[data-platlogindel]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var p = list[+b.getAttribute("data-platlogindel")];
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var p = all[+b.getAttribute("data-platlogindel")];
       if(p.url && window.AndroidBrowser && AndroidBrowser.deleteLogin){
-        try{ AndroidBrowser.deleteLogin(p.url); }catch(e){}
+        try{ AndroidBrowser.deleteLogin(p.url); }catch(err){}
       }
       p.hasLogin = false;
       savePlatforms();
@@ -7123,6 +7211,7 @@ $("platAdd").addEventListener("click", function(){
   }
   state.platforms.push(p);
   savePlatforms();
+  if($("platformAddCard")) $("platformAddCard").hidden = true;
   $("platName").value=""; $("platUrl").value="";
   if($("platUser")) $("platUser").value="";
   if($("platPass")) $("platPass").value="";
