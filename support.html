@@ -7,9 +7,7 @@
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
 const FS='https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents';
-let rows=[],reports=[],mods=[],tab='problems',userCount=null,statsData=null,statsLoading=false,entering=false,poll=null,listenSeq=0,alertSource='',lastAuto=0;
-const lastLoad={users:0,reports:0,moderation:0};
-const tabCollection={problems:'users',reports:'reports',restricted:'moderation'};
+let rows=[],reports=[],mods=[],tab='problems',userCount=null,statsData=null,statsLoading=false,entering=false,poll=null,listenSeq=0,alertSource='';
 const loaded={users:false,reports:false,moderation:false};
 const drafts={},sending=new Set();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,14 +18,8 @@ function showAlert(text,source){alertSource=source||'action';const a=$('alert');
 /* أي خطأ بيبان هنا على طول، ومبيتمسحش اللي اتحمّل قبل كده. */
 function fail(e,context){
  console.error(e);const c=(e&&e.code)||'';
- const isLogin=(context||'').includes('الدخول');
  const msg=
-  c==='replies-full'?'وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد رقم 51. لو الطالب محتاج يكمل يفتح تذكرة جديدة.':
-  c==='PERMISSION_DENIED'||c==='permission-denied'?(isLogin?'الكود غلط، أو قواعد الأمان لسه ما اتنشرتش في Firebase، أو صاحب الدعم متسجل بحساب تاني.':'القواعد رفضت العملية (PERMISSION_DENIED). الأسباب المحتملة: وصلت لحد مسموح (زي 50 رد على التذكرة)، أو قواعد v65 لسه ما اتنشرتش، أو جلستك مش صاحب الدعم. حدّث الصفحة وشوف الحالة قبل ما تعيد المحاولة.'):
-  c==='RESOURCE_EXHAUSTED'?'حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED). استنى لبكرة، وقلّل التحديث اليدوي.':
-  c==='UNAUTHENTICATED'?'جلستك انتهت. اخرج وادخل بالكود تاني.':
-  c==='FAILED_PRECONDITION'?'المستند اتعدّل أثناء ما كنت بتبعت. حدّث الصفحة وجرّب تاني.':
-  c==='INVALID_ARGUMENT'?'البيانات اللي اتبعتت مش مطابقة لشكل القواعد (INVALID_ARGUMENT). حدّث الصفحة وجرّب تاني.':
+  c==='PERMISSION_DENIED'||c==='permission-denied'?'الكود غلط، أو قواعد الأمان لسه متحدّثتش في Firebase.':
   c==='TOO_MANY_ATTEMPTS_TRY_LATER'?'محاولات كتير. استنى شوية وجرّب تاني.':
   c==='network'?'النت بيقطع. جرّب تاني.':
   c==='notfound'?'التذكرة دي مش موجودة دلوقتي، حدّث الصفحة وجرّب تاني.':
@@ -76,11 +68,10 @@ async function fs(path,opts={}){
 }
 /* قراءة المجموعة كلها صفحة صفحة لحد ما nextPageToken يخلص.
    مفيش حد صامت: يا كل الصفحات يا خطأ باين. */
-async function listAll(collection,mask){
+async function listAll(collection){
  const docs=[];const seenTokens=new Set();let pageToken='';
  for(;;){
-  let path='/'+collection+'?pageSize=300';
-  if(mask)path+='&mask.fieldPaths='+mask.join('&mask.fieldPaths=');
+  let path='/'+collection+'?pageSize=100';
   if(pageToken)path+='&pageToken='+encodeURIComponent(pageToken);
   const d=await fs(path);
   (d.documents||[]).forEach(doc=>docs.push(doc));
@@ -143,22 +134,12 @@ async function openApp(){
  const d=await fs('/admins/owner');
  if(!d.fields||dec(d.fields.uid)!==s.uid)throw {code:'PERMISSION_DENIED'};
  show('app');$('status').textContent='أهلًا بيك في دعم قمة';$('list').innerHTML='<div class="card">جاري تحميل رسايل الدعم…</div>';
- await listen('all');lastAuto=Date.now();
- if(poll)clearInterval(poll);poll=setInterval(autoRefresh,30000);
+ await listen();
+ if(poll)clearInterval(poll);poll=setInterval(()=>listen(),20000);
 }
-/* تحديث تلقائي خفيف حماية لحصّة Firebase: كل دقيقتين للتبويب
-   المفتوح بس، وبيقف تمامًا والصفحة مخفية. التحديث اليدوي بيجيب الكل. */
-function autoRefresh(){
- if(document.hidden||tab==='stats'||!session()||$('app').classList.contains('hidden'))return;
- if(Date.now()-lastAuto<120000)return;
- lastAuto=Date.now();listen(tabCollection[tab]);
-}
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)autoRefresh();
-});
-async function listen(scope){
+async function listen(){
  const seq=++listenSeq;
- const allJobs=[
+ const jobs=[
   ['users','المشاكل',docs=>{
     userCount=docs.length;
     const next=[];
@@ -175,20 +156,17 @@ async function listen(scope){
     mods=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
   }]
  ];
- const jobs=(!scope||scope==='all')?allJobs:allJobs.filter(j=>j[0]===scope);
- const results=await Promise.allSettled(jobs.map(([collection])=>
-  listAll(collection,collection==='users'?['name','supportTickets']:null)));
+ const results=await Promise.allSettled(jobs.map(([collection])=>listAll(collection)));
  if(seq!==listenSeq)return; /* تحديث أحدث بدأ، القديم ميكتبش فوقه */
  const errors=[];
  results.forEach((r,i)=>{
   const [collection,label,apply]=jobs[i];
-  if(r.status==='fulfilled'){apply(r.value);loaded[collection]=true;lastLoad[collection]=Date.now()}
+  if(r.status==='fulfilled'){apply(r.value);loaded[collection]=true}
   else errors.push(label+' ('+((r.reason&&r.reason.code)||'خطأ')+')');
  });
  render();
  $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')+
-  ' · المشاكل: '+rows.length+' · البلاغات: '+reports.length+' · سجلات التقييد: '+mods.length+
-  ' · تحديث تلقائي كل دقيقتين للتبويب المفتوح وبيقف والصفحة مخفية، ودوس «تحديث» للكل';
+  ' · المشاكل: '+rows.length+' · البلاغات: '+reports.length+' · سجلات التقييد: '+mods.length;
  if(errors.length){
   showAlert('التحديث ما كملش في: '+errors.join('، ')+'.\nاللي ظاهر دلوقتي هو آخر نسخة وصلت، ومفيش حاجة اتمسحت. دوس تحديث تاني.','listen');
   $('status').textContent='فيه جزء ما اتحدّثش، شوف التنبيه اللي فوق.';
@@ -223,11 +201,11 @@ window.actMod=async(uid,name,act)=>{
     partial='التقييد اتطبق، لكن إشعار الطالب فشل ('+((e&&e.code)||'خطأ')+'). متدوسش تقييد تاني؛ ابعت التحذير من زرار «ابعت تحذير» لو عايز.';
    }
   }
-  await listen('moderation');
+  await listen();
   if(partial){showAlert(partial,'action');$('status').textContent='التقييد اتطبق، بس إشعار التحذير ما وصلش.'}
  }catch(e){fail(e,'إجراء التقييد ما كملش')}
 };
-window.reviewReport=async id=>{try{clearAlert();await patchDoc('/reports/'+encodeURIComponent(id),{status:'reviewed'});$('status').textContent='البلاغ اتعلّم إنه اتراجع.';await listen('reports')}catch(e){fail(e,'تعليم البلاغ ما كملش')}};
+window.reviewReport=async id=>{try{clearAlert();await patchDoc('/reports/'+encodeURIComponent(id),{status:'reviewed'});$('status').textContent='البلاغ اتعلّم إنه اتراجع.';await listen()}catch(e){fail(e,'تعليم البلاغ ما كملش')}};
 function modActs(uid,name){
  const u=encodeURIComponent(uid),n=encodeURIComponent(name||'طالب');
  const b=(act,label,cls='')=>`<button class="${cls}" onclick="actMod(decodeURIComponent('${u}'),decodeURIComponent('${n}'),'${act}')">${label}</button>`;
@@ -237,9 +215,9 @@ $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 $('retry').onclick=()=>location.reload();
 $('logout').onclick=()=>{if(poll)clearInterval(poll);try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت. اكتب الكود عشان تدخل تاني.'};
-$('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
+$('refresh').onclick=()=>{listen();if(tab==='stats')loadStats()};
 $('search').oninput=render;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats()});
 const ticketKey=r=>r.uid+'|'+(r.ticket.code||'')+'|'+(r.ticket.createdAt||'');
 function captureDrafts(){
  document.querySelectorAll('textarea[data-draft]').forEach(t=>{drafts[t.dataset.draft]=t.value});
@@ -248,26 +226,15 @@ function captureDrafts(){
 /* إحصائيات تجميعية: أجهزة نشطة في اليوم من بصمات مموّهة، من غير أي
    بيانات شخصية. القراءة لصاحب الدعم بس حسب القواعد. */
 function dayKey(d){return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-/* عدّ باستعلام تجميعي (aggregation count) من غير قراءة كل مستند:
-   بيتحسب على السيرفر وبيستهلك قراءات أقل بكتير من listAll. */
-async function countDocs(parentPath,collectionId){
- const d=await fs(parentPath+':runAggregationQuery',{method:'POST',retryable:true,
-  body:JSON.stringify({structuredAggregationQuery:{
-   structuredQuery:{from:[{collectionId}]},
-   aggregations:[{alias:'count',count:{}}]}})});
- const row=Array.isArray(d)?d.find(x=>x&&x.result):null;
- const v=row&&row.result.aggregateFields&&row.result.aggregateFields.count;
- if(!v)throw {code:'bad-aggregation'};
- return dec(v)||0;
-}
 async function loadStats(){
  if(statsLoading)return;statsLoading=true;
  try{
   const days=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
-  const counts=await Promise.all(days.map(async d=>({
-   date:d,count:await countDocs('/statsDaily/'+dayKey(d),'devices')
-  })));
+  const counts=await Promise.all(days.map(async d=>{
+   const docs=await listAll('statsDaily/'+dayKey(d)+'/devices');
+   return {date:d,count:docs.length};
+  }));
   statsData={counts,at:new Date()};
  }catch(e){
   statsData={error:(e&&e.code)||'خطأ'};
@@ -276,17 +243,13 @@ async function loadStats(){
 function renderStats(){
  if(statsLoading&&!statsData)return '<div class="card">جاري تحميل الإحصائيات…</div>';
  if(!statsData)return '<div class="card">دوس تحديث عشان تحمل الإحصائيات.</div>';
- if(statsData.error){
-  if(statsData.error==='PERMISSION_DENIED')return '<div class="card">الإحصائيات مش متاحة: القواعد رفضت القراءة (PERMISSION_DENIED). غالبًا قواعد v65 لسه ما اتنشرتش في Firebase، أو جلستك مش صاحب الدعم. انشر القواعد ودوس تحديث.</div>';
-  if(statsData.error==='RESOURCE_EXHAUSTED')return '<div class="card">حصّة Firebase المجانية خلصت النهاردة (RESOURCE_EXHAUSTED)، فالإحصائيات مش هتتحمل دلوقتي. جرّب بكرة.</div>';
-  return '<div class="card">الإحصائيات ما اتحمّلتش ('+esc(statsData.error)+'). دوس تحديث وجرّب تاني.</div>';
- }
+ if(statsData.error)return '<div class="card">الإحصائيات لسه مش شغالة ('+esc(statsData.error)+'). غالبًا قواعد الأمان الجديدة لسه ما اتنشرتش في Firebase، أو لسه مفيش أجهزة عدّت النهاردة. انشر ملف قواعد v64 وهتظهر هنا.</div>';
  const c=statsData.counts,today=c[c.length-1].count,week=c.reduce((a,x)=>a+x.count,0);
  const rowsHtml=c.slice().reverse().map(x=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #eeeaff"><span>'+esc(x.date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="sp"></span><b>'+x.count+'</b></div>').join('');
  return '<div class="card"><div class="row"><b>أجهزة نشطة النهاردة</b><span class="sp"></span><b style="font-size:26px">'+today+'</b></div>'
   +'<div class="row"><span>مجموع آخر 7 أيام (جهاز-يوم)</span><span class="sp"></span><b>'+week+'</b></div>'
-  + '<div class="row"><span>مستندات users (طلبة عملوا مستند، مش كل حسابات جوجل)</span><span class="sp"></span><b>'+(userCount==null?'لسه ما اتحمّلش':userCount)+'</b></div>'
-  +'<div class="muted" style="margin-top:8px">العدّ تجميعي من بصمات مموّهة بتتغير كل يوم، من غير أسماء أو إيميلات، ومش بيظهر للطلبة، وبيتحسب باستعلام تجميعي من غير قراءة كل بصمة. آخر تحميل '+esc(statsData.at.toLocaleTimeString('ar-EG'))+'</div></div>'
+  +'<div class="row"><span>إجمالي المسجلين بجوجل (مستندات users)</span><span class="sp"></span><b>'+(userCount==null?'لسه ما اتحمّلش':userCount)+'</b></div>'
+  +'<div class="muted" style="margin-top:8px">العدّ تجميعي من بصمات مموّهة بتتغير كل يوم، من غير أسماء أو إيميلات، ومش بيظهر للطلبة. آخر تحميل '+esc(statsData.at.toLocaleTimeString('ar-EG'))+'</div></div>'
   +'<div class="card"><b>آخر 7 أيام</b>'+rowsHtml+'</div>';
 }
 function render(){
@@ -317,12 +280,9 @@ function render(){
  $('list').innerHTML=data.length?data.map((r,i)=>{const t=r.ticket,waiting=t.status!=='answered',key=ticketKey(r);
  return `<article class="card"><div class="row"><b>${esc(r.name)}</b><span class="muted">${esc(t.code)}</span><span class="sp"></span><span class="badge ${waiting?'':'ok'}">${waiting?'مستني رد':'اترد عليه'}</span></div>
  <div class="muted">${esc(when(t.createdAt))}</div><div class="msg">${esc(t.message)}</div>
- ${[...(t.studentReplies||[]).map(x=>({who:'الطالب',text:x.text,at:x.at,cls:''})),
-    ...(t.replies||[]).map(x=>({who:'ردك',text:typeof x==='string'?x:x.text,at:typeof x==='string'?null:x.at,cls:' reply'}))]
-   .sort((a,b)=>(a.at||t.createdAt||0)-(b.at||t.createdAt||0))
-   .map(x=>`<div class="msg${x.cls}"><b>${x.who}:</b> ${esc(x.text)}${x.at?`<div class="muted">${esc(when(x.at))}</div>`:''}</div>`).join('')}
- ${(t.replies||[]).length>=50?'<div class="msg">وصلت لحد 50 رد دعم على التذكرة دي، والقواعد بتمنع رد جديد. لو الطالب محتاج يكمل يفتح تذكرة جديدة.</div>':''}
- <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></article>`}).join(''):(loaded.users?'<div class="card">مفيش رسايل دعم لسه.</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>');
+ ${(t.studentReplies||[]).map(x=>`<div class="msg"><b>الطالب:</b> ${esc(x.text)}</div>`).join('')}
+ ${(t.replies||[]).map(x=>`<div class="msg reply"><b>ردك:</b> ${esc(typeof x==='string'?x:x.text)}</div>`).join('')}
+ <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea><button ${sending.has(key)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':'ابعت الرد'}</button></article>`}).join(''):(loaded.users?'<div class="card">مفيش رسايل دعم لسه.</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>');
  window._data=data}
 /* الرد بيتبعت بشرط نسخة المستند (currentDocument.updateTime):
    لو الطالب كتب حاجة بين القراءة والكتابة، الكتابة بتترفض وبنقرا
@@ -345,7 +305,6 @@ window.sendReply=async(i,btn)=>{
    if(!matches.length)throw {code:'notfound'};
    if(matches.length>1)throw {code:'duplicate-ticket'};
    const idx=matches[0].idx;
-   if((arr[idx].replies||[]).length>=50)throw {code:'replies-full'};
    const next=arr.map((t,j)=>j!==idx?t:{...t,status:'answered',
      replies:[...(Array.isArray(t.replies)?t.replies:[]),{text:text.slice(0,1500),at:Date.now(),from:'support'}]});
    const precondition=doc.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'';
@@ -363,7 +322,7 @@ window.sendReply=async(i,btn)=>{
   delete drafts[key];
   const ta=$('reply-'+i);if(ta)ta.value='';
   $('status').textContent='الرد اتبعت وهيظهر للطالب في إشعارات التطبيق.';
-  await listen('users');
+  await listen();
  }catch(e){
   drafts[key]=text; /* الرد اللي كتبته مبيضيعش */
   fail(e,'رد الدعم ما اتبعتش');
