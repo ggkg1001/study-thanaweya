@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قمة — ميتنج تجريبي</title>
+<script src="peerjs.min.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+  body{margin:0;background:#241243;color:#fff;min-height:100vh}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 110px}
+  h1{font-size:26px;margin:8px 0 2px}
+  h1 .gold{color:#f5c542} h1 .pink{color:#ff6fa5}
+  .sub{color:#cbb8ff;font-size:14px;margin-bottom:18px}
+  .card{background:#2f1a5e;border:1px solid #4a2f8f;border-radius:16px;padding:18px;margin-bottom:14px}
+  label{display:block;font-size:14px;color:#e6dcff;margin:10px 0 6px}
+  input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:16px}
+  select,textarea,input[type=datetime-local],input[type=number],input[type=file]{width:100%;padding:12px;border-radius:10px;border:1px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:16px}
+  textarea{min-height:74px;resize:vertical;font-family:inherit}
+  .exp-row{border:1px solid #4a2f8f;border-radius:12px;padding:12px;margin-top:10px;background:#1c0d3d;line-height:1.9}
+  .exp-row img{max-width:100%;border-radius:10px;margin-top:8px}
+  .exp-opt{display:block;width:100%;text-align:right;margin-top:8px;background:#4a2f8f;color:#fff}
+  .exp-opt.picked{background:#f5c542;color:#241243}
+  .consent{display:flex;gap:10px;align-items:flex-start;background:#1c0d3d;border-radius:10px;padding:12px;margin-top:14px;font-size:14px;line-height:1.7}
+  .consent input{margin-top:5px;width:18px;height:18px;accent-color:#f5c542}
+  button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+  .primary{background:#f5c542;color:#241243;width:100%;margin-top:14px}
+  .secondary{background:#ff6fa5;color:#241243;width:100%;margin-top:14px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  #status{font-size:14px;color:#ffd97a;min-height:22px;margin-top:10px}
+  .code{font-size:30px;letter-spacing:4px;font-weight:800;color:#f5c542;direction:ltr;text-align:center}
+  #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .tile{position:relative;background:#160a33;border-radius:16px;overflow:hidden;aspect-ratio:4/3;border:2px solid transparent}
+  .tile.speaking{border-color:#f5c542}
+  .tile video{width:100%;height:100%;object-fit:cover;background:#160a33}
+  .tile .name{position:absolute;bottom:8px;right:8px;background:rgba(20,8,48,.75);padding:3px 10px;border-radius:20px;font-size:13px}
+  .tile .acts{position:absolute;top:8px;left:8px;display:flex;gap:6px}
+  .tile .acts button{padding:5px 10px;font-size:12px;border-radius:20px;background:rgba(20,8,48,.8);color:#fff}
+  .bar{position:fixed;bottom:0;right:0;left:0;background:rgba(22,10,51,.96);padding:12px;display:none;justify-content:center;gap:10px;flex-wrap:wrap}
+  .bar button{min-width:110px}
+  .off{background:#4a2f8f;color:#fff}.on{background:#f5c542;color:#241243}
+  .leave{background:#e5484d;color:#fff}
+  .hidden{display:none!important}
+  .note{font-size:12px;color:#b9a5e8;line-height:1.8}
+  /* شاشة كبيرة (كمبيوتر): كل الأقسام واضحة، مفيش حاجة مقصوصة أو مستخبية */
+  @media (min-width:900px){
+    .wrap{max-width:1240px;padding:28px 28px 130px}
+    h1{font-size:34px}
+    #lobby{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    #lobby .card{margin-bottom:0}
+    #teachersCard{grid-column:1/-1}
+    #status{grid-column:1/-1}
+    #grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+    .bar{gap:8px;padding:14px 20px}
+    .bar button{min-width:0;padding:13px 20px}
+    #panel{max-width:860px;bottom:92px}
+  }
+  @media (max-width:560px){
+    .bar button{min-width:0;flex:1 1 30%;padding:11px 6px;font-size:14px}
+    .wrap{padding-bottom:170px}
+    #panel{bottom:150px}
+  }
+</style>
+</head>
+<body>
+<div id="qimmaExpLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#140a2d;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box"><div dir="rtl" style="background:#2f1a5e;border:1px solid #5a3fa8;border-radius:18px;padding:22px;max-width:430px;width:100%;color:#fff;box-sizing:border-box"><div style="font-size:22px;font-weight:800;margin-bottom:14px">كود التجريبي</div><input id="qimmaExpCode2" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="الكود" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:17px;direction:ltr;text-align:center;letter-spacing:1px"><button id="qimmaExpUnlock2" type="button" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;background:#f5c542;color:#241243;font-size:16px;font-weight:800;cursor:pointer">دخول</button><p id="qimmaExpLockMsg2" role="status" style="color:#ffd97a;min-height:22px;margin:10px 0 0"></p></div></div>
+<script>try{var qv=JSON.parse(localStorage.getItem("qimmaExpTester")||"null");if(qv&&typeof qv.hash==="string"&&/^[0-9a-f]{64}$/.test(qv.hash))document.getElementById("qimmaExpLockOverlay").style.display="none";}catch(e){}</script>
+
+<div class="wrap">
+  <button id="backBtn" class="off" style="margin-bottom:12px">رجوع لقمة</button>
+  <h1><span class="gold">قمة</span> — ميتنج <span class="pink">تجريبي</span></h1>
+  <div class="sub">نسخة تجريبية منفصلة للتجربة بس، مش جزء من قمة المنشورة ومش بتتحدث منها. الغرفة للأصحاب بالكود، بحد أقصى ٦ طلبة.</div>
+
+  <div id="lobby">
+    <div class="card">
+      <label>اسمك (هيظهر للي معاك في الغرفة)</label>
+      <input type="text" id="name" maxlength="30" placeholder="اكتب اسمك">
+      <div class="consent">
+        <input type="checkbox" id="consent">
+        <div>أنا موافق أشغّل <b>الميكروفون</b> في الميتنج ده. <b>الكاميرا مقفولة</b> ومش هتفتح غير لو دوست زرار «افتح الكاميرا» بنفسي. أقدر أكتم الميكروفون في أي وقت، ومفيش تسجيل.</div>
+      </div>
+    </div>
+    <div class="card">
+      <button class="primary" id="createBtn" style="font-size:20px;padding:18px">بداية ميتنج</button>
+      <div class="note" style="text-align:center;margin-top:8px">هيفتح مكالمة صوتية على طول، والكاميرا مقفولة لحد ما تفتحها بنفسك من جوه.</div>
+    </div>
+    <div class="card">
+      <b>ادخل غرفة صاحبك</b>
+      <label>كود الغرفة (٦ حروف/أرقام)</label>
+      <input type="text" id="joinCode" maxlength="6" style="direction:ltr;text-align:center;letter-spacing:4px;text-transform:uppercase" placeholder="ABC123">
+      <button class="secondary" id="joinBtn">دخول الغرفة</button>
+    </div>
+    <div id="status"></div>
+    <p class="note">قواعد الغرفة: مذاكرة بس، احترام الكل، صاحب الغرفة يقدر يطرد أي حد، وأي إساءة تتبلّغ من زرار «إبلاغ».</p>
+
+    <button class="secondary" id="teachersToggle" type="button" aria-expanded="false" aria-controls="teachersCard" style="margin-bottom:14px">افتح المدرسين ومواعيد الحصص</button>
+    <div class="card hidden" id="teachersCard">
+      <b style="font-size:18px">المدرسين ومواعيد الحصص</b>
+      <div class="note">نموذج تجريبي: البيانات محفوظة على الجهاز ده بس. حساب المدرس ما بيشتغلش غير بعد موافقة محمد يدويًا.</div>
+      <div id="notifBox"></div>
+      <button class="off" id="notifBtn" style="width:100%;margin-top:10px">فعّل إشعارات قبل الدرس</button>
+      <label>المدرسين المعتمدين — تابع اللي يعجبك</label>
+      <div id="teacherList"></div>
+      <label>حصص جاية للمدرسين اللي بتتابعهم</label>
+      <div id="lessonList" class="note">لسه ما تابعتش مدرس.</div>
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <b>تسجيل مدرس جديد</b>
+      <label>اسم المدرس</label><input type="text" id="tName" maxlength="40">
+      <label>المادة</label><input type="text" id="tSubject" maxlength="40">
+      <label>رقم التواصل (لمراجعة محمد بس، مش بيظهر للطلبة)</label><input type="text" id="tPhone" maxlength="20">
+      <button class="secondary" id="tRegister">ابعت طلب التسجيل</button>
+      <div id="tStatus" class="note"></div>
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <b>إضافة حصة (للمدرس المعتمد)</b>
+      <label>المدرس</label><select id="lessonTeacher" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8"></select>
+      <label>عنوان الحصة</label><input type="text" id="lessonTitle" maxlength="80">
+      <label>المعاد</label><input type="datetime-local" id="lessonWhen" style="width:100%;padding:12px;border-radius:10px;background:#1c0d3d;color:#fff;border:1px solid #5a3fa8">
+      <button class="primary" id="lessonAdd">ضيف الحصة</button>
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <button class="secondary" id="hwToggle" type="button" aria-expanded="false" aria-controls="hwCard" style="margin-bottom:10px">افتح واجب بعد الحصة</button>
+      <div id="hwCard" class="hidden">
+        <b style="font-size:18px">واجب بعد الحصة — تجريبي</b>
+        <div class="note">نموذج على الجهاز ده بس: المدرس يحط الواجب، والطالب يسلّم صورة الحل، والمدرس يشوف مين سلّم. التسليم الحقيقي بين أجهزة مختلفة محتاج Firebase Storage لرفع الصور + Firestore (التصميم موثق في README التجريبي)، فاللي هنا ما بيتبعتش لجهاز تاني.</div>
+        <b>المدرس: حط واجب جديد</b>
+        <label>المدرس</label><select id="hwTeacher"></select>
+        <label>عنوان الواجب</label><input type="text" id="hwTitle" maxlength="100" placeholder="مثال: حل أسئلة الدرس الأول">
+        <label>تفاصيل الواجب</label><textarea id="hwDetails" maxlength="500" placeholder="اكتب المطلوب بالظبط…"></textarea>
+        <label>آخر معاد للتسليم</label><input type="datetime-local" id="hwDue">
+        <button class="primary" id="hwAdd">انشر الواجب</button>
+        <div id="hwStatus" class="note"></div>
+        <hr style="border-color:#4a2f8f;margin:16px 0">
+        <b>الطالب: سلّم واجبك</b>
+        <label>اسمك</label><input type="text" id="hwStudentName" maxlength="40" placeholder="اكتب اسمك">
+        <div id="hwList"></div>
+        <hr style="border-color:#4a2f8f;margin:16px 0">
+        <b>المدرس: مين سلّم؟</b>
+        <div id="hwSubmissions" class="note">لسه مفيش تسليمات.</div>
+      </div>
+
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <button class="secondary" id="filesToggle" type="button" aria-expanded="false" aria-controls="filesCard" style="margin-bottom:10px">افتح ملفات المدرس</button>
+      <div id="filesCard" class="hidden">
+        <b style="font-size:18px">ملفات المدرس — تجريبي</b>
+        <div class="note">ملخصات وملازم المدرس لطلبته. هنا المدرس يضيف رابط، أو ملف صغير يتحفظ على الجهاز ده بس. الرفع الحقيقي لملفات توصل لكل الطلبة محتاج Firebase Storage (موثق في README).</div>
+        <label>المدرس</label><select id="fileTeacher"></select>
+        <label>عنوان الملخص/الملزمة</label><input type="text" id="fileTitle" maxlength="100">
+        <label>رابط الملف (اختياري)</label><input type="text" id="fileUrl" maxlength="500" placeholder="https://…" style="direction:ltr;text-align:left">
+        <label>أو ملف من الجهاز (صغير، لحد حوالي ١٫٥ ميجا في النموذج)</label>
+        <input type="file" id="fileLocal">
+        <button class="primary" id="fileAdd">ضيف الملف</button>
+        <div id="fileStatus" class="note"></div>
+        <label>ملفات المدرسين</label>
+        <div id="fileList" class="note">لسه مفيش ملفات.</div>
+      </div>
+
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <button class="secondary" id="askToggle" type="button" aria-expanded="false" aria-controls="askCard" style="margin-bottom:10px">افتح اسأل مدرس</button>
+      <div id="askCard" class="hidden">
+        <b style="font-size:18px">اسأل مدرس — تجريبي</b>
+        <div class="note">الطالب يبعت سؤال والمدرس يرد جوه البرنامج. النموذج ده على الجهاز ده بس؛ الأسئلة والردود بين أجهزة حقيقية محتاجة مزامنة Firestore بقواعد أمان (موثقة في README).</div>
+        <label>اسمك</label><input type="text" id="askStudentName" maxlength="40" placeholder="اكتب اسمك">
+        <label>المدرس</label><select id="askTeacher"></select>
+        <label>سؤالك</label><textarea id="askText" maxlength="800" placeholder="اكتب سؤالك للمدرس…"></textarea>
+        <button class="primary" id="askSend">ابعت السؤال</button>
+        <div id="askStatus" class="note"></div>
+        <label>الأسئلة والردود</label>
+        <div id="askList" class="note">لسه مفيش أسئلة.</div>
+      </div>
+      <hr style="border-color:#4a2f8f;margin:16px 0">
+      <b>مراجعة محمد (تجريبي)</b>
+      <div class="note">في النسخة الحقيقية دي هتبقى في صفحة الدعم بحساب محمد بس.</div>
+      <div id="pendingList"></div>
+    </div>
+  </div>
+
+  <div id="room" class="hidden">
+    <div class="card">
+      <div style="text-align:center;font-size:14px;color:#cbb8ff">كود الغرفة — ابعته لصحابك بس</div>
+      <div class="code" id="roomCode"></div>
+      <div class="row">
+        <button class="off" id="copyBtn">نسخ الكود</button>
+        <button class="off" id="shareBtn">مشاركة</button>
+      </div>
+      <div id="status2" style="font-size:14px;color:#ffd97a;margin-top:10px;text-align:center"></div>
+    </div>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<div id="recBanner" class="hidden" style="position:fixed;top:0;right:0;left:0;background:#e5484d;color:#fff;text-align:center;padding:8px;font-weight:800;z-index:50">🔴 الميتنج بيتسجل دلوقتي بموافقة كل اللي في الغرفة</div>
+
+<div id="panel" class="hidden" style="position:fixed;bottom:76px;right:12px;left:12px;max-width:640px;margin:0 auto;background:#2f1a5e;border:1px solid #5a3fa8;border-radius:16px;padding:14px;z-index:40;max-height:55vh;overflow:auto">
+  <div id="panelChat" class="hidden">
+    <b>شات الميتنج</b> <button class="off" type="button" data-close-panel="chat" style="padding:4px 12px;font-size:13px;float:left">اقفل الشات</button>
+    <div id="chatLog" style="min-height:120px;max-height:32vh;overflow:auto;margin:10px 0;font-size:14px;line-height:1.9"></div>
+    <div class="row"><input type="text" id="chatInput" maxlength="300" placeholder="اكتب رسالة…"><button class="primary" id="chatSend" style="margin:0;flex:0 0 90px">ابعت</button></div>
+  </div>
+  <div id="panelBoard" class="hidden">
+    <b>سبورة مشتركة</b> <button class="off" type="button" data-close-panel="board" style="padding:4px 12px;font-size:13px;float:left">اقفل السبورة</button> <span class="note">ارسم بصوبعك أو الماوس، وكل اللي في الغرفة شايفين.</span>
+    <canvas id="board" width="900" height="520" style="width:100%;background:#fff;border-radius:12px;touch-action:none;margin-top:10px"></canvas>
+    <div class="row" style="margin-top:8px">
+      <button class="off" data-color="#241243">قلم غامق</button>
+      <button class="off" data-color="#e5484d">قلم أحمر</button>
+      <button class="off" id="boardClear">امسح السبورة</button>
+    </div>
+  </div>
+  <div id="panelAttendance" class="hidden">
+    <b>حضور وغياب الميتنج</b> <button class="off" type="button" data-close-panel="attendance" style="padding:4px 12px;font-size:13px;float:left">اقفل الحضور</button>
+    <div class="note">بيتسجل تلقائيًا مين دخل ومين خرج وبوقت. القائمة الكاملة عند صاحب الغرفة، وبتتحفظ على جهازه.</div>
+    <div id="attendanceList" style="margin-top:10px;font-size:15px;line-height:2"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="off" id="attendanceCopy" type="button">انسخ قائمة الحضور</button>
+    </div>
+  </div>
+  <div id="panelQuiz" class="hidden">
+    <b>كويز سريع في الحصة</b> <button class="off" type="button" data-close-panel="quiz" style="padding:4px 12px;font-size:13px;float:left">اقفل الكويز</button>
+    <div id="quizHostBox">
+      <div class="note">صاحب الغرفة (المدرس) يسأل سؤال اختيارات، والطلبة تجاوب من عندها، والنتيجة تظهر هنا أول بأول. الإجابة الصح ما بتتبعتش للطلبة مع السؤال.</div>
+      <label>السؤال</label><input type="text" id="quizQ" maxlength="300" placeholder="اكتب سؤال الكويز…">
+      <label>الاختيارات (كل اختيار في سطر، من ٢ لـ٦)</label>
+      <textarea id="quizOpts" placeholder="اختيار ١&#10;اختيار ٢&#10;اختيار ٣&#10;اختيار ٤"></textarea>
+      <label>رقم الاختيار الصح (١ يعني أول سطر)</label>
+      <input type="number" id="quizCorrect" min="1" max="6" value="1">
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="quizStart" type="button" style="margin:0">ابعت الكويز للطلبة</button>
+        <button class="off" id="quizClose" type="button">اقفل الكويز واعرض النتيجة</button>
+      </div>
+    </div>
+    <div id="quizPlay" style="margin-top:12px"></div>
+    <div id="quizResults" style="margin-top:12px;font-size:15px;line-height:2"></div>
+  </div>
+  <div id="panelPeople" class="hidden">
+    <b>المشاركين</b> <button class="off" type="button" data-close-panel="people" style="padding:4px 12px;font-size:13px;float:left">اقفل المشاركين</button>
+    <div id="peopleList" style="margin-top:10px;font-size:15px;line-height:2.2"></div>
+  </div>
+</div>
+
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(10,4,28,.8);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="max-width:420px;width:100%">
+    <b id="modalText"></b>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="modalYes" style="margin:0">موافق</button>
+      <button class="off" id="modalNo">مش موافق</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <button id="micBtn" aria-pressed="false" class="on">اكتم الميكروفون</button>
+  <button id="camBtn" aria-pressed="false" class="off">افتح الكاميرا</button>
+  <button id="screenBtn" aria-pressed="false" class="off">مشاركة شاشة</button>
+  <button id="handBtn" aria-pressed="false" class="off">✋ رفع إيد</button>
+  <button id="chatBtn" aria-pressed="false" class="off">الشات</button>
+  <button id="boardBtn" aria-pressed="false" class="off">السبورة</button>
+  <button id="peopleBtn" aria-pressed="false" class="off">المشاركين</button>
+  <button id="attendanceBtn" aria-pressed="false" class="off">الحضور</button>
+  <button id="quizBtn" aria-pressed="false" class="off">كويز سريع</button>
+  <button id="recBtn" aria-pressed="false" class="off">⏺ تسجيل</button>
+  <button id="leaveBtn" class="leave">مغادرة</button>
+</div>
+
+<script>
+"use strict";
+const MAX_PEOPLE = 6;
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const AUTOTEST = params.get("autotest"); // host | guest  (للاختبار الآلي فقط)
+
+let peer=null, localStream=null, myName="", roomCode="", isHost=false;
+let hostConn=null;                 // guest -> host data connection
+const calls=new Map();             // peerId -> MediaConnection
+const dataConns=new Map();         // peerId -> DataConnection (host side + guest mesh)
+const names=new Map();             // peerId -> display name
+let kicked=false;
+const hands=new Set(), micStates=new Map();
+let handUp=false, sharing=false, screenTrack=null, camTrackBeforeShare=null;
+let recorder=null, recChunks=[], recConsents=null, recording=false, hostMutedMe=false;
+const remoteStreams=new Map();
+
+function setStatus(t){ $("status").textContent=t; const s=$("status2"); if(s) s.textContent=t; document.title="قمة ميتنج: "+t; }
+function randCode(){ const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function hostId(code){ return "qimma-meet-"+code.toLowerCase()+"-host"; }
+function guestId(){ return "qimma-meet-g-"+Math.random().toString(36).slice(2,12); }
+
+async function getMedia(){
+  // الكاميرا مقفولة افتراضيًا دايمًا: الدخول بالميكروفون بس،
+  // والكاميرا ما بتتطلبش أصلًا غير لما الطالب يدوس «افتح الكاميرا».
+  localStream = await navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true},
+    video:false
+  });
+  // مسار فيديو فاضي (مش كاميرا) عشان لما الطالب يفتح الكاميرا تتبدل
+  // في نفس الاتصال من غير إعادة تفاوض. الكاميرا نفسها ما اتطلبتش.
+  const cv=document.createElement("canvas"); cv.width=640; cv.height=480;
+  const cx=cv.getContext("2d"); cx.fillStyle="#241243"; cx.fillRect(0,0,640,480);
+  cx.fillStyle="#cbb8ff"; cx.font="bold 34px sans-serif"; cx.textAlign="center";
+  cx.fillText("الكاميرا مقفولة",320,250);
+  const blank=cv.captureStream(2).getVideoTracks()[0];
+  blank.enabled=false; blank._isBlank=true;
+  localStream.addTrack(blank);
+  return localStream;
+}
+
+function addTile(peerId,name,stream,isMe){
+  removeTile(peerId);
+  const d=document.createElement("div"); d.className="tile"; d.id="tile-"+peerId;
+  const v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=!!isMe;
+  if(stream) v.srcObject=stream;
+  const n=document.createElement("div"); n.className="name"; n.textContent=name+(isMe?" (انت)":"");
+  d.append(v,n);
+  if(!isMe){
+    const acts=document.createElement("div"); acts.className="acts";
+    const rep=document.createElement("button"); rep.textContent="إبلاغ";
+    rep.onclick=()=>{ reportUser(peerId,name); };
+    acts.append(rep);
+    if(isHost){
+      const kick=document.createElement("button"); kick.textContent="طرد";
+      kick.onclick=()=>kickUser(peerId);
+      acts.append(kick);
+    }
+    d.append(acts);
+  }
+  $("grid").append(d);
+  if(stream) watchSpeaking(peerId,stream,d);
+  v.play().catch(()=>{});
+}
+function removeTile(peerId){ const t=$("tile-"+peerId); if(t) t.remove(); }
+
+function watchSpeaking(peerId,stream,tile){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ctx.createMediaStreamSource(stream);
+    const an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+    const buf=new Uint8Array(an.frequencyBinCount);
+    (function loop(){
+      if(!document.body.contains(tile)){ ctx.close().catch(()=>{}); return; }
+      an.getByteFrequencyData(buf);
+      const avg=buf.reduce((a,b)=>a+b,0)/buf.length;
+      tile.classList.toggle("speaking",avg>18);
+      requestAnimationFrame(loop);
+    })();
+  }catch(e){/* speaking indicator is optional */}
+}
+
+function reportUser(peerId,name){
+  // في النسخة الحقيقية: يتبعت لصفحة الدعم زي بلاغات الشات بالظبط.
+  setStatus("اتسجل بلاغ عن "+name+" (في النموذج التجريبي البلاغ بيظهر هنا بس).");
+}
+
+function kickUser(peerId){
+  const c=dataConns.get(peerId);
+  if(c) c.send({type:"kick"});
+  setTimeout(()=>{ closePeer(peerId); broadcastRoster(); },300);
+}
+
+function closePeer(peerId){
+  if(names.has(peerId)&&peerId!==peer?.id) recordLeave(peerId);
+  const call=calls.get(peerId); if(call){ try{call.close()}catch(e){} calls.delete(peerId); }
+  const dc=dataConns.get(peerId); if(dc){ try{dc.close()}catch(e){} dataConns.delete(peerId); }
+  names.delete(peerId); hands.delete(peerId); micStates.delete(peerId); remoteStreams.delete(peerId); removeTile(peerId); refreshPeople();
+}
+
+function roster(){ return [...names.entries()].map(([id,name])=>({id,name})); }
+
+// رسائل الغرفة كلها بتعدي على صاحب الغرفة وهو بيوزعها (relay)
+function sendAll(msg){
+  if(!peer) return;
+  msg.from=peer.id; msg.fromName=myName;
+  if(isHost){ dataConns.forEach(c=>{ try{c.send(msg)}catch(e){} }); }
+  else if(hostConn&&hostConn.open){ hostConn.send(msg); }
+}
+const RELAY_TYPES=["chat","hand","board","board-clear","mic-state","rec-request","rec-consent","rec-started","rec-stopped","mute-cmd","quiz-question","quiz-results","quiz-close"];
+function applyRoomMsg(msg){
+  if(msg.from===peer.id) return;
+  if(msg.type==="chat") addChat(msg.fromName,msg.text);
+  if(msg.type==="hand"){ msg.up?hands.add(msg.from):hands.delete(msg.from); refreshPeople(); markHand(msg.from,msg.up);
+    if(msg.up) setStatus(msg.fromName+" رفع إيده ✋"); }
+  if(msg.type==="mic-state"){ micStates.set(msg.from,msg.on); refreshPeople(); }
+  if(msg.type==="board") drawStroke(msg,false);
+  if(msg.type==="board-clear") clearBoard(false);
+  if(msg.type==="rec-request") askRecordConsent(msg);
+  if(msg.type==="rec-consent") collectConsent(msg);
+  if(msg.type==="rec-started"){ recording=true; $("recBanner").classList.remove("hidden"); syncRecBtn(); }
+  if(msg.type==="rec-stopped"){ recording=false; $("recBanner").classList.add("hidden"); syncRecBtn(); setStatus("التسجيل وقف."); }
+  if(msg.type==="mute-cmd" && msg.target===peer.id) applyHostMute(msg.mute);
+  if(msg.type==="quiz-question") receiveQuiz(msg);
+  if(msg.type==="quiz-results") renderQuizResults(msg.results,msg.closed);
+  if(msg.type==="quiz-close") renderQuizResults(msg.results,true);
+}
+function markHand(pid,up){
+  const t=$("tile-"+pid); if(!t) return;
+  let b=t.querySelector(".hand");
+  if(up&&!b){ b=document.createElement("div"); b.className="hand";
+    b.style.cssText="position:absolute;top:8px;right:8px;font-size:26px"; b.textContent="✋"; t.append(b); }
+  if(!up&&b) b.remove();
+}
+function broadcastRoster(){
+  if(!isHost) return;
+  const msg={type:"roster",people:roster()};
+  dataConns.forEach(c=>{ try{c.send(msg)}catch(e){} });
+}
+
+function handleCall(call){
+  call.answer(localStream);
+  const pid=call.peer;
+  calls.set(pid,call);
+  call.on("stream",s=>{ remoteStreams.set(pid,s); addTile(pid,names.get(pid)||call.metadata?.name||"طالب",s,false); refreshPeople(); setStatus("متصل — "+(names.size)+" في الغرفة"); });
+  call.on("close",()=>closePeer(pid));
+  call.on("error",()=>closePeer(pid));
+}
+function callPeer(pid){
+  if(calls.has(pid)||pid===peer.id) return;
+  const call=peer.call(pid,localStream,{metadata:{name:myName}});
+  if(!call) return;
+  calls.set(pid,call);
+  call.on("stream",s=>{ remoteStreams.set(pid,s); addTile(pid,names.get(pid)||"طالب",s,false); refreshPeople(); setStatus("متصل — "+(names.size)+" في الغرفة"); });
+  call.on("close",()=>closePeer(pid));
+  call.on("error",()=>closePeer(pid));
+}
+
+function wireDataConn(conn){
+  dataConns.set(conn.peer,conn);
+  conn.on("data",msg=>{
+    if(!msg) return;
+    if(RELAY_TYPES.includes(msg.type)){
+      if(isHost){ // وزّع على الباقيين وطبّق عندي
+        dataConns.forEach(c=>{ if(c.peer!==msg.from){ try{c.send(msg)}catch(e){} } });
+      }
+      applyRoomMsg(msg);
+      return;
+    }
+    if(msg.type==="quiz-answer" && isHost){ collectQuizAnswer(msg); return; }
+    if(msg.type==="attendance" && !isHost){ attendance=Array.isArray(msg.records)?msg.records:attendance; renderAttendance(); return; }
+    if(msg.type==="hello" && isHost){
+      if(names.size>=MAX_PEOPLE){ conn.send({type:"full"}); setTimeout(()=>conn.close(),300); return; }
+      names.set(conn.peer,msg.name||"طالب");
+      recordJoin(conn.peer,msg.name||"طالب");
+      if(recording||recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد.");
+      conn.send({type:"welcome",people:roster()});
+      broadcastRoster(); broadcastAttendance();
+      if(currentQuiz&&!currentQuiz.closed) conn.send({type:"quiz-question",quizId:currentQuiz.id,q:currentQuiz.q,opts:currentQuiz.opts,from:peer.id,fromName:myName});
+      setStatus("دخل "+(msg.name||"طالب")+" — "+names.size+" في الغرفة");
+    }
+    if(msg.type==="welcome" || msg.type==="roster"){
+      (msg.people||[]).forEach(p=>{
+        names.set(p.id,p.name);
+        if(p.id!==peer.id) callPeer(p.id);
+        const t=$("tile-"+p.id); if(t) t.querySelector(".name").textContent=p.name;
+      });
+      // drop tiles of people who left
+      [...names.keys()].forEach(id=>{
+        if(id!==peer.id && !(msg.people||[]).some(p=>p.id===id)) closePeer(id);
+      });
+      setStatus("متصل — "+names.size+" في الغرفة");
+    }
+    if(msg.type==="full"){ setStatus("الغرفة مليانة (٦ طلبة)."); leave(false); }
+    if(msg.type==="kick"){ kicked=true; setStatus("صاحب الغرفة خرّجك من الميتنج."); leave(false); }
+  });
+  conn.on("close",()=>{
+    if(isHost && names.has(conn.peer)){
+      const nm=names.get(conn.peer); closePeer(conn.peer); broadcastRoster(); broadcastAttendance();
+      setStatus("خرج "+nm+" — "+names.size+" في الغرفة");
+    }
+  });
+}
+
+function enterRoomUI(){
+  $("lobby").classList.add("hidden");
+  $("room").classList.remove("hidden");
+  $("bar").style.display="flex";
+  $("roomCode").textContent=roomCode;
+  addTile(peer.id,myName,localStream,true);
+  recordJoin(peer.id,myName);
+  syncButtons(); syncQuizHostBox();
+}
+
+function startPeer(id,onOpen){
+  const opts={debug:0};
+  if(params.get("signal")==="local"){ opts.host="127.0.0.1"; opts.port=9000; opts.path="/peerjs"; opts.config={iceServers:[]}; }
+  peer=new Peer(id,opts);
+  let opened=false;
+  peer.on("open",()=>{ opened=true; onOpen(); });
+  peer.on("call",handleCall);
+  peer.on("connection",wireDataConn);
+  setTimeout(()=>{ if(!opened) setStatus("مش قادرين نوصل لخدمة الميتنج. اتأكد من النت وجرّب تاني — لو النت شغال والرسالة دي فضلت، الخدمة نفسها واقفة دلوقتي."); },20000);
+  peer.on("disconnected",()=>{ setStatus("الاتصال بخدمة الميتنج اتقطع، بنحاول نرجع…"); setTimeout(()=>{ try{peer.reconnect()}catch(e){} },3000); });
+  peer.on("error",err=>{ window.__lastErr=err.type;
+    if(err.type==="unavailable-id") setStatus("الكود ده مستخدم، جرّب تنشئ غرفة تاني.");
+    else if(err.type==="peer-unavailable") setStatus("مفيش غرفة بالكود ده. اتأكد من الكود.");
+    else if(err.type==="network"||err.type==="server-error") setStatus("مش قادرين نوصل لخدمة الميتنج، اتأكد من النت وجرّب تاني.");
+    else setStatus("حصلت مشكلة: "+err.type);
+  });
+}
+
+async function prepare(){
+  myName=($("name").value||"").trim();
+  if(!myName){ setStatus("اكتب اسمك الأول."); return false; }
+  if(!$("consent").checked){ setStatus("لازم توافق على تشغيل الميكروفون الأول."); return false; }
+  setStatus("بنجهّز الميكروفون…");
+  try{ await getMedia(); }
+  catch(e){ setStatus("مش قادرين نشغّل الميكروفون. اسمح بيه من إعدادات المتصفح/البرنامج وجرّب تاني."); return false; }
+  return true;
+}
+
+$("createBtn").onclick=async()=>{
+  if(!await prepare()) return;
+  isHost=true; roomCode=AUTOTEST?(params.get("code")||"TEST42"):randCode();
+  startPeer(hostId(roomCode),()=>{
+    names.set(peer.id,myName);
+    enterRoomUI();
+    setStatus("الغرفة جاهزة، ابعت الكود لصحابك.");
+  });
+};
+
+$("joinBtn").onclick=async()=>{
+  roomCode=($("joinCode").value||"").trim().toUpperCase();
+  if(roomCode.length!==6){ setStatus("الكود ٦ حروف/أرقام."); return; }
+  if(!await prepare()) return;
+  isHost=false;
+  startPeer(guestId(),()=>{
+    names.set(peer.id,myName);
+    enterRoomUI();
+    setStatus("بندخل الغرفة…");
+    hostConn=peer.connect(hostId(roomCode),{metadata:{name:myName}});
+    wireDataConn(hostConn);
+    hostConn.on("open",()=>hostConn.send({type:"hello",name:myName}));
+  });
+};
+
+function camTrack(){
+  // أثناء مشاركة الشاشة تراك الفيديو اللي بيتبعت هو الشاشة،
+  // وتراك الكاميرا محفوظ لوحده عشان زرار الكاميرا يفضل مستقل.
+  return sharing ? camTrackBeforeShare : localStream?.getVideoTracks()[0];
+}
+function syncButtons(){
+  const a=localStream?.getAudioTracks()[0], v=camTrack();
+  $("micBtn").textContent=a&&a.enabled?"اكتم الميكروفون":"شغّل الميكروفون";
+  $("micBtn").className=a&&a.enabled?"on":"off";
+  $("micBtn").setAttribute("aria-pressed",a&&a.enabled?"true":"false");
+  const camOn=!!(v&&!v._isBlank&&v.enabled);
+  $("camBtn").textContent=camOn?"اقفل الكاميرا":"افتح الكاميرا";
+  $("camBtn").className=camOn?"on":"off";
+  $("camBtn").setAttribute("aria-pressed",camOn?"true":"false");
+}
+$("micBtn").onclick=()=>{
+  const t=localStream?.getAudioTracks()[0]; if(!t) return;
+  if(hostMutedMe&&!t.enabled){ setStatus("صاحب الغرفة كاتمك، هو اللي يقدر يشغّله."); return; }
+  t.enabled=!t.enabled; syncButtons(); refreshPeople();
+  sendAll({type:"mic-state",on:t.enabled});
+};
+$("camBtn").onclick=async()=>{
+  if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تفتح الكاميرا."); return; }
+  // الكاميرا ما بتتفتحش غير من الزرار ده وبموافقة الطالب الصريحة،
+  // وزرارها مستقل عن مشاركة الشاشة: فتحها أو قفلها ما يلمسش الشاشة.
+  let t=camTrack();
+  if(!t||t._isBlank){
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}});
+      const cam=s.getVideoTracks()[0];
+      if(sharing){
+        // الشاشة بتتبعت دلوقتي؛ الكاميرا تتجهز وتظهر لما المشاركة تقف.
+        camTrackBeforeShare=cam;
+        setStatus("الكاميرا اتجهزت، وهتظهر أول ما توقف مشاركة الشاشة.");
+      } else {
+        if(t) localStream.removeTrack(t);
+        localStream.addTrack(cam);
+        calls.forEach(c=>{ const sender=c.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==="video"); if(sender) sender.replaceTrack(cam); });
+        addTile(peer.id,myName,localStream,true);
+        setStatus("الكاميرا اتفتحت.");
+      }
+    }catch(e){ setStatus("الكاميرا مش متاحة أو مش مسموح بيها. ("+(e&&e.name)+": "+(e&&e.message)+")"); return; }
+  } else {
+    t.enabled=!t.enabled;
+    setStatus(t.enabled
+      ? (sharing?"الكاميرا اتفتحت، وهتظهر أول ما توقف مشاركة الشاشة.":"الكاميرا اتفتحت.")
+      : "الكاميرا اتقفلت.");
+  }
+  syncButtons();
+};
+
+function leave(reload=true){
+  if(peer) recordLeave(peer.id);
+  calls.forEach(c=>{try{c.close()}catch(e){}}); calls.clear();
+  dataConns.forEach(c=>{try{c.close()}catch(e){}}); dataConns.clear();
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  if(peer) try{peer.destroy()}catch(e){}
+  if(reload) location.reload();
+  else { $("room").classList.add("hidden"); $("bar").style.display="none"; $("lobby").classList.remove("hidden"); }
+}
+$("leaveBtn").onclick=()=>leave(true);
+
+$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(roomCode); setStatus("الكود اتنسخ."); }catch(e){ setStatus("انسخ الكود يدوي: "+roomCode); } };
+$("shareBtn").onclick=async()=>{
+  const text="ادخل معايا ميتنج مذاكرة على قمة، كود الغرفة: "+roomCode;
+  if(navigator.share){ try{ await navigator.share({text}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(text); setStatus("نص الدعوة اتنسخ."); }catch(e){} }
+};
+
+// ---------- panels ----------
+// كل لوحة بزرارها لوحدها: الشات والسبورة والمشاركين يفتحوا ويقفلوا
+// باستقلال تام، وفتح واحدة ما يقفلش التانية أبدًا.
+const PANELS={chat:["panelChat","chatBtn"],board:["panelBoard","boardBtn"],people:["panelPeople","peopleBtn"],attendance:["panelAttendance","attendanceBtn"],quiz:["panelQuiz","quizBtn"]};
+function syncPanelBtns(){
+  let anyOpen=false;
+  Object.values(PANELS).forEach(([panelId,btnId])=>{
+    const open=!$(panelId).classList.contains("hidden");
+    if(open) anyOpen=true;
+    $(btnId).className=open?"on":"off";
+    $(btnId).setAttribute("aria-pressed",open?"true":"false");
+  });
+  $("panel").classList.toggle("hidden",!anyOpen);
+}
+function togglePanel(which){
+  const panelId=PANELS[which][0];
+  $(panelId).classList.toggle("hidden");
+  if(which==="people"&&!$(panelId).classList.contains("hidden")) refreshPeople();
+  if(which==="attendance"&&!$(panelId).classList.contains("hidden")) renderAttendance();
+  if(which==="quiz"&&!$(panelId).classList.contains("hidden")) syncQuizHostBox();
+  syncPanelBtns();
+}
+$("chatBtn").onclick=()=>togglePanel("chat");
+$("boardBtn").onclick=()=>togglePanel("board");
+$("peopleBtn").onclick=()=>togglePanel("people");
+$("attendanceBtn").onclick=()=>togglePanel("attendance");
+$("quizBtn").onclick=()=>togglePanel("quiz");
+document.querySelectorAll("[data-close-panel]").forEach(b=>{
+  b.onclick=()=>{ $(PANELS[b.dataset.closePanel][0]).classList.add("hidden"); syncPanelBtns(); };
+});
+syncPanelBtns();
+
+// ---------- chat ----------
+function addChat(name,text){
+  const d=document.createElement("div");
+  const b=document.createElement("b"); b.textContent=name+": ";
+  d.append(b,document.createTextNode(text));
+  $("chatLog").append(d); $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+function sendChat(){
+  const t=$("chatInput").value.trim(); if(!t) return;
+  $("chatInput").value=""; addChat(myName,t);
+  sendAll({type:"chat",text:t.slice(0,300)});
+}
+$("chatSend").onclick=sendChat;
+$("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
+
+// ---------- raise hand ----------
+$("handBtn").onclick=()=>{
+  if(!peer) return;
+  handUp=!handUp;
+  $("handBtn").className=handUp?"on":"off";
+  $("handBtn").setAttribute("aria-pressed",handUp?"true":"false");
+  $("handBtn").textContent=handUp?"✋ نزّل إيدك":"✋ رفع إيد";
+  handUp?hands.add(peer.id):hands.delete(peer.id);
+  markHand(peer.id,handUp); refreshPeople();
+  sendAll({type:"hand",up:handUp});
+};
+
+// ---------- participants ----------
+function refreshPeople(){
+  const el=$("peopleList"); if(!el||!peer) return;
+  el.innerHTML="";
+  names.forEach((name,id)=>{
+    const row=document.createElement("div");
+    const micOn=id===peer.id?(localStream?.getAudioTracks()[0]?.enabled):micStates.get(id);
+    row.textContent=(hands.has(id)?"✋ ":"")+name+(id===peer.id?" (انت)":"")+(id===hostId(roomCode)?" — صاحب الغرفة":"")+"  "+(micOn===false?"🔇":"🎙️");
+    if(isHost&&id!==peer.id){
+      const mute=document.createElement("button");
+      mute.textContent=micStates.get(id)===false?"شغّل مايكه":"اكتمه";
+      mute.style.cssText="margin-right:10px;padding:4px 12px;font-size:13px;border-radius:20px;background:#4a2f8f;color:#fff";
+      mute.onclick=()=>{ sendAll({type:"mute-cmd",target:id,mute:micStates.get(id)!==false}); };
+      const kick=document.createElement("button");
+      kick.textContent="طرد";
+      kick.style.cssText="margin-right:6px;padding:4px 12px;font-size:13px;border-radius:20px;background:#e5484d;color:#fff";
+      kick.onclick=()=>kickUser(id);
+      row.append(mute,kick);
+    }
+    el.append(row);
+  });
+}
+function applyHostMute(mute){
+  hostMutedMe=mute;
+  const t=localStream?.getAudioTracks()[0];
+  if(t) t.enabled=!mute;
+  micStates.set(peer.id,!mute); syncButtons(); refreshPeople();
+  sendAll({type:"mic-state",on:!mute});
+  setStatus(mute?"صاحب الغرفة كتم الميكروفون بتاعك.":"صاحب الغرفة شغّل الميكروفون بتاعك.");
+}
+
+// ---------- whiteboard ----------
+const board=$("board"), bctx=board.getContext("2d");
+let penColor="#241243", drawing=false, lastPt=null;
+document.querySelectorAll("[data-color]").forEach(b=>{
+  b.setAttribute("aria-pressed",b.dataset.color===penColor?"true":"false");
+  b.onclick=()=>{ penColor=b.dataset.color;
+    document.querySelectorAll("[data-color]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); };
+});
+function boardPos(e){
+  const r=board.getBoundingClientRect();
+  const x=(e.touches?e.touches[0].clientX:e.clientX), y=(e.touches?e.touches[0].clientY:e.clientY);
+  return {x:(x-r.left)/r.width, y:(y-r.top)/r.height};
+}
+function drawStroke(m,send=true){
+  bctx.strokeStyle=m.color; bctx.lineWidth=4; bctx.lineCap="round";
+  bctx.beginPath();
+  bctx.moveTo(m.x0*board.width,m.y0*board.height);
+  bctx.lineTo(m.x1*board.width,m.y1*board.height);
+  bctx.stroke();
+  if(send) sendAll({type:"board",x0:m.x0,y0:m.y0,x1:m.x1,y1:m.y1,color:m.color});
+}
+function clearBoard(send=true){
+  bctx.clearRect(0,0,board.width,board.height);
+  if(send) sendAll({type:"board-clear"});
+}
+$("boardClear").onclick=()=>clearBoard(true);
+board.addEventListener("pointerdown",e=>{ drawing=true; lastPt=boardPos(e); board.setPointerCapture(e.pointerId); });
+board.addEventListener("pointermove",e=>{
+  if(!drawing) return;
+  const p=boardPos(e);
+  drawStroke({x0:lastPt.x,y0:lastPt.y,x1:p.x,y1:p.y,color:penColor},true);
+  lastPt=p;
+});
+board.addEventListener("pointerup",()=>drawing=false);
+
+// ---------- screen share ----------
+$("screenBtn").onclick=async()=>{
+  if(sharing){ stopShare(); return; }
+  if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تشارك شاشتك."); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    setStatus(/Android|iPhone|iPad/i.test(navigator.userAgent)
+      ? "مشاركة الشاشة مش مدعومة في نسخة الموبايل التجريبية دي — هي شغالة على الكمبيوتر. السبورة والشات ورفع الإيد شغالين هنا عادي."
+      : "مشاركة الشاشة مش مدعومة على الجهاز أو المتصفح ده. السبورة والشات شغالين عادي.");
+    return;
+  }
+  try{
+    const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+    screenTrack=s.getVideoTracks()[0];
+    camTrackBeforeShare=localStream.getVideoTracks()[0];
+    if(camTrackBeforeShare) localStream.removeTrack(camTrackBeforeShare);
+    localStream.addTrack(screenTrack);
+    calls.forEach(c=>{ const snd=c.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==="video"); if(snd) snd.replaceTrack(screenTrack); });
+    sharing=true; $("screenBtn").className="on"; $("screenBtn").setAttribute("aria-pressed","true"); $("screenBtn").textContent="وقف مشاركة الشاشة";
+    addTile(peer.id,myName,localStream,true);
+    screenTrack.onended=()=>stopShare();
+    setStatus("انت بتشارك شاشتك دلوقتي.");
+  }catch(e){ setStatus("مشاركة الشاشة اتلغت."); }
+};
+function stopShare(){
+  if(!sharing) return;
+  sharing=false; $("screenBtn").className="off"; $("screenBtn").setAttribute("aria-pressed","false"); $("screenBtn").textContent="مشاركة شاشة";
+  if(screenTrack){ localStream.removeTrack(screenTrack); screenTrack.stop(); screenTrack=null; }
+  const back=camTrackBeforeShare;
+  if(back){ localStream.addTrack(back);
+    calls.forEach(c=>{ const snd=c.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==="video"); if(snd) snd.replaceTrack(back); });
+  }
+  addTile(peer.id,myName,localStream,true); syncButtons();
+  setStatus("مشاركة الشاشة وقفت.");
+}
+
+// ---------- recording (consent of everyone + clear banner) ----------
+function syncRecBtn(){
+  $("recBtn").textContent=recorder?"⏹ وقف التسجيل":(recording?"🔴 بيتسجل":"⏺ تسجيل");
+  $("recBtn").className=(recorder||recording)?"on":"off";
+  $("recBtn").setAttribute("aria-pressed",(recorder||recording)?"true":"false");
+}
+$("recBtn").onclick=()=>{
+  if(recorder){ stopRecording("التسجيل وقف."); return; }
+  if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تسجل."); return; }
+  if(recording){ setStatus("فيه تسجيل شغال من طالب تاني."); return; }
+  if(names.size<=1){ startRecording(); return; } // لوحدك: موافقتك كفاية
+  recConsents=new Set([peer.id]);
+  setStatus("طلبنا موافقة كل اللي في الغرفة على التسجيل…");
+  sendAll({type:"rec-request"});
+};
+function askRecordConsent(msg){
+  $("modalText").textContent=msg.fromName+" عاوز يسجل الميتنج. التسجيل هيبقى بعلامة حمرا واضحة طول الوقت. موافق؟";
+  $("modal").classList.remove("hidden");
+  $("modalYes").onclick=()=>{ $("modal").classList.add("hidden"); sendAll({type:"rec-consent",to:msg.from,ok:true}); };
+  $("modalNo").onclick=()=>{ $("modal").classList.add("hidden"); sendAll({type:"rec-consent",to:msg.from,ok:false}); };
+}
+function collectConsent(msg){
+  if(!recConsents||msg.to!==peer.id) return;
+  if(!msg.ok){ recConsents=null; setStatus(msg.fromName+" مش موافق على التسجيل، فمش هيتسجل."); return; }
+  recConsents.add(msg.from);
+  if(recConsents.size>=names.size){ recConsents=null; startRecording(); }
+}
+function startRecording(){
+  try{
+    const mix=new MediaStream();
+    const v=localStream.getVideoTracks()[0]; if(v) mix.addTrack(v);
+    const actx=new AudioContext(), dest=actx.createMediaStreamDestination();
+    const addAudio=s=>{ if(s&&s.getAudioTracks().length) actx.createMediaStreamSource(s).connect(dest); };
+    addAudio(localStream); remoteStreams.forEach(addAudio);
+    dest.stream.getAudioTracks().forEach(t=>mix.addTrack(t));
+    recChunks=[];
+    recorder=new MediaRecorder(mix,{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm"});
+    recorder.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
+    recorder.onstop=()=>{
+      const blob=new Blob(recChunks,{type:"video/webm"});
+      const fname="qimma-meeting-"+roomCode+".webm";
+      if(window.AndroidMeeting&&typeof AndroidMeeting.saveBase64==="function"){
+        const r=new FileReader();
+        r.onload=()=>{ try{ AndroidMeeting.saveBase64(fname,String(r.result).split(",")[1]||""); }catch(e){ setStatus("التسجيل ما اتحفظش."); } };
+        r.readAsDataURL(blob);
+      }else{
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(blob); a.download=fname; a.click();
+      }
+      recorder=null; recording=false; $("recBanner").classList.add("hidden"); syncRecBtn();
+    };
+    recorder.start(1000);
+    recording=true; $("recBanner").classList.remove("hidden"); syncRecBtn();
+    sendAll({type:"rec-started"});
+    setStatus("التسجيل بدأ بموافقة الكل.");
+  }catch(e){ setStatus("التسجيل مش مدعوم على الجهاز ده."); }
+}
+function stopRecording(why){
+  if(recorder&&recorder.state!=="inactive") recorder.stop();
+  recording=false; $("recBanner").classList.add("hidden"); syncRecBtn();
+  sendAll({type:"rec-stopped"});
+  if(why) setStatus(why);
+}
+
+// ---------- teachers (prototype: localStorage only) ----------
+// النسخة الحقيقية: Firestore (teachers/lessons/follows) + موافقة محمد من صفحة الدعم
+// + إشعارات FCM من سيرفر. النموذج ده بيوري الشكل والتدفق بس.
+const TKEY="qimmaTeachersProto";
+function loadTeachers(){
+  try{ const d=JSON.parse(localStorage.getItem(TKEY));
+    if(d&&Array.isArray(d.teachers)){
+      // بيانات قديمة/ناقصة ما تكراشش الصفحة: كمّل المصفوفات الناقصة
+      if(!Array.isArray(d.lessons)) d.lessons=[];
+      if(!Array.isArray(d.follows)) d.follows=[];
+      if(!Array.isArray(d.notified)) d.notified=[];
+      if(!Array.isArray(d.homework)) d.homework=[];
+      if(!Array.isArray(d.submissions)) d.submissions=[];
+      if(!Array.isArray(d.files)) d.files=[];
+      if(!Array.isArray(d.questions)) d.questions=[];
+      return d;
+    } }catch(e){}
+  const soon=new Date(Date.now()+10*60000), later=new Date(Date.now()+26*3600000);
+  return {teachers:[
+    {id:"t1",name:"أستاذ أحمد سامي",subject:"فيزياء",status:"approved"},
+    {id:"t2",name:"أستاذة منى خالد",subject:"كيمياء",status:"approved"}],
+    lessons:[
+    {id:"l1",teacherId:"t1",title:"مراجعة الفصل الأول",when:soon.toISOString()},
+    {id:"l2",teacherId:"t2",title:"الاتزان الكيميائي",when:later.toISOString()}],
+    follows:[], notified:[], homework:[], submissions:[], files:[], questions:[]};
+}
+let TDB=loadTeachers();
+/* عدّ متابعين المدرس على السيرفر (تجميعي، بصمة جهاز مموّهة بس)
+   عشان صفحة الإدارة تعرف المدرسين الأكثر متابعة. */
+async function reportFollow(t,on){
+  try{
+    let dev=null; try{ dev=localStorage.getItem("qimmaExpDeviceId"); }catch(e){}
+    if(!dev||!/^[0-9a-f-]{36}$/.test(dev)){
+      dev=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16)}));
+      try{ localStorage.setItem("qimmaExpDeviceId",dev); }catch(e){}
+    }
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("qimma-device:"+dev));
+    const dh=[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const base="https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents/expTeacherFollows/";
+    const key="?key="+encodeURIComponent("AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM");
+    if(on){
+      await fetch(base+encodeURIComponent(t.id)+"?updateMask.fieldPaths=name&updateMask.fieldPaths=subject&updateMask.fieldPaths=updatedAt"+key.replace("?","&"),
+        {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{
+          name:{stringValue:String(t.name||"").slice(0,100)},
+          subject:{stringValue:String(t.subject||"").slice(0,100)},
+          updatedAt:{integerValue:String(Date.now())}}})});
+      await fetch(base+encodeURIComponent(t.id)+"/devices/"+dh+"?updateMask.fieldPaths=at"+key.replace("?","&"),
+        {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{
+          at:{integerValue:String(Date.now())}}})});
+    }else{
+      await fetch(base+encodeURIComponent(t.id)+"/devices/"+dh+key,{method:"DELETE"});
+    }
+  }catch(e){}
+}
+function saveTeachers(){ try{ localStorage.setItem(TKEY,JSON.stringify(TDB)); }catch(e){} }
+function fmtWhen(iso){ return new Date(iso).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}); }
+function renderTeachers(){
+  const approved=TDB.teachers.filter(t=>t.status==="approved");
+  $("teacherList").innerHTML=approved.length?"":"مفيش مدرسين معتمدين لسه.";
+  approved.forEach(t=>{
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #4a2f8f";
+    const info=document.createElement("div"); info.textContent=t.name+" — "+t.subject;
+    const b=document.createElement("button");
+    const following=TDB.follows.includes(t.id);
+    b.textContent=following?"بتتابعه ✓":"تابع";
+    b.className=following?"on":"off"; b.style.cssText="padding:7px 16px;font-size:14px";
+    b.onclick=()=>{
+      TDB.follows=following?TDB.follows.filter(x=>x!==t.id):[...TDB.follows,t.id];
+      saveTeachers(); renderTeachers(); checkLessonReminders();
+      reportFollow(t,!following);
+      // إشعارات حصص المدرس ده على أندرويد (من غير جسر: ولا حاجة)
+      fcmTopic(teacherTopic(t.id),!following);
+    };
+    row.append(info,b); $("teacherList").append(row);
+  });
+  const sel=$("lessonTeacher"); sel.innerHTML="";
+  approved.forEach(t=>{ const o=document.createElement("option"); o.value=t.id; o.textContent=t.name+" — "+t.subject; sel.append(o); });
+  const mine=TDB.lessons.filter(l=>TDB.follows.includes(l.teacherId)&&new Date(l.when)>new Date(Date.now()-3600000))
+    .sort((a,b)=>new Date(a.when)-new Date(b.when));
+  $("lessonList").innerHTML=mine.length?"":"لسه ما تابعتش مدرس أو مفيش حصص جاية.";
+  mine.forEach(l=>{
+    const t=TDB.teachers.find(x=>x.id===l.teacherId);
+    const d=document.createElement("div");
+    d.textContent="📚 "+l.title+" — "+(t?t.name:"")+" — "+fmtWhen(l.when);
+    $("lessonList").append(d);
+  });
+  if(typeof renderHomework==="function"){ renderHomework(); renderFiles(); renderAsk(); }
+  const pending=TDB.teachers.filter(t=>t.status==="pending");
+  $("pendingList").innerHTML=pending.length?"":"مفيش طلبات مستنية موافقة.";
+  pending.forEach(t=>{
+    const row=document.createElement("div");
+    row.style.cssText="padding:8px 0;border-bottom:1px solid #4a2f8f";
+    row.textContent=t.name+" — "+t.subject+(t.phone?" — "+t.phone:"");
+    const ok=document.createElement("button"); ok.textContent="وافق"; ok.className="on";
+    ok.style.cssText="margin-right:10px;padding:6px 14px;font-size:14px";
+    ok.onclick=()=>{ t.status="approved"; saveTeachers(); renderTeachers(); };
+    const no=document.createElement("button"); no.textContent="ارفض"; no.className="leave";
+    no.style.cssText="margin-right:6px;padding:6px 14px;font-size:14px";
+    no.onclick=()=>{ t.status="rejected"; saveTeachers(); renderTeachers(); };
+    row.append(ok,no); $("pendingList").append(row);
+  });
+}
+$("tRegister").onclick=()=>{
+  const name=$("tName").value.trim(), subject=$("tSubject").value.trim(), phone=$("tPhone").value.trim();
+  if(!name||!subject){ $("tStatus").textContent="اكتب الاسم والمادة."; return; }
+  TDB.teachers.push({id:"t"+Date.now(),name,subject,phone,status:"pending"});
+  saveTeachers(); renderTeachers();
+  $("tStatus").textContent="طلبك وصل، وحسابك هيشتغل بعد موافقة محمد يدويًا.";
+  $("tName").value=$("tSubject").value=$("tPhone").value="";
+};
+$("lessonAdd").onclick=()=>{
+  const teacherId=$("lessonTeacher").value, title=$("lessonTitle").value.trim(), when=$("lessonWhen").value;
+  if(!teacherId||!title||!when){ setStatus("اختار المدرس واكتب عنوان الحصة ومعادها."); return; }
+  TDB.lessons.push({id:"l"+Date.now(),teacherId,title,when:new Date(when).toISOString()});
+  saveTeachers(); renderTeachers(); checkLessonReminders();
+  setStatus("الحصة اتضافت، والطلبة اللي بيتابعوا المدرس هيجيلهم إشعار قبلها.");
+};
+// التنبيهات بزرارها لوحدها: الطالب يشغلها ويقفلها من هنا أو من
+// الصفحة الرئيسية، والاختيار محفوظ على الجهاز ومش مربوط بأي ميزة تانية.
+const NOTIF_OFF_KEY="qimmaExpNotifOff";
+function notifOff(){ try{ return localStorage.getItem(NOTIF_OFF_KEY)==="1"; }catch(e){ return false; } }
+function notifPerm(){
+  if(!("Notification" in window)) return "unavailable";
+  try{ return Notification.permission; }catch(e){ return "unavailable"; }
+}
+function syncNotifBtn(){
+  const b=$("notifBtn"), perm=notifPerm();
+  if(notifOff()){
+    b.textContent="شغّل تنبيهات قبل الدرس"; b.className="off";
+    b.setAttribute("aria-pressed","false");
+    $("notifBox").textContent="تنبيهات قبل الدرس مقفولة.";
+  } else if(perm==="default"){
+    b.textContent="فعّل إشعار الجهاز قبل الدرس"; b.className="off";
+    b.setAttribute("aria-pressed","false");
+    $("notifBox").textContent="التنبيه جوّه البرنامج شغال. دوس الزرار عشان توافق على إشعار الجهاز كمان.";
+  } else if(perm==="granted"){
+    b.textContent="اقفل تنبيهات قبل الدرس"; b.className="on";
+    b.setAttribute("aria-pressed","true");
+    $("notifBox").textContent="الإشعارات مفعلة، هنفكرك قبل الدرس بـ١٥ دقيقة طول ما البرنامج مفتوح.";
+  } else if(perm==="denied"){
+    b.textContent="اقفل تنبيهات قبل الدرس"; b.className="on";
+    b.setAttribute("aria-pressed","true");
+    $("notifBox").textContent="التنبيه جوّه البرنامج شغال، بس إشعار الجهاز مرفوض من إعدادات الجهاز/المتصفح.";
+  } else {
+    b.textContent="اقفل تنبيهات قبل الدرس"; b.className="on";
+    b.setAttribute("aria-pressed","true");
+    $("notifBox").textContent="إشعارات الجهاز مش متاحة هنا، فهنوريك تنبيه جوه البرنامج قبل الدرس طول ما هو مفتوح.";
+  }
+}
+$("notifBtn").onclick=async()=>{
+  /* أول دوسة على أندرويد تشترك في FCM وتطلب الإذن، مش تقفل. */
+  if(!notifOff()&&localStorage.getItem("qimmaExpFcmAll")!=="1"&&fcmBridge()){
+    try{ localStorage.setItem("qimmaExpFcmAll","1"); }catch(e){}
+    fcmTopic("qimma_all_exp",true);
+    try{ const b=fcmBridge(); if(b&&typeof b.requestNotificationPermission==="function") b.requestNotificationPermission(); }catch(e){}
+    syncNotifBtn(); checkLessonReminders();
+    return;
+  }
+  if(notifOff()){
+    try{ localStorage.removeItem(NOTIF_OFF_KEY); localStorage.setItem("qimmaExpFcmAll","1"); }catch(e){}
+    syncNotifBtn();
+    // إشعارات قمة العامة + إذن إشعارات أندرويد (من غير جسر: ولا حاجة)
+    fcmTopic("qimma_all_exp",true);
+    try{ const b=fcmBridge(); if(b&&typeof b.requestNotificationPermission==="function") b.requestNotificationPermission(); }catch(e){}
+    if(notifPerm()==="default"){ try{ await Notification.requestPermission(); }catch(e){} syncNotifBtn(); }
+    checkLessonReminders();
+    return;
+  }
+  if(notifPerm()==="default"){
+    try{ localStorage.setItem("qimmaExpFcmAll","1"); }catch(e){}
+    fcmTopic("qimma_all_exp",true);
+    try{ const b=fcmBridge(); if(b&&typeof b.requestNotificationPermission==="function") b.requestNotificationPermission(); }catch(e){}
+    try{ await Notification.requestPermission(); }catch(e){}
+    syncNotifBtn(); checkLessonReminders();
+    return;
+  }
+  try{ localStorage.setItem(NOTIF_OFF_KEY,"1"); localStorage.removeItem("qimmaExpFcmAll"); }catch(e){}
+  fcmTopic("qimma_all_exp",false);
+  syncNotifBtn();
+};
+function checkLessonReminders(){
+  if(notifOff()) return;
+  const now=Date.now();
+  TDB.lessons.forEach(l=>{
+    const key=l.id+"@"+l.when;
+    if(!TDB.follows.includes(l.teacherId)||TDB.notified.includes(key)||TDB.notified.includes(l.id)) return;
+    const mins=(new Date(l.when)-now)/60000;
+    if(mins<=15&&mins>-30){
+      TDB.notified.push(key);
+      if(TDB.notified.length>200) TDB.notified=TDB.notified.slice(-200);
+      saveTeachers();
+      const t=TDB.teachers.find(x=>x.id===l.teacherId);
+      const text="حصة «"+l.title+"» مع "+(t?t.name:"")+" "+(mins>0?"بعد "+Math.ceil(mins)+" دقيقة":"بدأت دلوقتي");
+      const d=document.createElement("div");
+      d.style.cssText="background:#f5c542;color:#241243;border-radius:10px;padding:10px;margin-top:10px;font-weight:700";
+      d.textContent="🔔 "+text; $("notifBox").append(d);
+      if(notifPerm()==="granted"){
+        try{
+          const n=new Notification("قمة — تذكير بحصة",{body:text,tag:"qimma-lesson-"+key});
+          n.onclick=()=>{ try{ window.focus(); }catch(e){} n.close(); };
+        }catch(e){}
+      }
+    }
+  });
+}
+function setTeachersOpen(open){
+  $("teachersCard").classList.toggle("hidden",!open);
+  $("teachersToggle").setAttribute("aria-expanded",open?"true":"false");
+  $("teachersToggle").textContent=open?"اقفل المدرسين ومواعيد الحصص":"افتح المدرسين ومواعيد الحصص";
+}
+$("teachersToggle").onclick=()=>setTeachersOpen($("teachersCard").classList.contains("hidden"));
+renderTeachers(); syncNotifBtn(); checkLessonReminders();
+setInterval(checkLessonReminders,30000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ syncNotifBtn(); checkLessonReminders(); } });
+window.addEventListener("focus",()=>{ syncNotifBtn(); checkLessonReminders(); });
+window.addEventListener("storage",e=>{
+  if(e.key===TKEY){ TDB=loadTeachers(); renderTeachers(); checkLessonReminders(); }
+  if(e.key===NOTIF_OFF_KEY){ syncNotifBtn(); checkLessonReminders(); }
+});
+
+$("backBtn").onclick=()=>{
+  if(window.AndroidMeeting&&typeof AndroidMeeting.close==="function"){ AndroidMeeting.close(); return; }
+  try{ window.close(); }catch(e){}
+  setTimeout(()=>{ location.href="index.html"; },350);
+};
+function openTeachersFromHash(){
+  const map={"#teachers":null,"#homework":"hwCard","#files":"filesCard","#ask":"askCard"};
+  if(!(location.hash in map)) return;
+  setTeachersOpen(true);
+  const cardId=map[location.hash];
+  if(cardId){
+    const card=$(cardId);
+    if(card&&card.classList.contains("hidden")){
+      const btn={hwCard:"hwToggle",filesCard:"filesToggle",askCard:"askToggle"}[cardId];
+      if(btn&&$(btn)) $(btn).click();
+    }
+  }
+  setTimeout(()=>{ const el=$(cardId||"teachersCard"); if(el) el.scrollIntoView({behavior:"smooth"}); },350);
+}
+openTeachersFromHash();
+window.addEventListener("hashchange",openTeachersFromHash);
+
+
+// ---------- FCM topics (Android bridge; no-op on Windows/browser) ----------
+// الاشتراك في موضوع المدرس عند المتابعة، وqimma_all_exp من زرار
+// الإشعارات. لو الجسر مش موجود (ويندوز/متصفح) ما بيحصلش أي حاجة
+// وباقي الصفحة شغالة عادي. النتيجة الحقيقية بترجع من أندرويد في
+// window.__qimmaTopicResult فمش بندّعي نجاح قبل ما توصل.
+function fcmBridge(){
+  try{ if(window.AndroidMeeting&&typeof AndroidMeeting.subscribeTopic==="function") return AndroidMeeting; }catch(e){}
+  try{ if(window.AndroidBrowser&&typeof AndroidBrowser.subscribeTopic==="function") return AndroidBrowser; }catch(e){}
+  return null;
+}
+function teacherTopic(id){ return "teacher_"+String(id||"").replace(/[^A-Za-z0-9\-_.~%]/g,"_"); }
+function fcmTopic(topic,subscribe){
+  const b=fcmBridge(); if(!b) return false;
+  try{ return !!(subscribe?b.subscribeTopic(topic):b.unsubscribeTopic(topic)); }
+  catch(e){ return false; }
+}
+window.__qimmaTopicResult=function(topic,ok,subscribed){
+  const label=topic==="qimma_all_exp"?"إشعارات قمة العامة":"إشعارات المدرس";
+  setStatus(ok
+    ? (subscribed?"اتفعّلت "+label+" على الجهاز ده.":"اتقفلت "+label+" على الجهاز ده.")
+    : "ما قدرناش "+(subscribed?"نفعّل":"نقفل")+" "+label+" دلوقتي، جرّب تاني.");
+};
+
+// ---------- attendance (automatic join/leave log) ----------
+let attendance=[]; // {id,name,joinedAt,leftAt}
+const ATT_KEY="qimmaExpAttendance";
+function fmtClock(ts){ return new Date(ts).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}); }
+function saveAttendance(){
+  try{
+    const all=JSON.parse(localStorage.getItem(ATT_KEY)||"[]");
+    const rec={room:roomCode,at:Date.now(),records:attendance};
+    const i=all.findIndex(x=>x.room===roomCode&&Math.abs(x.at-rec.at)<6*3600000);
+    if(i>=0) all[i]=rec; else all.push(rec);
+    localStorage.setItem(ATT_KEY,JSON.stringify(all.slice(-20)));
+  }catch(e){}
+}
+function recordJoin(id,name){
+  if(!id) return;
+  const open=attendance.find(r=>r.id===id&&!r.leftAt);
+  if(open){ open.name=name||open.name; }
+  else attendance.push({id,name:name||"طالب",joinedAt:Date.now(),leftAt:null});
+  saveAttendance(); renderAttendance();
+}
+function recordLeave(id){
+  const open=[...attendance].reverse().find(r=>r.id===id&&!r.leftAt);
+  if(open){ open.leftAt=Date.now(); saveAttendance(); renderAttendance(); }
+}
+function broadcastAttendance(){
+  if(!isHost) return;
+  const msg={type:"attendance",records:attendance};
+  dataConns.forEach(c=>{ try{c.send(msg)}catch(e){} });
+}
+function renderAttendance(){
+  const el=$("attendanceList"); if(!el) return;
+  if(!attendance.length){ el.textContent="لسه محدش دخل الغرفة."; return; }
+  el.innerHTML="";
+  attendance.forEach(r=>{
+    const d=document.createElement("div"); d.className="exp-row";
+    const mins=r.leftAt?Math.max(0,Math.round((r.leftAt-r.joinedAt)/60000)):null;
+    d.textContent=(r.leftAt?"⚪ ":"🟢 ")+r.name+" — دخل "+fmtClock(r.joinedAt)+
+      (r.leftAt?" وخرج "+fmtClock(r.leftAt)+" (قعد "+mins+" دقيقة)":" ولسه موجود");
+    el.append(d);
+  });
+  if(!isHost){
+    const n=document.createElement("div"); n.className="note";
+    n.textContent="القائمة دي بتتحدث من صاحب الغرفة.";
+    el.append(n);
+  }
+}
+$("attendanceCopy").onclick=async()=>{
+  const text="حضور ميتنج قمة (غرفة "+roomCode+")\n"+attendance.map(r=>
+    r.name+" — دخل "+fmtClock(r.joinedAt)+(r.leftAt?" وخرج "+fmtClock(r.leftAt):" ولسه موجود")).join("\n");
+  try{ await navigator.clipboard.writeText(text); setStatus("قائمة الحضور اتنسخت."); }
+  catch(e){ setStatus("المتصفح منع النسخ، خد القائمة من الشاشة."); }
+};
+
+// ---------- quick quiz in class (host asks, students answer) ----------
+// السؤال بيتبعت من غير الإجابة الصح؛ الإجابات بترجع لصاحب الغرفة
+// بس (مش بتتوزع على باقي الطلبة)، وهو بيبعت النتيجة المجمعة.
+let currentQuiz=null; // host: {id,q,opts,correct,answers:Map,closed}
+let myQuiz=null;      // student: {id,q,opts,answered}
+function syncQuizHostBox(){
+  const box=$("quizHostBox"); if(!box) return;
+  box.classList.toggle("hidden",!isHost);
+  if(!isHost&&!myQuiz&&!$("quizPlay").children.length)
+    $("quizPlay").innerHTML='<div class="note">استنى المدرس يبعت كويز، وهيظهر هنا على طول.</div>';
+}
+$("quizStart").onclick=()=>{
+  if(!isHost){ setStatus("الكويز بيبعته صاحب الغرفة بس."); return; }
+  const q=$("quizQ").value.trim();
+  const opts=$("quizOpts").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6);
+  const correct=Math.min(opts.length,Math.max(1,parseInt($("quizCorrect").value,10)||1))-1;
+  if(!q||opts.length<2){ setStatus("اكتب السؤال واختيارين على الأقل."); return; }
+  currentQuiz={id:"qz"+Date.now(),q,opts,correct,answers:new Map(),closed:false};
+  sendAll({type:"quiz-question",quizId:currentQuiz.id,q,opts});
+  $("quizPlay").innerHTML="";
+  renderQuizResults(quizResultsData(),false);
+  setStatus(names.size>1?"الكويز اتبعت للطلبة، والنتيجة هتظهر هنا أول بأول."
+    :"الكويز جاهز، بس لسه مفيش طلبة في الغرفة يجاوبوا.");
+};
+$("quizClose").onclick=()=>{
+  if(!isHost||!currentQuiz){ setStatus("مفيش كويز شغال تقفله."); return; }
+  currentQuiz.closed=true;
+  const results=quizResultsData();
+  sendAll({type:"quiz-close",results});
+  renderQuizResults(results,true);
+  setStatus("الكويز اتقفل والنتيجة ظهرت للكل.");
+};
+function quizResultsData(){
+  if(!currentQuiz) return null;
+  const counts=currentQuiz.opts.map(()=>0);
+  const rows=[];
+  currentQuiz.answers.forEach((pick,pid)=>{
+    if(pick>=0&&pick<counts.length) counts[pick]++;
+    rows.push({name:names.get(pid)||"طالب",pick,correct:pick===currentQuiz.correct});
+  });
+  return {q:currentQuiz.q,opts:currentQuiz.opts,correct:currentQuiz.correct,
+    counts,rows,total:currentQuiz.answers.size,
+    right:rows.filter(r=>r.correct).length};
+}
+function collectQuizAnswer(msg){
+  if(!currentQuiz||currentQuiz.closed||msg.quizId!==currentQuiz.id) return;
+  if(currentQuiz.answers.has(msg.from)) return; // إجابة واحدة لكل طالب
+  currentQuiz.answers.set(msg.from,msg.pick);
+  const results=quizResultsData();
+  renderQuizResults(results,false);
+  sendAll({type:"quiz-results",results});
+}
+function receiveQuiz(msg){
+  myQuiz={id:msg.quizId,q:msg.q,opts:msg.opts||[],answered:false};
+  const play=$("quizPlay"); play.innerHTML="";
+  const h=document.createElement("b"); h.textContent="❓ "+msg.q; play.append(h);
+  myQuiz.opts.forEach((opt,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="exp-opt";
+    b.textContent=(i+1)+") "+opt;
+    b.onclick=()=>{
+      if(myQuiz.answered) return;
+      myQuiz.answered=true;
+      play.querySelectorAll(".exp-opt").forEach(x=>x.disabled=true);
+      b.classList.add("picked");
+      sendAll({type:"quiz-answer",quizId:myQuiz.id,pick:i});
+      const n=document.createElement("div"); n.className="note";
+      n.textContent="إجابتك وصلت للمدرس، والنتيجة هتظهر هنا.";
+      play.append(n);
+    };
+    play.append(b);
+  });
+  if($("panelQuiz").classList.contains("hidden")) togglePanel("quiz");
+  setStatus("المدرس بعت كويز سريع، جاوب من لوحة الكويز.");
+}
+function renderQuizResults(results,closed){
+  const el=$("quizResults"); if(!el||!results) return;
+  el.innerHTML="";
+  const h=document.createElement("b");
+  h.textContent=(closed?"نتيجة الكويز النهائية: ":"النتيجة لحد دلوقتي: ")+
+    results.right+" صح من "+results.total+" إجابة";
+  el.append(h);
+  results.opts.forEach((opt,i)=>{
+    const d=document.createElement("div");
+    d.textContent=(i===results.correct?"✅ ":"")+(i+1)+") "+opt+" — "+(results.counts[i]||0)+" طالب";
+    el.append(d);
+  });
+  if(isHost&&results.rows&&results.rows.length){
+    const who=document.createElement("div"); who.className="note";
+    who.textContent="مين جاوب: "+results.rows.map(r=>r.name+(r.correct?" ✓":" ✗")).join("، ");
+    el.append(who);
+  }
+}
+
+// ---------- teachers: homework / files / ask a teacher (local model) ----------
+// نموذج محلي على الجهاز: الواجب والتسليم بالصورة وملفات المدرس
+// وأسئلة الطلبة وردود المدرس كلها في localStorage هنا بس.
+// الحقيقي بين الأجهزة: Firestore + Firebase Storage (README).
+function teacherName(id){ const t=TDB.teachers.find(x=>x.id===id); return t?t.name:"مدرس"; }
+function fillTeacherSelect(id){
+  const sel=$(id); if(!sel) return;
+  const cur=sel.value; sel.innerHTML="";
+  TDB.teachers.filter(t=>t.status==="approved").forEach(t=>{
+    const o=document.createElement("option"); o.value=t.id;
+    o.textContent=t.name+" — "+t.subject; sel.append(o);
+  });
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+function compressImageFile(file,maxSide,quality){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(); const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      try{
+        const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+        const cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(img.width*scale));
+        cv.height=Math.max(1,Math.round(img.height*scale));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL("image/jpeg",quality));
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src=url;
+  });
+}
+function saveTeachersOrWarn(statusEl){
+  try{ localStorage.setItem(TKEY,JSON.stringify(TDB)); return true; }
+  catch(e){
+    if(statusEl) statusEl.textContent="مساحة الجهاز المحلية مليانة، فما اتحفظش. امسح تسليمات/ملفات قديمة وجرّب تاني. (الرفع الحقيقي محتاج Firebase Storage.)";
+    return false;
+  }
+}
+function renderHomework(){
+  fillTeacherSelect("hwTeacher");
+  const list=$("hwList"); if(!list) return;
+  list.innerHTML=TDB.homework.length?"":'<div class="note">لسه مفيش واجبات.</div>';
+  TDB.homework.slice().reverse().forEach(hw=>{
+    const d=document.createElement("div"); d.className="exp-row";
+    const mine=TDB.submissions.filter(x=>x.homeworkId===hw.id);
+    const title=document.createElement("b");
+    title.textContent="📝 "+hw.title+" — "+teacherName(hw.teacherId);
+    d.append(title);
+    if(hw.details){ const p=document.createElement("div"); p.textContent=hw.details; d.append(p); }
+    const meta=document.createElement("div"); meta.className="note";
+    meta.textContent=(hw.due?"آخر معاد: "+fmtWhen(hw.due)+" · ":"")+"سلّم لحد دلوقتي: "+mine.length;
+    d.append(meta);
+    const file=document.createElement("input"); file.type="file"; file.accept="image/*";
+    file.setAttribute("aria-label","صورة حل الواجب");
+    const btn=document.createElement("button"); btn.type="button"; btn.className="primary";
+    btn.textContent="سلّم صورة الحل";
+    btn.onclick=async()=>{
+      const student=$("hwStudentName").value.trim();
+      if(!student){ $("hwStatus").textContent="اكتب اسمك الأول عشان المدرس يعرف مين سلّم."; return; }
+      if(!file.files||!file.files[0]){ $("hwStatus").textContent="اختار أو صوّر صورة الحل الأول."; return; }
+      btn.disabled=true; btn.textContent="بيتسلم…";
+      try{
+        const img=await compressImageFile(file.files[0],1100,0.72);
+        TDB.submissions.push({id:"sub"+Date.now(),homeworkId:hw.id,student,img,at:Date.now()});
+        if(saveTeachersOrWarn($("hwStatus"))){
+          $("hwStatus").textContent="اتسلّم واجب «"+hw.title+"» باسم "+student+" (على الجهاز ده في النموذج التجريبي).";
+          renderHomework();
+        } else { TDB.submissions.pop(); }
+      }catch(e){ $("hwStatus").textContent="الصورة دي ما اتقرتش، جرّب صورة تانية."; }
+      btn.disabled=false; btn.textContent="سلّم صورة الحل";
+    };
+    d.append(file,btn);
+    list.append(d);
+  });
+  const subs=$("hwSubmissions");
+  subs.innerHTML=TDB.submissions.length?"":"لسه مفيش تسليمات.";
+  TDB.submissions.slice().reverse().forEach(sub=>{
+    const hw=TDB.homework.find(x=>x.id===sub.homeworkId);
+    const d=document.createElement("div"); d.className="exp-row";
+    d.textContent="✅ "+sub.student+" سلّم «"+(hw?hw.title:"واجب")+"» — "+fmtWhen(new Date(sub.at).toISOString());
+    if(sub.img){ const im=document.createElement("img"); im.src=sub.img; im.alt="صورة حل "+sub.student; d.append(im); }
+    const del=document.createElement("button"); del.type="button"; del.className="off";
+    del.style.cssText="padding:6px 14px;font-size:14px;margin-top:8px"; del.textContent="امسح التسليم";
+    del.onclick=()=>{ TDB.submissions=TDB.submissions.filter(x=>x.id!==sub.id); saveTeachers(); renderHomework(); };
+    d.append(del); subs.append(d);
+  });
+}
+$("hwAdd").onclick=()=>{
+  const teacherId=$("hwTeacher").value, title=$("hwTitle").value.trim();
+  if(!teacherId||!title){ $("hwStatus").textContent="اختار المدرس واكتب عنوان الواجب."; return; }
+  const due=$("hwDue").value;
+  TDB.homework.push({id:"hw"+Date.now(),teacherId,title,
+    details:$("hwDetails").value.trim(),
+    due:due?new Date(due).toISOString():"",at:Date.now()});
+  saveTeachers(); renderHomework();
+  $("hwTitle").value=$("hwDetails").value=$("hwDue").value="";
+  $("hwStatus").textContent="الواجب اتنشر لطلبة "+teacherName(teacherId)+" (في النموذج المحلي).";
+};
+function renderFiles(){
+  fillTeacherSelect("fileTeacher");
+  const list=$("fileList"); if(!list) return;
+  list.innerHTML=TDB.files.length?"":"لسه مفيش ملفات.";
+  TDB.files.slice().reverse().forEach(f=>{
+    const d=document.createElement("div"); d.className="exp-row";
+    const b=document.createElement("b"); b.textContent="📄 "+f.title+" — "+teacherName(f.teacherId);
+    d.append(b);
+    const a=document.createElement("a");
+    a.href=f.url||f.dataUrl||"#"; a.textContent=f.dataUrl?"نزّل الملف":"افتح الرابط";
+    a.style.cssText="display:block;color:#f5c542;font-weight:700;margin-top:6px";
+    if(f.dataUrl) a.download=f.fileName||f.title;
+    else { a.target="_blank"; a.rel="noopener noreferrer"; }
+    d.append(a);
+    const del=document.createElement("button"); del.type="button"; del.className="off";
+    del.style.cssText="padding:6px 14px;font-size:14px;margin-top:8px"; del.textContent="امسح";
+    del.onclick=()=>{ TDB.files=TDB.files.filter(x=>x.id!==f.id); saveTeachers(); renderFiles(); };
+    d.append(del); list.append(d);
+  });
+}
+$("fileAdd").onclick=()=>{
+  const teacherId=$("fileTeacher").value, title=$("fileTitle").value.trim();
+  const url=$("fileUrl").value.trim();
+  const local=$("fileLocal").files&&$("fileLocal").files[0];
+  if(!teacherId||!title){ $("fileStatus").textContent="اختار المدرس واكتب عنوان الملخص/الملزمة."; return; }
+  if(url&&!/^https?:\/\//i.test(url)){ $("fileStatus").textContent="الرابط لازم يبدأ بـ http:// أو https://"; return; }
+  if(!url&&!local){ $("fileStatus").textContent="حط رابط أو اختار ملف من الجهاز."; return; }
+  const done=entry=>{
+    TDB.files.push(entry);
+    if(saveTeachersOrWarn($("fileStatus"))){
+      $("fileTitle").value=$("fileUrl").value=$("fileLocal").value="";
+      $("fileStatus").textContent="الملف اتضاف لطلبة "+teacherName(teacherId)+" (في النموذج المحلي).";
+      renderFiles();
+    } else TDB.files.pop();
+  };
+  if(local){
+    if(local.size>1500000){ $("fileStatus").textContent="الملف أكبر من حوالي ١٫٥ ميجا، النموذج المحلي ما يقدرش يحفظه. حط رابطه بدل كده، أو استنى رفع Storage الحقيقي."; return; }
+    const r=new FileReader();
+    r.onload=()=>done({id:"f"+Date.now(),teacherId,title,dataUrl:String(r.result),fileName:local.name,at:Date.now()});
+    r.onerror=()=>{ $("fileStatus").textContent="الملف ما اتقراش، جرّب تاني."; };
+    r.readAsDataURL(local);
+  } else done({id:"f"+Date.now(),teacherId,title,url,at:Date.now()});
+};
+function renderAsk(){
+  fillTeacherSelect("askTeacher");
+  const list=$("askList"); if(!list) return;
+  list.innerHTML=TDB.questions.length?"":"لسه مفيش أسئلة.";
+  TDB.questions.slice().reverse().forEach(q=>{
+    const d=document.createElement("div"); d.className="exp-row";
+    const b=document.createElement("b");
+    b.textContent="❓ "+q.student+" سأل "+teacherName(q.teacherId)+":";
+    const p=document.createElement("div"); p.textContent=q.text;
+    d.append(b,p);
+    if(q.answer){
+      const a=document.createElement("div");
+      a.textContent="💬 رد المدرس: "+q.answer;
+      d.append(a);
+    } else {
+      const wait=document.createElement("div"); wait.className="note";
+      wait.textContent="لسه مستني رد المدرس.";
+      const ta=document.createElement("textarea"); ta.maxLength=1200;
+      ta.placeholder="المدرس: اكتب الرد هنا…";
+      const btn=document.createElement("button"); btn.type="button"; btn.className="primary";
+      btn.textContent="ابعت الرد";
+      btn.onclick=()=>{
+        const ans=ta.value.trim(); if(!ans) return;
+        q.answer=ans; q.answeredAt=Date.now(); saveTeachers(); renderAsk();
+      };
+      d.append(wait,ta,btn);
+    }
+    list.append(d);
+  });
+}
+$("askSend").onclick=()=>{
+  const student=$("askStudentName").value.trim();
+  const teacherId=$("askTeacher").value, text=$("askText").value.trim();
+  if(!student||!teacherId||!text){ $("askStatus").textContent="اكتب اسمك واختار المدرس واكتب سؤالك."; return; }
+  TDB.questions.push({id:"qa"+Date.now(),student,teacherId,text,answer:"",at:Date.now()});
+  saveTeachers(); renderAsk();
+  $("askText").value="";
+  $("askStatus").textContent="سؤالك وصل لـ"+teacherName(teacherId)+" (في النموذج المحلي)، والرد هيظهر هنا.";
+};
+function wireExpToggle(btnId,cardId,openLabel,closeLabel){
+  const btn=$(btnId), card=$(cardId); if(!btn||!card) return;
+  btn.onclick=()=>{
+    const open=card.classList.contains("hidden");
+    card.classList.toggle("hidden",!open);
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.textContent=open?closeLabel:openLabel;
+  };
+}
+wireExpToggle("hwToggle","hwCard","افتح واجب بعد الحصة","اقفل واجب بعد الحصة");
+wireExpToggle("filesToggle","filesCard","افتح ملفات المدرس","اقفل ملفات المدرس");
+wireExpToggle("askToggle","askCard","افتح اسأل مدرس","اقفل اسأل مدرس");
+window.__qimmaExpMeeting={get attendance(){return attendance;},
+  get quiz(){return currentQuiz;},recordJoin,recordLeave,renderAttendance,
+  fcmTopic,teacherTopic};
+
+// ---- automated test hook (headless browsers with fake camera/mic) ----
+if(AUTOTEST){
+  $("name").value = AUTOTEST==="host" ? "HostTest" : "GuestTest";
+  $("consent").checked = true;
+  if(AUTOTEST==="host"){
+    // fixed code for the test
+    const orig=randCode;
+    window.__testCode = params.get("code")||"TEST42";
+    $("createBtn").click();
+    // override generated code display is not needed; host id uses roomCode var
+  } else {
+    $("joinCode").value = params.get("code")||"TEST42";
+    setTimeout(()=>$("joinBtn").click(),1500);
+  }
+  // الاختبار الآلي بيدوس «افتح الكاميرا» بنفسه بعد الدخول، زي الطالب بالظبط
+  setTimeout(()=>{ const t=localStream?.getVideoTracks()[0]; if(t&&t._isBlank) $("camBtn").click(); },6000);
+  if(AUTOTEST==="host"){
+    setTimeout(()=>{ $("chatInput").value="سلام من صاحب الغرفة"; sendChat(); $("handBtn").click();
+      drawStroke({x0:.1,y0:.1,x1:.5,y1:.5,color:"#e5484d"},true); },9000);
+    setTimeout(()=>$("recBtn").click(),14000);
+    setTimeout(()=>{ if(recorder) $("recBtn").click(); },20000);
+  } else {
+    setTimeout(()=>{ $("chatInput").value="سلام من الضيف"; sendChat(); $("micBtn").click(); },11000);
+    setInterval(()=>{ if(!$("modal").classList.contains("hidden")) $("modalYes").click(); },500);
+  }
+  setInterval(()=>{
+    const tiles=document.querySelectorAll(".tile").length;
+    const vids=[...document.querySelectorAll(".tile video")].filter(v=>v.srcObject&&v.videoWidth>0).length;
+    document.title="AUTOTEST role="+AUTOTEST+" code="+roomCode+" peerOpen="+(peer?peer.open:"nopeer")+" people="+names.size+" tiles="+tiles+" liveVideo="+vids+" chat="+$("chatLog").children.length+" hands="+hands.size+" recBanner="+(!$("recBanner").classList.contains("hidden"))+" peopleList="+$("peopleList").children.length+" dataConns="+dataConns.size+" dataOpen="+[...dataConns.values()].filter(c=>c.open).length+" ice="+[...dataConns.values()].map(c=>c.peerConnection?c.peerConnection.iceConnectionState:"?").join(",")+" calls="+calls.size+" lastErr="+(window.__lastErr||"-")+" status="+($("status2").textContent||$("status").textContent);
+  },1000);
+}
+</script>
+<!-- QIMMA-EXP-TESTER-GATE:START -->
+<script>
+/* ===== حماية النسخة التجريبية: أكواد مختبرين (تجريبي بس) =====
+   الميزات التجريبية مقفولة لحد ما مختبر يدخل كوده مرة واحدة على
+   الجهاز. في الكود بصمات SHA-256 بس، مش الأكواد نفسها. الإلغاء:
+   لو قواعد Firestore منشورة، التطبيق بيبص على expTesters/{hash}
+   ولو active=false يقفل حتى لو الكود مدمج. لو القواعد مش منشورة
+   أو مفيش نت، بيرجع للبصمات المدمجة. ده قفل استخدام عادي، مش
+   حماية ضد حد بيعدّل الكود نفسه. */
+(function(){
+  "use strict";
+  var BUILTIN = [];
+  var REMOVED = ["65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9", "173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"];
+  var FS_BASE = "https://firestore.googleapis.com/v1/projects/study-thanaweya/databases/(default)/documents/expTesters/";
+  var API_KEY = "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM";
+  var STORE_KEY = "qimmaExpTester";
+  var CARD_IDS = ["expDataSaverCard","expCatchupCard","expDayCard","expMockCard",
+    "expFocusCard","expMeetingCard","expStudentCard","expToolsCard"];
+  var unlocked = false;
+  var origTeValid = (typeof window.teValid === "function") ? window.teValid : null;
+  var origDataSaverOn = (typeof window.expDataSaverOn === "function") ? window.expDataSaverOn : null;
+
+  function $(id){ return document.getElementById(id); }
+  function norm(code){ return String(code||"").trim().toUpperCase().replace(/[\s-]+/g,""); }
+  function stored(){
+    try{ var v = JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+      return (v && typeof v.hash === "string" && /^[0-9a-f]{64}$/.test(v.hash)) ? v : null;
+    }catch(e){ return null; }
+  }
+  function save(hash, src){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({hash:hash, src:src, at:Date.now()})); }catch(e){}
+  }
+  function clearStored(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+  function sha256Hex(text){
+    if(!(window.crypto && crypto.subtle && window.TextEncoder))
+      return Promise.reject(new Error("no-crypto"));
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0"+b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  /* بيرجع: {state:"active"|"stopped"|"missing"|"unknown"} */
+  function remoteState(hash){
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 5000) : null;
+    return fetch(FS_BASE + hash + "?key=" + encodeURIComponent(API_KEY),
+        ctl ? {signal: ctl.signal} : {})
+      .then(function(r){
+        if(timer) clearTimeout(timer);
+        if(r.status === 404) return {state:"missing"};
+        if(!r.ok) return {state:"unknown"};
+        return r.json().then(function(d){
+          var f = (d && d.fields) || {};
+          var active = f.active && f.active.booleanValue === true;
+          var dh = (f.deviceHash && f.deviceHash.stringValue) || "";
+          return {state: active ? "active" : "stopped", deviceHash: dh};
+        }, function(){ return {state:"unknown"}; });
+      })
+      .catch(function(){ if(timer) clearTimeout(timer); return {state:"unknown"}; });
+  }
+
+  function deviceId(){
+    var id=null; try{ id=localStorage.getItem("qimmaExpDeviceId"); }catch(e){}
+    if(!id || !/^[0-9a-f-]{36}$/.test(id)){
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+        "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+          var r=Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16); });
+      try{ localStorage.setItem("qimmaExpDeviceId", id); }catch(e){}
+    }
+    return id;
+  }
+  function myDeviceHash(){ return sha256Hex("qimma-device:" + deviceId()); }
+  /* أول جهاز يدخل بالكود يرتبط بيه في Firestore؛ أي جهاز تاني يترفض.
+     فك الربط من صفحة الإدارة بس. */
+  function claimDevice(hash){
+    return myDeviceHash().then(function(dh){
+      var url = FS_BASE + hash + "?updateMask.fieldPaths=deviceHash" +
+        "&updateMask.fieldPaths=deviceAt&key=" + encodeURIComponent(API_KEY);
+      return fetch(url, {method:"PATCH", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({fields:{
+          deviceHash:{stringValue:dh},
+          deviceAt:{integerValue:String(Date.now())}}})})
+        .then(function(r){ return r.ok; }).catch(function(){ return false; });
+    });
+  }
+  function checkDevice(hash, rs){
+    /* بيرجع: "ok" | "other" | "claim-failed" */
+    return myDeviceHash().then(function(dh){
+      if(rs.deviceHash) return rs.deviceHash === dh ? "ok" : "other";
+      return claimDevice(hash).then(function(ok){ return ok ? "ok" : "claim-failed"; });
+    });
+  }
+
+  function applyLockUI(){
+    document.body.classList.toggle("qimma-exp-locked", !unlocked);
+    CARD_IDS.forEach(function(id){
+      var el = $(id); if(el) el.style.display = unlocked ? "" : "none";
+    });
+    if(origTeValid){
+      /* الأسئلة الموثقة التفاعلية ميزة تجريبية: وهي مقفولة ترجع
+         لعرض ورقة الامتحان بس زي المنشورة، من غير أسئلة تفاعلية. */
+      window.teValid = unlocked ? origTeValid : function(){ return false; };
+    }
+    if(origDataSaverOn){
+      window.expDataSaverOn = unlocked ? origDataSaverOn : function(){ return false; };
+    }
+    var lock = $("qimmaExpLockCard");
+    if(lock) lock.style.display = unlocked ? "none" : "";
+    var open = $("qimmaExpOpenCard");
+    if(open) open.style.display = unlocked ? "" : "none";
+    var overlay = $("qimmaExpLockOverlay");
+    if(overlay) overlay.style.display = unlocked ? "none" : "flex";
+  }
+  function setUnlocked(v){ unlocked = !!v; applyLockUI(); }
+
+  function lockDevice(msg){
+    clearStored(); setUnlocked(false);
+    var m = $("qimmaExpLockMsg"); if(m && msg) m.textContent = msg;
+    var m2 = $("qimmaExpLockMsg2"); if(m2 && msg) m2.textContent = msg;
+  }
+
+  function tryCode(code){
+    var n = norm(code);
+    if(!n) return Promise.resolve({ok:false, msg:"اكتب الكود."});
+    return sha256Hex(n).then(function(hash){
+      if(REMOVED.indexOf(hash)!==-1) return {ok:false, msg:"الكود غلط."};
+      var builtin = BUILTIN.indexOf(hash) !== -1;
+      return remoteState(hash).then(function(rs){
+        if(rs.state === "stopped")
+          return {ok:false, msg:"الكود موقوف."};
+        if(rs.state === "active"){
+          return checkDevice(hash, rs).then(function(cd){
+            if(cd === "other") return {ok:false, msg:"الكود مربوط بجهاز تاني."};
+            if(cd !== "ok") return {ok:false, msg:"جرّب تاني وانت متصل بالنت."};
+            save(hash,"firestore"); setUnlocked(true);
+            return {ok:true, msg:"تم."};
+          });
+        }
+        if(rs.state === "missing"){
+          if(builtin){ save(hash,"builtin"); setUnlocked(true);
+            return {ok:true, msg:"تم."}; }
+          return {ok:false, msg:"الكود غلط."};
+        }
+        /* unknown: قواعد لسه ما اتنشرتش أو مفيش نت */
+        if(builtin){ save(hash,"builtin"); setUnlocked(true);
+          return {ok:true, msg:"تم."}; }
+        return {ok:false, msg:"جرّب تاني وانت متصل بالنت."};
+      });
+    }).catch(function(){
+      return {ok:false, msg:"جرّب من البرنامج."};
+    });
+  }
+
+  function buildUI(){
+    var style = document.createElement("style");
+    style.textContent =
+      "body.qimma-exp-locked #expAlertBanner,body.qimma-exp-locked #expLessonBanner{display:none!important}" +
+      "#qimmaExpLockOverlay{position:fixed;inset:0;z-index:9999;background:#140a2d;" +
+      "display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}" +
+      ".qimma-exp-lock-box{background:#2f1a5e;border:1px solid #5a3fa8;border-radius:18px;" +
+      "padding:22px;max-width:430px;width:100%;color:#fff;box-sizing:border-box}" +
+      ".qimma-exp-lock-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;" +
+      "border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:17px;direction:ltr;text-align:center;letter-spacing:1px}" +
+      ".qimma-exp-lock-box button{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;" +
+      "background:#f5c542;color:#241243;font-size:16px;font-weight:800;cursor:pointer}" +
+      "#qimmaExpLockCard input{width:100%;box-sizing:border-box;direction:ltr;text-align:center;letter-spacing:1px}";
+    document.head.appendChild(style);
+
+    var isMeeting = !!$("lobby");
+    if($("qimmaExpLockOverlay")){ wire("qimmaExpCode2","qimmaExpUnlock2","qimmaExpLockMsg2"); }
+    if(isMeeting){
+      if($("qimmaExpLockOverlay")) return;
+      var ov = document.createElement("div");
+      ov.id = "qimmaExpLockOverlay";
+      ov.innerHTML =
+        '<div class="qimma-exp-lock-box">' +
+        '<div style="font-size:22px;font-weight:800;margin-bottom:14px">كود التجريبي</div>' +
+        '<input id="qimmaExpCode2" type="text" autocomplete="off" autocapitalize="characters" ' +
+        'spellcheck="false" placeholder="الكود">' +
+        '<button id="qimmaExpUnlock2" type="button">دخول</button>' +
+        '<p id="qimmaExpLockMsg2" role="status" style="color:#ffd97a;min-height:22px;margin:10px 0 0"></p>' +
+        '</div>';
+      document.body.appendChild(ov);
+      wire("qimmaExpCode2","qimmaExpUnlock2","qimmaExpLockMsg2");
+    } else {
+      var anchor = $("expDataSaverCard") || $("view-home");
+      if(!anchor) return;
+      var openCard = document.createElement("div");
+      openCard.className = "card mt"; openCard.id = "qimmaExpOpenCard";
+      openCard.innerHTML =
+        '<h2>التجريبي مفتوح</h2>' +
+        '<div class="btnrow mt"><button class="btn ghost" id="qimmaExpLockDevice" type="button">اقفل</button></div>';
+      if(anchor.id === "view-home"){ anchor.appendChild(openCard); }
+      else { anchor.parentNode.insertBefore(openCard, anchor); }
+      var lb = $("qimmaExpLockDevice");
+      if(lb) lb.addEventListener("click", function(){
+        lockDevice("اتقفل.");
+      });
+    }
+  }
+  function wire(inputId, btnId, msgId){
+    var input = $(inputId), btn = $(btnId), msg = $(msgId);
+    if(!input || !btn) return;
+    function go(){
+      btn.disabled = true; if(msg) msg.textContent = "لحظة…";
+      tryCode(input.value).then(function(r){
+        btn.disabled = false;
+        if(msg) msg.textContent = r.msg;
+        if(r.ok) input.value = "";
+      });
+    }
+    btn.addEventListener("click", go);
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter") go(); });
+  }
+
+  buildUI();
+  var s = stored();
+  if(s && REMOVED.indexOf(s.hash)!==-1){ clearStored(); s=null; }
+  if(s){
+    /* فتح فوري من الجهاز، وبعدين تحقق إلغاء من Firestore في الخلفية */
+    setUnlocked(true);
+    remoteState(s.hash).then(function(rs){
+      if(rs.state === "stopped")
+        lockDevice("الكود موقوف.");
+      else if(rs.state === "missing" && s.src === "firestore")
+        lockDevice("الكود موقوف.");
+      else if(rs.state === "active"){
+        checkDevice(s.hash, rs).then(function(cd){
+          if(cd === "other") lockDevice("الكود مربوط بجهاز تاني.");
+          else if(cd === "ok" && s.src !== "firestore") save(s.hash, "firestore");
+        });
+      }
+    });
+  } else {
+    setUnlocked(false);
+  }
+
+  /* للاختبار الآلي بس (من غير أي كود حقيقي) */
+  window.__qimmaTesterGate = {
+    isUnlocked: function(){ return unlocked; },
+    tryCode: tryCode,
+    lockDevice: function(){ lockDevice(""); },
+    recheck: function(){
+      var cur = stored(); if(!cur) return Promise.resolve("locked");
+      return remoteState(cur.hash).then(function(rs){
+        if(rs.state === "stopped" || (rs.state === "missing" && cur.src === "firestore")){
+          lockDevice("الكود موقوف.");
+          return "locked";
+        }
+        return unlocked ? "unlocked" : "locked";
+      });
+    }
+  };
+})();
+
+</script>
+<!-- QIMMA-EXP-TESTER-GATE:END -->
+</body>
+</html>
