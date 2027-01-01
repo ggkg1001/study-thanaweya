@@ -76,11 +76,11 @@
     #teachersCard{grid-column:1/-1}
     #status{grid-column:1/-1}
     #grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-    #panel{max-width:860px;bottom:170px}
+    #panel{max-width:860px;bottom:168px;max-height:calc(100dvh - 190px)}
   }
   @media (max-width:560px){
     .wrap{padding-bottom:190px}
-    #panel{bottom:190px}
+    #panel{bottom:168px;max-height:calc(100dvh - 190px)}
     .bar .ctrl .ic{width:52px;height:52px}
   }
 
@@ -278,7 +278,7 @@
 <div id="joinToast" class="hidden" style="position:fixed;top:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#f5c542;color:#241243;text-align:center;padding:12px;border-radius:14px;font-weight:800;z-index:70"></div>
 <div id="recBanner" class="hidden" style="position:fixed;top:0;right:0;left:0;background:#e5484d;color:#fff;text-align:center;padding:8px;font-weight:800;z-index:50">🔴 الميتنج بيتسجل دلوقتي بموافقة كل اللي في الغرفة</div>
 
-<div id="panel" class="hidden" style="position:fixed;bottom:76px;right:12px;left:12px;max-width:640px;margin:0 auto;background:#2f1a5e;border:1px solid #5a3fa8;border-radius:16px;padding:14px;z-index:40;max-height:55vh;overflow:auto">
+<div id="panel" class="hidden" style="position:fixed;right:12px;left:12px;max-width:640px;margin:0 auto;background:#2f1a5e;border:1px solid #5a3fa8;border-radius:16px;padding:14px;z-index:40;max-height:55vh;overflow:auto">
   <div id="panelChat" class="hidden">
     <b>شات الميتنج</b> <button class="off" type="button" data-close-panel="chat" style="padding:4px 12px;font-size:13px;float:left">اقفل الشات</button>
     <div id="pinnedBox" class="hidden" style="background:#f5c542;color:#241243;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:800"></div>
@@ -748,7 +748,9 @@ function syncPanelBtns(){
 }
 function togglePanel(which){
   const panelId=PANELS[which][0];
-  $(panelId).classList.toggle("hidden");
+  const willOpen=$(panelId).classList.contains("hidden");
+  Object.values(PANELS).forEach(([pid])=>$(pid).classList.add("hidden"));
+  if(willOpen) $(panelId).classList.remove("hidden");
   if(which==="people"&&!$(panelId).classList.contains("hidden")) refreshPeople();
   if(which==="attendance"&&!$(panelId).classList.contains("hidden")) renderAttendance();
   if(which==="quiz"&&!$(panelId).classList.contains("hidden")) syncQuizHostBox();
