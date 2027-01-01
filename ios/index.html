@@ -2427,6 +2427,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <div class="hs-stat"><div class="ic">🏆</div><b id="hsLevel">1</b><span>المستوى</span></div>
         </div>
         <div class="hs-subjects"><h3>تقدمي في المواد</h3><div id="hsSubjects"></div></div>
+        <div class="hs-subjects"><h3>شاراتي</h3><div id="hsBadges" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
         <div class="hs-btns">
           <button type="button" class="hs-share" id="hsShare">↗ شارك نتيجتي</button>
           <button type="button" class="hs-room" id="hsRoom">👥 أوضتي</button>
@@ -10606,6 +10607,7 @@ function trackAppStudy(){
   var active=!document.hidden&&appForeground&&W.nameSource==="google"&&!!W.name&&
     (!!W.session||lessonPlaying||solving||taskDone||platformOpen||inStudyTask);
   var was=appStudying;appStudying=active;
+  if(active){try{var _d=new Date(t).toISOString().slice(0,10);if(!Array.isArray(state.studyDays))state.studyDays=[];if(state.studyDays.indexOf(_d)<0){state.studyDays.push(_d);saveAppData()}}catch(e){}}
   if(active&&!W.session&&elapsed>0&&elapsed<120){
     /* الوقت بيزيد على قد اللي عدى فعلًا بس، وبسقف التيك الواحد */
     var addSec=Math.min(elapsed,20);W.monthBase+=addSec;W.weekBase+=addSec;
@@ -12602,6 +12604,21 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     var rows=t.rows.slice().sort(function(a,b){return b.pct-a.pct}).slice(0,3);
     el("hsSubjects").innerHTML=rows.map(function(r,i){
       return '<div class="hs-row"><span class="nm">'+r.name+'</span><span class="tr"><i style="width:'+r.pct+'%;background:'+COLORS[i%3]+'"></i></span><span class="pc">'+r.pct+'%</span></div>';
+    }).join("");
+    var days=(state.studyDays||[]).length, weekH=0, first=false;
+    try{var ws=state.ws||{};weekH=(+ws.weekBase||0)/3600;
+      if(window.__wsTest){var ms=Object.values(window.__wsTest.members()||{});var my=ws.uid;
+        ms=ms.filter(function(m){return (+m.monthPts||0)>0}).sort(function(a,b){return (+b.monthPts||0)-(+a.monthPts||0)});
+        first=!!(ms.length&&my&&ms[0].uid===my);}
+    }catch(e){}
+    var B=[
+      ["📚","أول درس",t.done>=1],["📖","١٠ دروس",t.done>=10],["🎯","٢٥ درس",t.done>=25],
+      ["🚀","٥٠ درس",t.done>=50],["👑","١٠٠ درس",t.done>=100],
+      ["🔥","أسبوع مذاكرة",days>=7],["⏰","١٠ ساعات في الأسبوع",weekH>=10],
+      ["🏆","مركز أول",first]
+    ];
+    if(el("hsBadges"))el("hsBadges").innerHTML=B.map(function(b){
+      return '<span style="padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px;'+(b[2]?'background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff':'background:rgba(128,128,180,.18);opacity:.55')+'">'+b[0]+' '+b[1]+'</span>';
     }).join("");
   };
   document.addEventListener("click",function(e){
