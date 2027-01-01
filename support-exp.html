@@ -44,7 +44,7 @@ const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAs
 const drafts={},sending=new Set();
 let bcTitle='',bcBody='',bcSending=false; /* مسودة الإشعار العام (تجريبي) */
 let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null,myName='';
-let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='';
+let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
 function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -238,6 +238,9 @@ async function listen(scope){
     assistants=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
     assistants.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   }],
+  ...(role==='owner'?[['expCodes','الأكواد',docs=>{
+    savedCodes={};docs.forEach(doc=>{const f=Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]));if(f.code)savedCodes[doc.name.split('/').pop()]=f.code});
+  }]]:[]),
   ['expTesters','المختبرين',docs=>{
     testers=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
     testers.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
@@ -309,7 +312,7 @@ function modActs(uid,name){
 $('enter').onclick=enter;
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
 $('retry').onclick=()=>location.reload();
-$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
+$('logout').onclick=()=>{if(poll)clearInterval(poll);role='owner';myPerms=null;myName='';knownTickets=null;stopTitleFlash();teachers=[];assistants=[];broadcasts=[];testers=[];lastTesterCode='';lastAsstCode='';savedCodes={};shownCodes={};try{localStorage.removeItem('qimmaSupportSession')}catch(_){}rows=[];reports=[];mods=[];Object.keys(drafts).forEach(k=>delete drafts[k]);clearAlert();show('login');$('status').textContent='خرجت.'};
 $('refresh').onclick=()=>{lastAuto=Date.now();listen('all');if(tab==='stats')loadStats()};
 $('search').oninput=render;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hidden'))return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render();if(tab==='stats')loadStats();else if(tabCollection[tab]&&Date.now()-lastLoad[tabCollection[tab]]>30000)listen(tabCollection[tab])});
@@ -443,6 +446,26 @@ try{
 }catch(_){}
 notifyUI();
 
+/* أكواد المختبرين والمساعدين محفوظة في expCodes للمالك بس،
+   عشان يقدر يشوفها وينسخها لو نسيها. */
+async function saveCode(id,code){try{await patchDoc('/expCodes/'+encodeURIComponent(id),{code,updatedAt:Date.now()});savedCodes[id]=code}catch(_){}}
+window.toggleCode=id=>{shownCodes[id]=!shownCodes[id];render()};
+window.copyCode=async id=>{const c=savedCodes[id];if(!c)return;
+ try{await navigator.clipboard.writeText(c);$('status').textContent='اتنسخ الكود.'}
+ catch(_){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('status').textContent='اتنسخ الكود.'}catch(__){$('status').textContent='النسخ ما نفعش، انسخه بإيدك.'}t.remove()}};
+function codeRow(id){
+ if(role!=='owner')return '';
+ const c=savedCodes[id];
+ if(!c)return '<div class="muted">الكود مش محفوظ (اتعمل قبل كده).</div>';
+ return '<div class="row" style="margin:6px 0"><b style="direction:ltr">'+(shownCodes[id]?esc(c):'••••••••')+'</b>'
+  +'<button class="alt" onclick="toggleCode(\''+id+'\')">'+(shownCodes[id]?'إخفاء':'إظهار الكود')+'</button>'
+  +'<button class="alt" onclick="copyCode(\''+id+'\')">نسخ</button></div>';
+}
+function newCodeBox(code,id){
+ return '<div class="msg">الكود:<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(code)+'</b>'
+  +'<div class="acts"><button class="alt" onclick="copyCode(\''+id+'\')">نسخ</button></div></div>';
+}
+
 /* ===== المساعدين: كل مساعد بكوده وصلاحياته، ويتوقف لوحده =====
    الصراحة: إخفاء التبويبات في الصفحة شكلي بس. الحماية الحقيقية
    من قواعد Firestore المقترحة (exp-support-rules-addition.txt):
@@ -544,7 +567,7 @@ window.createAssistant=async btn=>{
    if(e&&e.code==='ALREADY_EXISTS')throw {code:'assistant-duplicate'};
    throw e;
   }
-  asstName='';asstCode='';
+  asstName='';asstCode='';lastAsstCode=code;await saveCode('assistant_'+d.localId,code);
   $('status').textContent='اتضاف «'+name+'». ابعتله الكود.';
   await listen('expAssistants');
  }catch(e){
@@ -590,7 +613,9 @@ function renderAssistants(){
   +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
   +'<input id="asst-code" placeholder="الكود (8+ حروف)" value="'+esc(asstCode)+'">'
   +'<div class="row">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
-  +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button></div></div>';
+  +'<div class="acts"><button onclick="createAssistant(this)">إضافة</button></div>'
+  +(lastAsstCode&&role==='owner'?newCodeBox(lastAsstCode,Object.keys(savedCodes).find(k=>savedCodes[k]===lastAsstCode&&k.startsWith('assistant_'))||''):'')
+  +'</div>';
  if(!loaded.expAssistants)return head+'<div class="card">دوس تحديث.</div>';
  if(!assistants.length)return head+'<div class="card">مفيش مساعدين.</div>';
  return head+assistants.map(a=>{
@@ -598,6 +623,7 @@ function renderAssistants(){
   return '<article class="card"><div class="row"><b>'+esc(a.name||'مساعد')+'</b><span class="sp"></span>'
    +'<span class="badge '+(a.active?'ok':'')+'">'+(a.active?'شغال':'موقوف')+'</span></div>'
    +'<div class="muted">اتعمل '+esc(when(a.createdAt))+' · '+(a.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
+   +codeRow('assistant_'+a.uid)
    +'<div class="row" style="margin:8px 0">'+Object.keys(PERM_LABELS).map(k=>
      '<label class="chk"><input type="checkbox" '+(perms[k]?'checked':'')+' onchange="setAssistantPerm(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),\''+k+'\',this.checked)"> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
    +'<div class="acts"><button class="'+(a.active?'warnb':'')+'" onclick="toggleAssistant(decodeURIComponent(\''+encodeURIComponent(a.uid)+'\'),'+(!a.active)+')">'+(a.active?'وقف المساعد ده':'فعّل المساعد ده')+'</button>'
@@ -832,7 +858,7 @@ window.addTester=async btn=>{
   if(REMOVED_TESTERS.includes(hash)||testerRows().some(t=>t.id===hash))throw {code:'tester-duplicate'};
   await patchDoc('/expTesters/'+encodeURIComponent(hash),
    {name:name.slice(0,60),hash,active:true,deviceHash:'',deviceAt:0,createdAt:Date.now(),updatedAt:Date.now()});
-  testerName='';testerCode='';lastTesterCode=code;
+  testerName='';testerCode='';lastTesterCode=code;await saveCode('tester_'+hash,code);
   $('status').textContent='اتضاف '+name+'. ابعتله الكود.';
   await listen('expTesters');
  }catch(e){
@@ -845,7 +871,7 @@ function renderTesters(){
   +'<input id="tester-name" maxlength="60" placeholder="اسم المختبر" value="'+esc(testerName)+'">'
   +'<input id="tester-code" placeholder="الكود (فاضي = توليد تلقائي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
   +'<div class="acts"><button onclick="addTester(this)">إضافة</button></div>'
-  +(lastTesterCode?'<div class="msg">الكود الجديد:<br><b style="direction:ltr;display:inline-block;font-size:18px">'+esc(lastTesterCode)+'</b></div>':'')
+  +(lastTesterCode&&role==='owner'?newCodeBox(lastTesterCode,Object.keys(savedCodes).find(k=>savedCodes[k]===lastTesterCode&&k.startsWith('tester_'))||''):'')
   +'</div>';
  if(loaded.expTesters)cleanRemovedTesters();
  if(!loaded.expTesters)return head+'<div class="card">دوس تحديث.</div>'
@@ -856,6 +882,7 @@ function testerCard(t){
  return '<article class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="sp"></span>'
   +'<span class="badge '+(t.active?'ok':'')+'">'+(t.active?'شغال':'موقوف')+'</span></div>'
   +'<div class="muted">'+(t.deviceHash?'مربوط بجهاز':'لسه ما اتربطش بجهاز')+'</div>'
+  +codeRow('tester_'+t.id)
   +'<div class="acts">'
   +(t.active
     ?'<button class="danger" onclick="setTesterActive(\''+t.id+'\',false,this)">إيقاف الكود</button>'
