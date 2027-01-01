@@ -10448,6 +10448,11 @@ if(W.session&&W.session.monthKey!==monthKey()) W.session=null;
 if(W.session){var _cut=W.session.hiddenAt?W.session.hiddenAt+AWAY_GRACE_MS:(W.session.startedAt||now());var _sec=0;try{_sec=sessionSec(W.session,_cut)}catch(e){} if(_sec>0&&_sec<12*3600){W.monthBase+=_sec;W.weekBase+=_sec} W.session=null;}
 
 var members={}; /* uid -> payload */
+var lbBanned={}; /* حسابات شالها محمد من الصدارة */
+var lbDeviceBlocked=false; /* الحساب مربوط بجهاز واحد بس */
+if(!W.deviceId)W.deviceId=uid()+uid();
+function myDevice(){return wsHash("qimma-device|"+W.deviceId).slice(0,24)}
+window.__qimmaDeviceInfo=function(){return {acct:myAcct(),device:myDevice(),name:W.name||""}};
 var sock=null, connected=false, connecting=false, reconnectTimer=null, pingTimer=null, heartbeatTimer=null, republishTimer=null;
 var qItem=null, qAnswered=false;
 var roomEditing=!W.room;
@@ -10581,6 +10586,7 @@ function appProgressPct(){
   }catch(e){return 0}
 }
 function syncMonthPoints(){
+  if(lbDeviceBlocked){W.xpSeen=+state.xp||0;return false}
   /* أي نقطة XP من أي قسم (درس/أسئلة/امتحان/بطاقات/تركيز) تدخل نقط الشهر.
      سقف 600 نقطة في الدقيقة ضد السكربتات، والزيادة فوق السقف ما بتتحسبش. */
   var xp=+state.xp||0;
@@ -10618,7 +10624,7 @@ function trackAppStudy(){
      أو فيديو/منصة شغالة، عشان فتح البرنامج وخلاص ميعدش. */
   var studyViews=["lesson","examq","exams","books","platforms","quiz","review","focus","tools","subject"];
   var inStudyTask=studyViews.indexOf(view)>-1&&t-lastInteractAt<5*60*1000;
-  var active=!document.hidden&&appForeground&&W.nameSource==="google"&&!!W.name&&
+  var active=!lbDeviceBlocked&&!document.hidden&&appForeground&&W.nameSource==="google"&&!!W.name&&
     (!!W.session||lessonPlaying||solving||taskDone||platformOpen||inStudyTask);
   var was=appStudying;appStudying=active;
   if(active){try{var _d=new Date(t).toISOString().slice(0,10);if(!Array.isArray(state.studyDays))state.studyDays=[];if(state.studyDays.indexOf(_d)<0){state.studyDays.push(_d);saveAppData()}}catch(e){}}
@@ -10636,7 +10642,7 @@ function myPayload(status){
   var studying=(!!sess||appStudying)&&status!=="offline";
   var away=studying&&sess&&sess.hiddenAt&&(now()-sess.hiddenAt>AWAY_GRACE_MS);
   return {
-    uid:myId(),acct:myAcct(),name:(W.name||"طالب").slice(0,40),
+    uid:myId(),acct:myAcct(),dev:myDevice(),name:(W.name||"طالب").slice(0,40),
     status:away?"away":studying?(sess&&sess.phase==="break"?"break":"studying"):(status||"online"),
     subjectName:sess?String(sess.subjectName||"").slice(0,60):(appStudying?"بيذاكر في قمة":""),
     lessonName:sess?String(sess.lessonTitle||"").slice(0,120):"",
@@ -10697,6 +10703,7 @@ function publishPacket(t,payload,retain){
 }
 function send(bytes){if(sock&&sock.readyState===1){try{sock.send(bytes);return true}catch(e){}}return false}
 function publishMine(){
+  if(lbBanned[myAcct()]||lbDeviceBlocked)return false;
   if(!W.room||W.nameSource!=="google"||!W.name||!acctReady()) return false;
   members[myId()]=myPayload(W.session?"studying":"online");
   var ok=send(publishPacket(topic(),JSON.stringify(members[myId()]),true));
@@ -10726,6 +10733,7 @@ function handlePublish(flags,body){
     m.lessonName=String(m.lessonName||"").slice(0,120);
     if(["studying","break","away","online","offline"].indexOf(m.status)<0)m.status="online";
     m.acct=String(m.acct||"").slice(0,24);
+    if(m.acct&&lbBanned[m.acct]){clearRetained(t);delete members[id];renderAll();return}
     /* نفس حساب جوجل بهوية قديمة/جهاز تاني: امسح النسخة الزيادة من
        القناة نفسها عشان متظهرش تاني عند أي حد. */
     if(id!==myId()&&acctReady()&&m.acct&&m.acct===myAcct()){
@@ -11025,7 +11033,7 @@ function questionTimeout(){
 /* نقط الورك سبيس قليلة جدًا: نقطتين كل ٥ دقايق مذاكرة، والسؤال المفاجئ ٤ */
 function boardScore(m,at){return memberPeriodPts(m)+Math.floor(memberPeriodSec(m,at)/300)*2}
 function sortedMembers(at){
-  var list=Object.keys(members).map(function(id){return members[id]});
+  var list=Object.keys(members).map(function(id){return members[id]}).filter(function(m){return !(m.acct&&lbBanned[m.acct])});
   /* كل حساب جوجل مرة واحدة في أي أوضة (عامة أو خاصة): الدمج
      بهوية الحساب، والنسخ القديمة اللي من غير هوية بالاسم بعد
      تنضيفه. بناخد الأعلى في النقط والساعات، وحالة المذاكرة
@@ -11163,7 +11171,7 @@ function renderAll(){
       +(board.length>3?'<div class="ws-rest">'+board.slice(3).map(function(m,i){
         return '<div class="ws-rest-row"><span class="r">'+(i+4)+'</span><span class="n">'+escW(m.name||"طالب")+(m.uid===myId()?" (انت)":"")+'</span><span>'+fmtHours(memberPeriodSec(m,at))+' · '+boardScore(m,at)+' نقطة</span></div>';
       }).join("")+'</div>':"")
-    :(W.nameSource==="google"&&W.name?'<p class="sub">لسه مفيش حد في الصدارة.</p>':'<p class="sub">ادخل بجوجل عشان تظهر في الصدارة.</p>');
+    :(lbDeviceBlocked?'<p class="sub">الحساب مربوط بجهاز تاني.</p>':W.nameSource==="google"&&W.name?'<p class="sub">لسه مفيش حد في الصدارة.</p>':'<p class="sub">ادخل بجوجل عشان تظهر في الصدارة.</p>');
 }
 function tick(){
   trackAppStudy();
@@ -11305,6 +11313,36 @@ function ensureAutoPublic(googleUid){
   if(!W.room){W.room=PUBLIC_ROOM;members={};roomEditing=false}
   saveAppData();connect();publishMine();renderAll();
 }
+window.__qimmaSetLbBans=function(list){
+  lbBanned={};(list||[]).forEach(function(a){if(a)lbBanned[String(a).slice(0,24)]=true});
+  Object.keys(members).forEach(function(id){
+    if(members[id].acct&&lbBanned[members[id].acct])delete members[id];
+  });
+  if(acctReady()&&lbBanned[myAcct()]&&W.room){
+    clearRetained(topic());
+    if(W.room!==PUBLIC_ROOM){
+      clearRetained(TOPIC_ROOT+wsHash("qimma-room|"+PUBLIC_ROOM)+"/members/"+
+        wsHash("qimma-member|"+W.uid+"|"+PUBLIC_ROOM).slice(0,24));
+    }
+    delete members[myId()];
+  }
+  renderAll();
+};
+window.__qimmaSetDeviceBlocked=function(blocked){
+  blocked=!!blocked;
+  if(blocked===lbDeviceBlocked)return;
+  lbDeviceBlocked=blocked;
+  if(blocked&&W.room){
+    clearRetained(topic());
+    if(W.room!==PUBLIC_ROOM){
+      clearRetained(TOPIC_ROOT+wsHash("qimma-room|"+PUBLIC_ROOM)+"/members/"+
+        wsHash("qimma-member|"+W.uid+"|"+PUBLIC_ROOM).slice(0,24));
+    }
+    delete members[myId()];appStudying=false;
+    toast("الحساب مربوط بجهاز تاني.");
+  }
+  renderAll();
+};
 function presenceOff(){
   appStudying=false;
   if(connected&&W.room&&W.name){
@@ -11402,7 +11440,7 @@ function localProfile(){
     monthPts:+W.monthPts||0,xp:+state.xp||0,answered:+state.answered||0,
     correct:+state.correct||0,updatedAt:Date.now()};
 }
-var pushInFlight=false,pushRetryTimer=null,lastPushWriteAt=0;
+var pushInFlight=false,pushRetryTimer=null,lastPushWriteAt=0,lbBanUnsub=null,lbBindUnsub=null;
 function schedulePushRetry(ms){
   clearTimeout(pushRetryTimer);
   pushRetryTimer=setTimeout(pushProfile,ms);
@@ -11538,7 +11576,35 @@ auth.onAuthStateChanged(function(u){
       setStatus("الحساب ده ملوش اسم، ادخل بحساب تاني.");
     }
     pullProfile();
+    if(window.__qimmaDeviceInfo){
+      var di=window.__qimmaDeviceInfo();
+      if(lbBindUnsub)lbBindUnsub();
+      lbBindUnsub=db.collection("expDeviceBindings").doc(di.acct)
+        .onSnapshot(function(doc){
+          if(!doc.exists){
+            db.collection("expDeviceBindings").doc(di.acct).set({
+              acct:di.acct,name:(u.displayName||di.name||"طالب").slice(0,40),
+              deviceHash:di.device,boundAt:Date.now(),updatedAt:Date.now()
+            }).catch(function(){});
+            if(window.__qimmaSetDeviceBlocked)window.__qimmaSetDeviceBlocked(false);
+          }else{
+            var d=doc.data()||{};
+            if(window.__qimmaSetDeviceBlocked)
+              window.__qimmaSetDeviceBlocked(d.deviceHash!==di.device);
+          }
+        },function(){});
+    }
+    if(lbBanUnsub)lbBanUnsub();
+    lbBanUnsub=db.collection("expLeaderboardBans").where("banned","==",true)
+      .onSnapshot(function(snap){
+        var ids=[];snap.forEach(function(d){ids.push(d.id)});
+        if(window.__qimmaSetLbBans)window.__qimmaSetLbBans(ids);
+      },function(){});
   }else{
+    if(lbBindUnsub){lbBindUnsub();lbBindUnsub=null}
+    if(window.__qimmaSetDeviceBlocked)window.__qimmaSetDeviceBlocked(false);
+    if(lbBanUnsub){lbBanUnsub();lbBanUnsub=null}
+    if(window.__qimmaSetLbBans)window.__qimmaSetLbBans([]);
     if(__wsTest.presenceOff)__wsTest.presenceOff();
     var W3=__wsTest.state();W3.name="";W3.nameSource="";
     var ni=$("wsName");if(ni)ni.value="";saveAppData();
