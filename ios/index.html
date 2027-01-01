@@ -10443,7 +10443,7 @@ if(W.weekKey!==weekKey()){W.weekKey=weekKey();W.weekBase=0;W.weekPts=0}
 W.weekBase=+W.weekBase||0;W.weekPts=+W.weekPts||0;
 W.monthBase=+W.monthBase||0; W.monthPts=+W.monthPts||0;
 if(typeof W.xpSeen!=="number")W.xpSeen=+state.xp||0; /* نقط الشهر من هنا ورايح، من أي مذاكرة في البرنامج */
-W.autoOff=!!W.autoOff;
+W.autoOff=!!W.autoOff;W.lbResetAt=+W.lbResetAt||0;
 if(W.session&&W.session.monthKey!==monthKey()) W.session=null;
 if(W.session){var _cut=W.session.hiddenAt?W.session.hiddenAt+AWAY_GRACE_MS:(W.session.startedAt||now());var _sec=0;try{_sec=sessionSec(W.session,_cut)}catch(e){} if(_sec>0&&_sec<12*3600){W.monthBase+=_sec;W.weekBase+=_sec} W.session=null;}
 
@@ -10651,7 +10651,7 @@ function myPayload(status){
     startedAt:studying&&!away&&sess&&sess.phase!=="break"?sess.startedAt:0,
     accum:away?Math.floor(sessionSec(sess,sess.hiddenAt+AWAY_GRACE_MS))
       :(studying&&sess?Math.floor(+sess.accum||0):0),
-    monthKey:W.monthKey,monthBase:Math.floor(W.monthBase),monthPts:W.monthPts,weekKey:W.weekKey,weekBase:Math.floor(W.weekBase),weekPts:W.weekPts,
+    monthKey:W.monthKey,monthBase:Math.floor(W.monthBase),monthPts:W.monthPts,weekKey:W.weekKey,weekBase:Math.floor(W.weekBase),weekPts:W.weekPts,resetAt:W.lbResetAt||0,
     xp:Math.max(0,+state.xp||0),progress:appProgressPct(),
     updatedAt:now(),v:1
   };
@@ -10733,6 +10733,8 @@ function handlePublish(flags,body){
     m.lessonName=String(m.lessonName||"").slice(0,120);
     if(["studying","break","away","online","offline"].indexOf(m.status)<0)m.status="online";
     m.acct=String(m.acct||"").slice(0,24);
+    if(acctReady()&&m.acct&&m.acct===myAcct()&&+m.resetAt>(+W.lbResetAt||0))
+      applyLbReset(+m.resetAt);
     if(m.acct&&lbBanned[m.acct]){clearRetained(t);delete members[id];renderAll();return}
     /* نفس حساب جوجل بهوية قديمة/جهاز تاني: امسح النسخة الزيادة من
        القناة نفسها عشان متظهرش تاني عند أي حد. */
@@ -11313,6 +11315,20 @@ function ensureAutoPublic(googleUid){
   if(!W.room){W.room=PUBLIC_ROOM;members={};roomEditing=false}
   saveAppData();connect();publishMine();renderAll();
 }
+function applyLbReset(resetAt){
+  resetAt=+resetAt||0;
+  if(!resetAt||resetAt<=(+W.lbResetAt||0))return false;
+  W.lbResetAt=resetAt;
+  W.monthBase=0;W.monthPts=0;W.weekBase=0;W.weekPts=0;
+  W.xpSeen=+state.xp||0;W.xpWinAt=now();W.xpWinPts=0;
+  if(W.session){
+    W.session.accum=0;
+    if(W.session.phase!=="break")W.session.startedAt=now();
+  }
+  saveAppData();publishMine();renderAll();
+  return true;
+}
+window.__qimmaApplyLbReset=applyLbReset;
 window.__qimmaSetLbBans=function(list){
   lbBanned={};(list||[]).forEach(function(a){if(a)lbBanned[String(a).slice(0,24)]=true});
   Object.keys(members).forEach(function(id){
@@ -11440,7 +11456,7 @@ function localProfile(){
     monthPts:+W.monthPts||0,xp:+state.xp||0,answered:+state.answered||0,
     correct:+state.correct||0,updatedAt:Date.now()};
 }
-var pushInFlight=false,pushRetryTimer=null,lastPushWriteAt=0,lbBanUnsub=null,lbBindUnsub=null;
+var pushInFlight=false,pushRetryTimer=null,lastPushWriteAt=0,lbBanUnsub=null,lbBindUnsub=null,lbResetUnsub=null;
 function schedulePushRetry(ms){
   clearTimeout(pushRetryTimer);
   pushRetryTimer=setTimeout(pushProfile,ms);
@@ -11505,7 +11521,8 @@ function pullProfile(){
     if(doc.exists){
       var d=doc.data()||{};
       /* الاسم من حساب جوجل بس، مش من أي اسم متخزن */
-      if(d.monthKey===W.monthKey){
+      var resetThisMonth=W.lbResetAt&&monthKey(new Date(W.lbResetAt))===W.monthKey;
+      if(d.monthKey===W.monthKey&&!resetThisMonth){
         W.monthBase=Math.max(+W.monthBase||0,+d.monthBase||0);
         W.monthPts=Math.max(+W.monthPts||0,+d.monthPts||0);
       }
@@ -11593,6 +11610,12 @@ auth.onAuthStateChanged(function(u){
               window.__qimmaSetDeviceBlocked(d.deviceHash!==di.device);
           }
         },function(){});
+      if(lbResetUnsub)lbResetUnsub();
+      lbResetUnsub=db.collection("expLeaderboardBans").doc(di.acct)
+        .onSnapshot(function(doc){
+          if(doc.exists&&window.__qimmaApplyLbReset)
+            window.__qimmaApplyLbReset((doc.data()||{}).resetAt);
+        },function(){});
     }
     if(lbBanUnsub)lbBanUnsub();
     lbBanUnsub=db.collection("expLeaderboardBans").where("banned","==",true)
@@ -11601,6 +11624,7 @@ auth.onAuthStateChanged(function(u){
         if(window.__qimmaSetLbBans)window.__qimmaSetLbBans(ids);
       },function(){});
   }else{
+    if(lbResetUnsub){lbResetUnsub();lbResetUnsub=null}
     if(lbBindUnsub){lbBindUnsub();lbBindUnsub=null}
     if(window.__qimmaSetDeviceBlocked)window.__qimmaSetDeviceBlocked(false);
     if(lbBanUnsub){lbBanUnsub();lbBanUnsub=null}
