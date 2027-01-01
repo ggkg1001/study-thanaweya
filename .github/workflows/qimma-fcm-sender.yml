@@ -1,0 +1,58 @@
+# مرسِل إشعارات قمة التجريبي (FCM) — GitHub Actions
+#
+# التفعيل (مرة واحدة):
+#   1) انسخ مجلد fcm-sender كله لجذر الريبو.
+#   2) انسخ الملف ده لـ .github/workflows/qimma-fcm-sender.yml
+#   3) ضيف سر اسمه FIREBASE_SERVICE_ACCOUNT في
+#      Settings > Secrets and variables > Actions
+#      وقيمته محتوى ملف مفتاح حساب خدمة Firebase كله (JSON).
+#   4) ارفع (push) على الفرع الرئيسي، وبعدين من تبويب Actions
+#      شغّل "قمة تجريبي — مرسِل الإشعارات" يدويًا مرة بوضع تجريبي.
+#
+# ملاحظات صريحة:
+#   - أقل فترة cron في GitHub Actions هي 5 دقائق، والتشغيل المجدول
+#     ممكن يتأخر تحت الضغط (أحيانًا دقائق زيادة) أو يتلغي نادرًا.
+#     عشان كده السكربت بيبعت لأي حصة تبدأ خلال 17 دقيقة ولسه
+#     ما اتبعتلهاش، فالتأخير بيأخّر التنبيه مش بيضيّعه، إلا لو
+#     كل التشغيلات وصلت بعد ما الحصة بدأت.
+#   - الجدولة بتشتغل من الفرع الرئيسي بس، وGitHub بيوقف الجدولة
+#     في الريبو العام بعد 60 يوم من غير أي نشاط في الريبو.
+#   - مفتاح حساب الخدمة سر: ما يتحطش في الكود ولا يترفع في ملف.
+
+name: قمة تجريبي — مرسِل الإشعارات
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "وضع تجريبي (قراءة وطباعة بس، من غير إرسال)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# تشغيل واحد بس في نفس الوقت عشان مفيش إرسال مكرر من تشغيلين متداخلين
+concurrency:
+  group: qimma-fcm-sender
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: تنزيل مكتبة التوقيع
+        run: pip install --quiet "cryptography>=42"
+
+      - name: إرسال التنبيهات والإعلانات المستحقة
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python fcm-sender/send_notifications.py
