@@ -11645,6 +11645,65 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   .more-grid svg{width:20px;height:20px}
 }
 </style>
+
+<style>
+#iosViewer{position:fixed;inset:0;z-index:20000;display:none;flex-direction:column;background:var(--bg,#171233)}
+#iosViewer.open{display:flex}
+#iosViewerBar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--surface,#fff);border-bottom:1.5px solid var(--line,#e0e5f6)}
+#iosViewerBack{border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--grad,linear-gradient(135deg,#5566d6,#8b6fd8));color:#fff}
+#iosViewerTitle{flex:1;min-width:0;font-weight:800;color:var(--ink,#20264a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#iosViewerFrame{flex:1;width:100%;border:0;background:#fff}
+#iosViewerNote{padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--muted,#68719a);background:var(--surface,#fff);display:none}
+#iosViewerNote a{color:var(--brand,#5566d6);font-weight:800}
+</style>
+<div id="iosViewer" role="dialog" aria-label="عارض داخل البرنامج">
+  <div id="iosViewerBar">
+    <button type="button" id="iosViewerBack">→ رجوع</button>
+    <div id="iosViewerTitle"></div>
+  </div>
+  <iframe id="iosViewerFrame" title="محتوى داخل قمة" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen"></iframe>
+  <div id="iosViewerNote">لو الصفحة ما ظهرتش، <a id="iosViewerExternal" href="#" target="_blank" rel="noopener">افتحها بره ↗</a></div>
+</div>
+<script>
+(function(){
+  var viewer=document.getElementById("iosViewer"),
+      frame=document.getElementById("iosViewerFrame"),
+      title=document.getElementById("iosViewerTitle"),
+      note=document.getElementById("iosViewerNote"),
+      ext=document.getElementById("iosViewerExternal"),
+      noteTimer=null;
+  function openInApp(url,name){
+    title.textContent=name||"قمة";
+    ext.href=url;
+    note.style.display="none";
+    frame.src=url;
+    viewer.classList.add("open");
+    document.body.style.overflow="hidden";
+    clearTimeout(noteTimer);
+    noteTimer=setTimeout(function(){ note.style.display="block"; },6000);
+  }
+  function closeInApp(){
+    viewer.classList.remove("open");
+    frame.src="about:blank";
+    document.body.style.overflow="";
+    clearTimeout(noteTimer);
+  }
+  document.getElementById("iosViewerBack").addEventListener("click",closeInApp);
+  frame.addEventListener("load",function(){
+    if(frame.src && frame.src!=="about:blank"){
+      clearTimeout(noteTimer);
+      noteTimer=setTimeout(function(){ note.style.display="block"; },6000);
+    }
+  });
+  /* الامتحانات والكتب تفتح جوه البرنامج نفسه على آيفون، مش موقع بره */
+  window.openMinistryBook=function(name,url){
+    openInApp(url||"https://studentbooks.moe.gov.eg/",name);
+  };
+  window.openPrivacyPolicy=function(){
+    openInApp("https://raw.githack.com/ggkg1001/study-thanaweya/19c1ad7cb983/privacy.html","سياسة الخصوصية");
+  };
+})();
+</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
