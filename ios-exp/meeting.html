@@ -1264,8 +1264,7 @@ window.addEventListener("storage",e=>{
 
 $("backBtn").onclick=()=>{
   if(window.AndroidMeeting&&typeof AndroidMeeting.close==="function"){ AndroidMeeting.close(); return; }
-  try{ window.close(); }catch(e){}
-  setTimeout(()=>{ location.href="index.html"; },350);
+  location.href="index.html";
 };
 function showExpPage(){
   const page=(location.hash||"").replace("#","");
