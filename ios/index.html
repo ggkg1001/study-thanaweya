@@ -2443,7 +2443,6 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <p>ذاكروا مع بعض لايف.</p>
           <div class="chiprow"><span class="chip" id="wsConn">مش متصل</span><span class="chip" id="wsRoomChip">لسه مفيش أوضة</span></div>
         </div>
-        <div class="ws-hero-timer"><b id="wsMyTimer">00:00:00</b><span id="wsMyState">جاهز تبدأ؟</span></div>
       </div>
       <div class="btnrow mt" id="wsRoomBar" style="display:none">
         <span class="chip" id="wsRoomBarText"></span>
@@ -2493,7 +2492,6 @@ label.lab output{background:#fde3ee;color:#c2185b}
           <select id="wsSubject" style="width:100%"></select>
           <label class="lab" id="wsLessonLabel">الدرس — من فهرس كتاب الامتحان 2027</label>
           <select id="wsLesson" style="width:100%"></select>
-          <p class="sub mt" id="wsHint">العد بيشتغل لوحده مع المذاكرة الحقيقية في البرنامج، ومبيبدأش بمجرد فتح البرنامج.</p>
           <div class="stats mt" style="grid-template-columns:1fr 1fr">
             <div class="stat" style="box-shadow:none"><b id="wsMonthHours">0 ساعة</b><span>مذاكرة الشهر ده</span></div>
             <div class="stat" style="box-shadow:none"><b id="wsMonthPts">0</b><span>نقط الشهر ده</span></div>
@@ -10464,7 +10462,7 @@ function renderFloatTimer(at){
   }
   var inWorkspace=$("view-room")&&$("view-room").classList.contains("on");
   chip.textContent=wsTimerLabel(at);
-  chip.style.display=(W.session&&!inWorkspace)?"":"none";
+  chip.style.display="none";
   try{
     if(window.AndroidBrowser&&AndroidBrowser.setWorkspaceTimer)
       AndroidBrowser.setWorkspaceTimer(wsTimerLabel(at));
@@ -11028,8 +11026,8 @@ function renderAll(){
   if(W.room&&!isPublic)$("wsCodeOut").value=W.room;
   if(document.activeElement!==$("wsName"))$("wsName").value=W.name||"";
   var sess=W.session;
-  $("wsMyTimer").textContent=fmt(sessionSec(sess,at));
-  $("wsMyState").textContent=!sess?"جاهز تبدأ؟":sess.phase==="break"
+  if($("wsMyTimer"))$("wsMyTimer").textContent=fmt(sessionSec(sess,at));
+  if($("wsMyState"))$("wsMyState").textContent=!sess?"جاهز تبدأ؟":sess.phase==="break"
     ?("راحة إجباري — فاضل "+fmt(Math.max(0,(sess.phaseEndsAt-at)/1000)).slice(3)+" والتايمر واقف")
     :("بتذاكر "+sess.subjectName+(sess.lessonTitle?" · "+sess.lessonTitle:"")+" — فاضل "+fmt(Math.max(0,(sess.phaseEndsAt-at)/1000)).slice(3)+" على الراحة");
   if($("wsStart"))$("wsStart").disabled=!!sess;if($("wsStop"))$("wsStop").disabled=!sess;
@@ -11039,10 +11037,10 @@ function renderAll(){
   renderFloatTimer(at);
   if(sess&&!qItem){
     if(sess.phase==="break"){
-      $("wsHint").textContent="راحة إجباري 10 دقايق، والتايمر بيعد وقت المذاكرة الصافي بس فهو واقف دلوقتي. بعدها هتبدأ 50 دقيقة جديدة لوحدها.";
+      if($("wsHint"))$("wsHint").textContent="راحة إجباري 10 دقايق، والتايمر بيعد وقت المذاكرة الصافي بس فهو واقف دلوقتي. بعدها هتبدأ 50 دقيقة جديدة لوحدها.";
     }else{
       var remain=Math.max(0,Math.ceil((sess.nextQAt-at)/60000));
-      $("wsHint").textContent="50 دقيقة مذاكرة وبعدها 10 راحة إجباري، والتايمر صافي. السؤال المفاجئ الجاي في حوالي "+remain+" دقيقة في "+sess.subjectName+".";
+      if($("wsHint"))$("wsHint").textContent="50 دقيقة مذاكرة وبعدها 10 راحة إجباري، والتايمر صافي. السؤال المفاجئ الجاي في حوالي "+remain+" دقيقة في "+sess.subjectName+".";
     }
   }
   var list=sortedMembers(at);
