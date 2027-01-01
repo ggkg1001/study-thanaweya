@@ -2529,7 +2529,8 @@ label.lab output{background:#fde3ee;color:#c2185b}
       </section>
 
       <h2 class="ws-board-title" id="wsBoardTitle">لوحة الشهر</h2>
-      <div class="btnrow" style="margin:0 0 12px">
+      <p class="sub" id="wsBoardSub" style="margin:0 0 12px"></p>
+      <div class="btnrow" id="wsBoardPeriods" style="margin:0 0 12px">
         <button class="btn ghost" id="wsBoardWeek" type="button">الأسبوع</button>
         <button class="btn" id="wsBoardMonth" type="button">الشهر</button>
       </div>
@@ -11058,6 +11059,11 @@ function sortedMembers(at){
   });
   list=Object.keys(byKey).map(function(k){return byKey[k]});
   return list.sort(function(a,b){
+    if(W.room&&W.room!==PUBLIC_ROOM){ /* تحدي الصحاب: مين ذاكر أكتر الأسبوع ده */
+      var dw=memberWeekSec(b,at)-memberWeekSec(a,at);
+      if(dw)return dw;
+      return memberWeekPts(b)-memberWeekPts(a);
+    }
     var d=boardScore(b,at)-boardScore(a,at);
     if(d)return d;
     return memberPeriodSec(b,at)-memberPeriodSec(a,at);
@@ -11070,11 +11076,11 @@ function renderAll(){
   if(members[myId()])members[myId()]=myPayload(W.session?"studying":members[myId()].status);
   var isPublic=W.room===PUBLIC_ROOM;
   $("wsConn").textContent=!W.room?"مش متصل":connected?"متصل لايف":"بيحاول يتصل… ذاكر عادي وهيوصل لوحده";
-  $("wsRoomChip").textContent=!W.room?"لسه مدخلتش":isPublic?"ورك سبيس كل الطلبة":("روم خاصة "+W.room);
+  $("wsRoomChip").textContent=!W.room?"لسه مدخلتش":isPublic?"ورك سبيس كل الطلبة":("تحدي الصحاب · "+W.room);
   $("wsRoomBox").style.display=(W.room&&!isPublic)?"":"none";
   $("wsRoomCard").style.display=(!W.room||roomEditing)?"":"none";
   $("wsRoomBar").style.display=(W.room&&!roomEditing)?"":"none";
-  $("wsRoomBarText").textContent=isPublic?"ورك سبيس كل الطلبة":("روم خاصة · الكود "+W.room);
+  $("wsRoomBarText").textContent=isPublic?"ورك سبيس كل الطلبة":("تحدي الصحاب · الكود "+W.room);
   if(W.room&&!isPublic)$("wsCodeOut").value=W.room;
   if(document.activeElement!==$("wsName"))$("wsName").value=W.name||"";
   var sess=W.session;
@@ -11107,6 +11113,24 @@ function renderAll(){
       return '<span class="ws-now-ava" title="'+escW(m.name||"طالب")+'" style="background:'+avaCols[i%avaCols.length]+'">'+escW((m.name||"؟").slice(0,1))+'<i></i></span>';
     }).join("")+'</div><span class="ws-now-count">👥'+nowList.length+'</span></div>'
     :'<div class="ws-now-empty">لسه محدش بيذاكر.</div>';
+  /* الروم الخاصة = تحدي صحاب أسبوعي تلقائي، من غير أي زرار بداية */
+  var isChallenge=!!W.room&&!isPublic;
+  if(isChallenge)boardPeriod="week";
+  var bt=$("wsBoardTitle"),bs=$("wsBoardSub"),bp=$("wsBoardPeriods");
+  if(bt)bt.textContent=isChallenge?"🏆 تحدي الصحاب":(boardPeriod==="week"?"لوحة الأسبوع":"لوحة الشهر");
+  if(bp)bp.style.display=isChallenge?"none":"";
+  if(bs){
+    if(!isChallenge)bs.textContent="";
+    else if(list.length<2)bs.textContent="لسه لوحدك — ابعت الكود لصحابك.";
+    else{
+      var myRank=-1;for(var ri=0;ri<list.length;ri++)if(list[ri].uid===myId()){myRank=ri;break}
+      if(myRank===0)bs.textContent="انت الأول الأسبوع ده 🏆";
+      else if(myRank>0){
+        var gapSec=Math.max(0,Math.round(memberWeekSec(list[0],at)-memberWeekSec(list[myRank],at)));
+        bs.textContent=gapSec>0?("فاضلك "+fmtHours(gapSec)+" على الأول."):"متعادل مع الأول — كمّل.";
+      }else bs.textContent="مين هيذاكر أكتر الأسبوع ده؟";
+    }
+  }
   /* لوحة الشهر: منصة تتويج لأول ٣ والباقي قائمة قصيرة */
   var board=list.slice(0,50);
   function pod(m,rank){
@@ -11119,7 +11143,7 @@ function renderAll(){
   $("wsBoard").innerHTML=board.length
     ?'<div class="ws-podium">'+pod(board[1],2)+pod(board[0],1)+pod(board[2],3)+'</div>'
       +(board.length>3?'<div class="ws-rest">'+board.slice(3).map(function(m,i){
-        return '<div class="ws-rest-row"><span class="r">'+(i+4)+'</span><span class="n">'+escW(m.name||"طالب")+(m.uid===myId()?" (انت)":"")+'</span><span>'+fmtHours(memberMonthSec(m,at))+' · '+memberPts(m)+' نقطة</span></div>';
+        return '<div class="ws-rest-row"><span class="r">'+(i+4)+'</span><span class="n">'+escW(m.name||"طالب")+(m.uid===myId()?" (انت)":"")+'</span><span>'+fmtHours(memberPeriodSec(m,at))+' · '+memberPeriodPts(m)+' نقطة</span></div>';
       }).join("")+'</div>':"")
     :'<p class="sub">ادخل بجوجل عشان تظهر في الصدارة.</p>';
 }
@@ -11177,7 +11201,7 @@ function joinRoom(code){
   if(W.room&&W.room!==code&&W.session)finishSession("");
   W.room=code;W.autoOff=false;members={};roomEditing=false;
   saveAppData();disconnect(true);connect();renderAll();
-  toast(code===PUBLIC_ROOM?"دخلت ورك سبيس كل الطلبة — ذاكر حتى لو لوحدك":"دخلت الروم الخاصة "+code);
+  toast(code===PUBLIC_ROOM?"دخلت ورك سبيس كل الطلبة — ذاكر حتى لو لوحدك":"دخلت تحدي الصحاب 🏆");
 }
 $("wsCreate").addEventListener("click",function(){joinRoom(rand(10))});
 $("wsPublic").addEventListener("click",function(){joinRoom(PUBLIC_ROOM)});
@@ -11266,7 +11290,7 @@ function presenceOff(){
 }
 function setBoardPeriod(period){
   boardPeriod=period;
-  var t=$("wsBoardTitle");if(t)t.textContent=period==="week"?"لوحة الأسبوع":"لوحة الشهر";
+  var t=$("wsBoardTitle");if(t)t.textContent=(W.room&&W.room!==PUBLIC_ROOM)?"🏆 تحدي الصحاب":(period==="week"?"لوحة الأسبوع":"لوحة الشهر");
   var bw=$("wsBoardWeek"),bm=$("wsBoardMonth");
   if(bw)bw.className="btn"+(period==="week"?"":" ghost");
   if(bm)bm.className="btn"+(period==="month"?"":" ghost");
