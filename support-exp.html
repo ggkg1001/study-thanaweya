@@ -755,9 +755,8 @@ document.addEventListener('input',e=>{
 /* ===== مختبرين النسخة التجريبية (expTesters) =====
    كل مختبر بكوده لوحده. المستند برقم بصمة الكود SHA-256 وفيه
    name و hash و active. الكود نفسه ما بيتحفظش هنا ولا في البرنامج.
-   المختبرين المدمجين (محمد ومدير أعماله) شغالين بالبصمة المدمجة
-   لحد ما يتسجلوا هنا؛ أول إيقاف/تفعيل من هنا بيكتب مستندهم،
-   وبعد نشر قواعد Firestore الإيقاف بيقفل البرنامج عندهم فعلًا. */
+   الأكواد القديمة الملغية ممنوعة نهائيًا: لا تظهر ولا تتضاف تاني،
+   وأي مستند قديم ليها يتمسح من Firebase أول ما الصفحة تفتح. */
 const BUILTIN_TESTERS=[];
 const REMOVED_TESTERS=["65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9","173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"];
 function testerRows(){
@@ -771,16 +770,29 @@ function testerRows(){
  return rows;
 }
 const testerNorm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]+/g,'');
-let removedTestersCleaned=false;
+let removedTestersCleaning=false,removedTestersCleaned=false,removedTestersRetryAt=0;
 async function cleanRemovedTesters(){
- if(removedTestersCleaned||role!=='owner')return;removedTestersCleaned=true;
- for(const h of REMOVED_TESTERS){try{await fs('/expTesters/'+encodeURIComponent(h),{method:'DELETE'})}catch(e){}}
+ if(removedTestersCleaned||removedTestersCleaning||role!=='owner'||Date.now()<removedTestersRetryAt)return;
+ const present=REMOVED_TESTERS.filter(h=>testers.some(t=>t.id===h));
+ if(!present.length){removedTestersCleaned=true;return}
+ removedTestersCleaning=true;
+ try{
+  for(const h of present)await fs('/expTesters/'+encodeURIComponent(h),{method:'DELETE'});
+  testers=testers.filter(t=>!REMOVED_TESTERS.includes(t.id));
+  removedTestersCleaned=true;render();
+ }catch(e){
+  removedTestersRetryAt=Date.now()+30000;
+  $('status').textContent='مسح المختبرين القدام ما كملش. دوس تحديث.';
+ }finally{removedTestersCleaning=false}
 }
 window.deleteTester=async(hash,btn)=>{
  const row=testerRows().find(t=>t.id===hash);if(!row)return;
  if(!confirm('تمسح '+row.name+'؟'))return;
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{clearAlert();await fs('/expTesters/'+encodeURIComponent(hash),{method:'DELETE'});
+  let gone=false;try{await fs('/expTesters/'+encodeURIComponent(hash))}catch(e){gone=(e.code==='NOT_FOUND'||e.code==='notfound')}
+  if(!gone)throw {code:'delete-not-confirmed'};
+  testers=testers.filter(t=>t.id!==hash);
   $('status').textContent='اتمسح '+row.name+'.';await listen('expTesters');
  }catch(e){fail(e,'مسح المختبر ما كملش');render()}
 };
@@ -817,7 +829,7 @@ window.addTester=async btn=>{
  try{
   clearAlert();
   const hash=await sha256Hex(testerNorm(code));
-  if(testerRows().some(t=>t.id===hash))throw {code:'tester-duplicate'};
+  if(REMOVED_TESTERS.includes(hash)||testerRows().some(t=>t.id===hash))throw {code:'tester-duplicate'};
   await patchDoc('/expTesters/'+encodeURIComponent(hash),
    {name:name.slice(0,60),hash,active:true,deviceHash:'',deviceAt:0,createdAt:Date.now(),updatedAt:Date.now()});
   testerName='';testerCode='';lastTesterCode=code;
