@@ -10397,6 +10397,14 @@ function wsHash(str){
 }
 function roomTopic(){return TOPIC_ROOT+wsHash("qimma-room|"+W.room)+"/members/"}
 function myId(){return wsHash("qimma-member|"+W.uid+"|"+W.room).slice(0,24)}
+/* كل حساب جوجل يظهر مرة واحدة: هوية ثابتة من حساب جوجل نفسه،
+   مش من الجهاز. قبل ما حساب جوجل يتحل ممنوع النشر أصلًا عشان
+   ميطلعش دخول وهمي بهوية عشوائية وبعدين دخول حقيقي جنبه. */
+function myAcct(){return wsHash("qimma-acct|"+W.uid).slice(0,24)}
+function acctReady(){return /^g[0-9a-f]{32}$/.test(String(W.uid||""))}
+function normName(n){return String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/[\u064b-\u0652\u0640]/g,"").trim().replace(/\s+/g," ").toLowerCase()}
+var pendingClear={};
+function clearRetained(t){if(connected)send(publishPacket(t,"",true));else pendingClear[t]=1}
 var Q_EVERY_MIN=25, Q_EVERY_MAX=35, Q_LIMIT_SEC=120, Q_POINTS=10;
 var HEARTBEAT_MS=60*1000;
 var STUDY_SEC=50*60, BREAK_SEC=10*60; /* 50 مذاكرة + 10 راحة إجباري */
@@ -10622,7 +10630,7 @@ function myPayload(status){
   var studying=(!!sess||appStudying)&&status!=="offline";
   var away=studying&&sess&&sess.hiddenAt&&(now()-sess.hiddenAt>AWAY_GRACE_MS);
   return {
-    uid:myId(),name:(W.name||"طالب").slice(0,40),
+    uid:myId(),acct:myAcct(),name:(W.name||"طالب").slice(0,40),
     status:away?"away":studying?(sess&&sess.phase==="break"?"break":"studying"):(status||"online"),
     subjectName:sess?String(sess.subjectName||"").slice(0,60):(appStudying?"بيذاكر في قمة":""),
     lessonName:sess?String(sess.lessonTitle||"").slice(0,120):"",
@@ -10669,7 +10677,7 @@ function pkt(type,body){return new Uint8Array([type].concat(encLen(body.length),
 function mstr(s){var b=TE.encode(String(s));return [b.length>>8,b.length&255].concat(Array.from(b))}
 function topic(){return roomTopic()+myId()}
 function connectPacket(){
-  var will=JSON.stringify(myPayload("offline"));
+  var will=acctReady()?JSON.stringify(myPayload("offline")):"";
   var flags=0x02|0x04|0x20; /* clean + will + will retain */
   var vh=mstr("MQTT").concat([4,flags,0,60]);
   var payload=mstr("mke-"+rand(12)).concat(mstr(topic()),mstr(will));
@@ -10683,7 +10691,7 @@ function publishPacket(t,payload,retain){
 }
 function send(bytes){if(sock&&sock.readyState===1){try{sock.send(bytes);return true}catch(e){}}return false}
 function publishMine(){
-  if(!W.room||W.nameSource!=="google"||!W.name) return false;
+  if(!W.room||W.nameSource!=="google"||!W.name||!acctReady()) return false;
   members[myId()]=myPayload(W.session?"studying":"online");
   return send(publishPacket(topic(),JSON.stringify(members[myId()]),true));
 }
@@ -10702,6 +10710,21 @@ function handlePublish(flags,body){
     m.subjectName=String(m.subjectName||"").slice(0,60);
     m.lessonName=String(m.lessonName||"").slice(0,120);
     if(["studying","break","away","online","offline"].indexOf(m.status)<0)m.status="online";
+    m.acct=String(m.acct||"").slice(0,24);
+    /* نفس حساب جوجل بهوية قديمة/جهاز تاني: امسح النسخة الزيادة من
+       القناة نفسها عشان متظهرش تاني عند أي حد. */
+    if(id!==myId()&&acctReady()&&m.acct&&m.acct===myAcct()){
+      clearRetained(t);delete members[id];renderAll();return;
+    }
+    /* حسابات وهمية/شبح: اسم عام أو فاضي، أو صفر نقط وساعات وغايب
+       من أكتر من يوم. الطالب الحقيقي اسمه من جوجل، فالاسم العام
+       مش حساب حقيقي. اللي عنده نقط/ساعات الشهر يفضل في اللوحة. */
+    var _zero=!(+m.monthBase||+m.monthPts||+m.weekBase||+m.weekPts||+m.xp);
+    var _age=m.updatedAt?now()-m.updatedAt:Infinity;
+    if(id!==myId()&&(!normName(m.name)||normName(m.name)==="طالب"||
+       (_zero&&m.status!=="studying"&&m.status!=="break"&&_age>24*3600*1000))){
+      clearRetained(t);delete members[id];renderAll();return;
+    }
     /* تنضيف ضد التزوير: سقوف منطقية، وحالة مذاكرة قديمة تبقى أوفلاين،
        وقفزة أرقام أكبر من الوقت الحقيقي اللي عدى تتقص. */
     var monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
@@ -10749,6 +10772,8 @@ function handleData(buf){
     var body=bytes.slice(i,i+len);i+=len;
     if(type===2){ /* CONNACK */
       connected=true;connecting=false;
+      Object.keys(pendingClear).forEach(function(t){send(publishPacket(t,"",true))});
+      pendingClear={};
       send(subscribePacket());publishMine();renderAll();
     }else if(type===3){handlePublish(first&15,body)}
   }
@@ -10985,28 +11010,53 @@ function questionTimeout(){
 function boardScore(m,at){return memberPeriodPts(m)+Math.floor(memberPeriodSec(m,at)/60)}
 function sortedMembers(at){
   var list=Object.keys(members).map(function(id){return members[id]});
-  if(W.room===PUBLIC_ROOM){
-    /* نفس الطالب من جهازين ما يظهرش مرتين: ادمج بنفس الاسم وخد الأعلى */
-    var byName={};
-    list.forEach(function(m){
-      var k=String(m.name||"").trim().toLowerCase();
-      if(!k){byName[m.uid]=m;return}
-      var old=byName[k];
-      if(!old){byName[k]=m;return}
-      var keep=boardScore(m,at)>=boardScore(old,at)?m:old;
-      var other=keep===m?old:m;
-      keep.monthBase=Math.max(+keep.monthBase||0,+other.monthBase||0);
-      keep.monthPts=Math.max(+keep.monthPts||0,+other.monthPts||0);
-      keep.weekBase=Math.max(+keep.weekBase||0,+other.weekBase||0);
-      keep.weekPts=Math.max(+keep.weekPts||0,+other.weekPts||0);
-      keep.xp=Math.max(+keep.xp||0,+other.xp||0);
-      keep.progress=Math.max(+keep.progress||0,+other.progress||0);
-      if(other.status==="studying"||other.status==="break")keep.status=other.status;
-      if(m.uid===myId()||old.uid===myId())keep.uid=myId();
-      byName[k]=keep;
-    });
-    list=Object.keys(byName).map(function(k){return byName[k]});
+  /* كل حساب جوجل مرة واحدة في أي أوضة (عامة أو خاصة): الدمج
+     بهوية الحساب، والنسخ القديمة اللي من غير هوية بالاسم بعد
+     تنضيفه. بناخد الأعلى في النقط والساعات، وحالة المذاكرة
+     والأحدث يكسبوا. */
+  var byKey={},nameToKey={};
+  function rank(m){
+    return (m.uid===myId()?8:0)+
+      ((m.status==="studying"||m.status==="break")?4:0)+
+      (m.status==="online"?2:0)+(m.status==="away"?1:0);
   }
+  list.forEach(function(m){
+    var nm=normName(m.name),k;
+    if(m.acct){
+      k="a:"+m.acct;
+      /* نسخة قديمة من غير هوية حساب اتسجلت بالاسم: انقلها لهوية الحساب */
+      if(nm&&byKey["n:"+nm]&&!byKey[k]){byKey[k]=byKey["n:"+nm];delete byKey["n:"+nm]}
+      if(nm&&!nameToKey[nm])nameToKey[nm]=k;
+    }else{
+      k=(nm&&nameToKey[nm])||("n:"+nm);
+      if(nm&&!nameToKey[nm])nameToKey[nm]=k;
+    }
+    if(k==="n:"){byKey[m.uid]=m;return}
+    var old=byKey[k];
+    if(!old){byKey[k]=Object.assign({},m);return}
+    var keep,other;
+    if(rank(m)!==rank(old)){keep=rank(m)>rank(old)?m:old}
+    else if((+m.updatedAt||0)!==(+old.updatedAt||0)){keep=(+m.updatedAt||0)>(+old.updatedAt||0)?m:old}
+    else{keep=boardScore(m,at)>=boardScore(old,at)?m:old}
+    other=keep===m?old:m;
+    keep=Object.assign({},keep);
+    if(!keep.acct&&other.acct){keep.acct=other.acct;keep.name=other.name}
+    keep.monthBase=Math.max(+keep.monthBase||0,+other.monthBase||0);
+    keep.monthPts=Math.max(+keep.monthPts||0,+other.monthPts||0);
+    keep.weekBase=Math.max(+keep.weekBase||0,+other.weekBase||0);
+    keep.weekPts=Math.max(+keep.weekPts||0,+other.weekPts||0);
+    keep.xp=Math.max(+keep.xp||0,+other.xp||0);
+    keep.progress=Math.max(+keep.progress||0,+other.progress||0);
+    keep.updatedAt=Math.max(+keep.updatedAt||0,+other.updatedAt||0);
+    if(other.status==="studying"||other.status==="break"){
+      keep.status=other.status;
+      if(other.subjectName)keep.subjectName=other.subjectName;
+      if(other.lessonName)keep.lessonName=other.lessonName;
+    }
+    if(m.uid===myId()||old.uid===myId())keep.uid=myId();
+    byKey[k]=keep;
+  });
+  list=Object.keys(byKey).map(function(k){return byKey[k]});
   return list.sort(function(a,b){
     var d=boardScore(b,at)-boardScore(a,at);
     if(d)return d;
@@ -11201,8 +11251,9 @@ function ensureAutoPublic(googleUid){
   if(googleUid){
     var derived="g"+wsHash(String(googleUid));
     if(derived!==W.uid){
-      if(connected&&W.room)send(publishPacket(topic(),"",true));
-      delete members[W.uid];W.uid=derived;disconnect(true);
+      var oldId=myId(),oldTopic=W.room?topic():"";
+      if(oldTopic)clearRetained(oldTopic);
+      delete members[oldId];W.uid=derived;disconnect(true);
     }
   }
   if(!W.room){W.room=PUBLIC_ROOM;members={};roomEditing=false}
