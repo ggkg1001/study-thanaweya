@@ -22,6 +22,9 @@
 name: قمة تجريبي — مرسِل الإشعارات
 
 on:
+  schedule:
+    # كل 5 دقائق (أقل فترة مسموحة في GitHub Actions)
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
