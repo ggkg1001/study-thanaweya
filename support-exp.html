@@ -20,6 +20,10 @@ textarea{min-height:76px;resize:vertical}select{width:auto;margin:0}
 .muted{color:#b3a6e0;font-size:14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
 .badge{background:#e91e63;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
 .badge.ok{background:#2e7d32;color:#fff}
+.exp-badge{font-size:11px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.tabs .exp-badge{font-size:10px;padding:1px 6px;margin-inline-start:4px}
+.hero .ht{white-space:normal}
+.exp-badge{display:inline-block}
 .msg{white-space:pre-wrap;line-height:1.7;background:rgba(26,15,58,.85);border:1px solid #3a2780;border-radius:16px;padding:12px;margin:9px 0}
 .msg.reply{background:#12291c;border-color:#1f4d33}.hidden{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 14px}
@@ -67,7 +71,7 @@ label.chk:has(input:checked){background:linear-gradient(135deg,#ffd95e,#ffc61a);
 @media (prefers-reduced-motion:reduce){#stars i{animation:none}}</style></head>
 <body><div id="stars" aria-hidden="true"></div><main><header><div class="logo">ق</div><div><h1>قمة الإدارة</h1></div><button id="notifyBtn" class="hidden">تنبيه: مقفول</button><span id="notifyState" class="hidden"></span></header><div id="status"></div><div id="alert" role="alert"></div>
 <section id="login" class="card"><div class="logo">ق</div><b>كود الدخول</b><input id="code" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="الكود"><button id="enter" style="width:100%;min-height:48px">دخول</button> <button id="retry" class="alt hidden">حاول تاني</button></section>
-<section id="app" class="hidden"><div class="tabs"><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="problems">المشاكل</button><button data-tab="assistants">المساعدين</button><button data-tab="testers">المختبرين</button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام</button><button data-tab="teachers">المدرسين</button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
+<section id="app" class="hidden"><div class="tabs"><button data-tab="stats" class="on">الإحصائيات</button><button data-tab="problems">المشاكل</button><button data-tab="assistants">المساعدين<span class="badge exp-badge">تجريبي</span></button><button data-tab="testers">المختبرين<span class="badge exp-badge">تجريبي</span></button><button data-tab="reports">البلاغات</button><button data-tab="restricted">المقيدين</button><button data-tab="broadcast">إشعار عام<span class="badge exp-badge">تجريبي</span></button><button data-tab="teachers">المدرسين<span class="badge exp-badge">تجريبي</span></button></div><div class="row" id="toolbar"><input id="search" placeholder="بحث…" style="flex:1"><button id="refresh" class="alt">تحديث</button><button id="logout" class="alt">خروج</button></div><div id="counts" class="muted"></div><div id="deviceAlerts"></div><div id="list"></div></section></main>
 <script>
 const $=id=>document.getElementById(id);
 const API_KEY='AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM';
@@ -82,6 +86,10 @@ let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null
 let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={},deviceAlerts=[],loginLog=[],asstSort='new',testerSort='new';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
+/* مفتاح «تجريبي» لكل قسم: لما القسم ينزل على الأساسي خلّي قيمته
+   false (أو امسح السطر) فعلامة «تجريبي» تختفي لوحدها من كل مكان. */
+const EXP={usageHours:true,topSubject:true,peakTimes:true,teachers:true,broadcast:true,testers:true,assistants:true};
+const expBadge=k=>EXP[k]?'<span class="badge exp-badge">تجريبي</span>':'';
 function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('notifyBtn').classList.toggle('hidden',id!=='app')}
 function clearAlert(source){if(source&&alertSource!==source)return;alertSource='';$('alert').style.display='none';$('alert').textContent=''}
 function showAlert(text,source){alertSource=source||'action';const a=$('alert');a.textContent=text;a.style.display='block'}
@@ -797,7 +805,7 @@ const sortSelect=(id,val,fn)=>'<select onchange="'+fn+'(this.value)">'
 window.setAsstSort=v=>{asstSort=v;render()};
 window.setTesterSort=v=>{testerSort=v;render()};
 function renderAssistants(q){
- const head='<div class="card"><b>مساعد جديد</b>'
+ const head='<div class="card"><b>مساعد جديد</b>'+expBadge('assistants')
   +'<input id="asst-name" maxlength="60" placeholder="اسم المساعد" value="'+esc(asstName)+'">'
   +'<input id="asst-code" placeholder="الكود (8+ حروف)" value="'+esc(asstCode)+'">'
   +'<div class="permgrid">'+Object.keys(PERM_LABELS).map(k=>'<label class="chk"><input type="checkbox" id="asst-p-'+k+'"'+'> '+PERM_LABELS[k]+'</label>').join('')+'</div>'
@@ -977,18 +985,18 @@ function renderStats(){
   const dayAvg=full.map(x=>x.usageDevices?(x.minutes||0)/x.usageDevices:0);
   const maxAvg=Math.max(1,...dayAvg);
   const vbars=dayAvg.map((v,i)=>'<i class="'+(i===dayAvg.length-1?'last':'')+'" style="height:'+Math.max(14,Math.round(v/maxAvg*72))+'px"></i>').join('');
-  out+='<div class="card"><div class="hero"><div><div class="ht">متوسط الاستخدام اليومي</div>'
+  out+='<div class="card"><div class="hero"><div><div class="ht">متوسط الاستخدام اليومي'+expBadge('usageHours')+'</div>'
    +'<div class="hv">'+(fullDevs?arNum(fmtMins(avgMins)):'—')+'</div>'
    +'<div class="hs">لايف '+new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'</div></div>'
    +'<div class="vbars">'+vbars+'</div></div></div>'
    +'<div class="statgrid">'
    +'<div class="stat pink"><b>'+arNum(open)+'</b><span>مشاكل مفتوحة</span></div>'
    +'<div class="stat"><b>'+arNum(today)+'</b><span>أجهزة النهاردة</span></div>'
-   +'<div class="stat"><b>'+peakTxt+'</b><span>وقت الذروة</span></div>'
-   +'<div class="stat gold"><b>'+(topSub?esc(topSub.name):'—')+'</b><span>أكتر مادة</span></div>'
+   +'<div class="stat"><b>'+peakTxt+'</b><span>وقت الذروة'+expBadge('peakTimes')+'</span></div>'
+   +'<div class="stat gold"><b>'+(topSub?esc(topSub.name):'—')+'</b><span>أكتر مادة'+expBadge('topSubject')+'</span></div>'
    +'</div>'
    +'<div class="bigbtns"><button onclick="document.querySelector(\'[data-tab=assistants]\').click()">حفظ الصلاحيات</button>'
-   +'<button class="danger" onclick="document.querySelector(\'[data-tab=broadcast]\').click()">إشعار عام</button></div>'
+   +'<button class="danger" onclick="document.querySelector(\'[data-tab=broadcast]\').click()">إشعار عام'+expBadge('broadcast')+'</button></div>'
    +'<div class="card"><div class="row"><span>استخدام النهاردة</span><span class="sp"></span><b>'+fmtMins(todayMins)+'</b></div>'
    +'<div class="row"><span>متوسط الأجهزة يوميًا</span><span class="sp"></span><b>'+avg+'</b></div>'
    +'<div class="row"><span>الطلبة المسجلين</span><span class="sp"></span><b>'+(userCount==null?'—':userCount)+'</b></div>'
@@ -1021,21 +1029,21 @@ function renderStats(){
  }
  if(can('subjectStats')&&statsData&&!statsData.error){
   const subs=statsData.subjects||[];
-  out+='<div class="card"><b>أكتر مادة</b>'
+  out+='<div class="card"><b>أكتر مادة</b>'+expBadge('topSubject')
    +(subs.length?barRows(subs.slice(0,10).map(x=>({label:x.name,value:x.opens})),subs[0].opens)
     :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
  }
  if(can('peakTimes')&&statsData&&!statsData.error){
   const hours=(statsData.hours||[]).filter(x=>x.minutes>0).sort((a,b)=>b.minutes-a.minutes);
-  out+='<div class="card"><b>أوقات الذروة</b>'
+  out+='<div class="card"><b>أوقات الذروة</b>'+expBadge('peakTimes')
    +(hours.length?barRows(hours.slice(0,8).map(x=>({label:x.h+':00',value:Math.round(x.minutes)+' دقيقة'})),hours[0].minutes)
     :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
  }
  if(can('teacherFollows')&&statsData&&!statsData.error){
   const tf=statsData.teacherFollows||[];
-  out+='<div class="card"><b>المدرسين الأكثر متابعة</b>'
+  out+='<div class="card"><b>المدرسين الأكثر متابعة</b>'+expBadge('teachers')
    +(tf.length?barRows(tf.slice(0,10).map(x=>({label:x.name+(x.subject?' — '+x.subject:''),value:x.followers})),tf[0].followers)
     :'<div class="muted">لسه مفيش بيانات.</div>')
    +'</div>';
@@ -1055,7 +1063,7 @@ function renderStats(){
    +'</div></div>';
  }
  out+='<div class="card"><div class="trio">'
-  +'<button onclick="document.querySelector(\'[data-tab=teachers]\').click()"><span class="q">ق</span>المدرسين</button>'
+  +'<button onclick="document.querySelector(\'[data-tab=teachers]\').click()"><span class="q">ق</span><span>المدرسين'+expBadge('teachers')+'</span></button>'
   +'<button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:\'smooth\'})"><span class="q">ق</span>سجل الدخول</button>'
   +'<button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:\'smooth\'})"><span class="q">ق</span>نسخة احتياطية</button>'
   +'</div></div>';
@@ -1066,7 +1074,7 @@ function renderStats(){
    بيبعته لموضوع qimma_all_exp في أقرب تشغيل (كل 5 دقائق)
    وبعدين يعلّمه sentAt. الصفحة نفسها ما بتبعتش إشعارات. */
 function renderBroadcast(){
- return '<div class="card"><b>إشعار عام</b>'
+ return '<div class="card"><b>إشعار عام</b>'+expBadge('broadcast')
   
   +'<input id="bc-title" maxlength="120" placeholder="العنوان" value="'+esc(bcTitle)+'">'
   +'<textarea id="bc-body" maxlength="1000" placeholder="النص">'+esc(bcBody)+'</textarea>'
@@ -1197,7 +1205,7 @@ window.addTester=async btn=>{
  }finally{if(btn){btn.disabled=false;btn.textContent='إضافة'}}
 };
 function renderTesters(q){
- const head='<div class="card"><b>مختبر جديد</b>'
+ const head='<div class="card"><b>مختبر جديد</b>'+expBadge('testers')
   +'<input id="tester-name" maxlength="60" placeholder="اسم المختبر" value="'+esc(testerName)+'">'
   +'<input id="tester-code" placeholder="الكود (فاضي = توليد تلقائي)" value="'+esc(testerCode)+'" style="direction:ltr;text-align:left">'
   +'<div class="acts"><button onclick="addTester(this)">إضافة</button>'+sortSelect('tester-sort',testerSort,'setTesterSort')+'</div>'
@@ -1231,9 +1239,10 @@ function render(){
  document.querySelector('[data-tab="reports"]').textContent='البلاغات';
  const activeMods=mods.filter(m=>m.status==='banned'||(m.status==='restricted'&&m.until>Date.now()));
  document.querySelector('[data-tab="restricted"]').textContent='المقيدين';
- document.querySelector('[data-tab="teachers"]').textContent='المدرسين';
- document.querySelector('[data-tab="assistants"]').textContent='المساعدين';
-  document.querySelector('[data-tab="testers"]').textContent='المختبرين';
+ document.querySelector('[data-tab="teachers"]').innerHTML='المدرسين'+expBadge('teachers');
+ document.querySelector('[data-tab="assistants"]').innerHTML='المساعدين'+expBadge('assistants');
+ document.querySelector('[data-tab="broadcast"]').innerHTML='إشعار عام'+expBadge('broadcast');
+  document.querySelector('[data-tab="testers"]').innerHTML='المختبرين'+expBadge('testers');
  const q=$('search').value.trim();
  if(tab==='broadcast'){$('list').innerHTML=renderBroadcast();return}
  if(tab==='stats'){$('list').innerHTML=renderStats();return}
