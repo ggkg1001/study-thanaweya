@@ -10709,10 +10709,14 @@ showView("home");
    متشافش الأول) فبتتغير كل مرة ومش تخمين. */
 (function(){
 "use strict";
-/* أكتر من قناة: لو واحدة مردتش في 6 ثواني نجرب اللي بعدها على طول
-   عشان ميقفش على «بيتصل» (HiveMQ وقف يرد قبل كده). */
+/* الحضور على كل القنوات في نفس الوقت، مش قناة واحدة بالتناوب:
+   التناوب كان بيوزّع الطلبة على بروكرات مختلفة فمحدش يشوف حد
+   (كل بروكر جزيرة لوحده)، والبروكر العام كمان مش بيسلّم الرسايل
+   المحفوظة (retained) للي يدخل متأخر — اتأكدنا عمليًا 2027-01-02.
+   فبنتصل بالكل وننشر على الكل، واللي يقع منهم يرجع لوحده بمهلة
+   متزايدة، ونبضة النشر كل 25 ثانية عشان اللي يدخل يشوف الباقيين
+   بسرعة حتى من غير retained. */
 var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker-cn.emqx.io:8084/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
-var brokerIdx=0;
 var AWAY_GRACE_MS=60*1000; /* مهلة دقيقة بره التطبيق، بعدها العداد يقف */
 /* v65: التوبيك هاش من كود الروم بدل الكود نفسه، ومعرّف العضو هاش
    من uid+الروم فمش بيتربط بين الرومات. ملحوظة توافق: نسخ v64
@@ -10740,10 +10744,17 @@ function myId(){return wsHash("qimma-member|"+W.uid+"|"+W.room).slice(0,24)}
 function myAcct(){return wsHash("qimma-acct|"+W.uid).slice(0,24)}
 function acctReady(){return /^g[0-9a-f]{32}$/.test(String(W.uid||""))}
 function normName(n){return String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/[\u064b-\u0652\u0640]/g,"").trim().replace(/\s+/g," ").toLowerCase()}
-var pendingClear={};
-function clearRetained(t){if(connected)send(publishPacket(t,"",true));else pendingClear[t]=1}
+function clearRetained(t){
+  var sent=false;
+  conns.forEach(function(c){
+    if(c.connected&&c.ws&&c.ws.readyState===1){
+      try{c.ws.send(publishPacket(t,"",true));sent=true}catch(e){}
+    }else c.pendingClears[t]=1;
+  });
+  return sent;
+}
 var Q_EVERY_MIN=25, Q_EVERY_MAX=35, Q_LIMIT_SEC=120, Q_POINTS=4;
-var HEARTBEAT_MS=60*1000;
+var HEARTBEAT_MS=25*1000;
 var STUDY_SEC=50*60, BREAK_SEC=10*60; /* 50 مذاكرة + 10 راحة إجباري */
 var PUBLIC_ROOM="ALLSTUDENTS";
 function $(id){return document.getElementById(id)}
@@ -10784,7 +10795,14 @@ var lbDeviceBlocked=false; /* الحساب مربوط بجهاز واحد بس *
 if(!W.deviceId)W.deviceId=uid()+uid();
 function myDevice(){return wsHash("qimma-device|"+W.deviceId).slice(0,24)}
 window.__qimmaDeviceInfo=function(){return {acct:myAcct(),device:myDevice(),name:W.name||""}};
-var sock=null, connected=false, connecting=false, reconnectTimer=null, pingTimer=null, heartbeatTimer=null, republishTimer=null;
+var connected=false, connecting=false, reconnectTimer=null, pingTimer=null, heartbeatTimer=null, republishTimer=null;
+var conns=BROKERS.map(function(url){
+  return {url:url,ws:null,connected:false,connecting:false,startedAt:0,retryAt:0,fails:0,pendingClears:{}};
+});
+function refreshConnState(){
+  connected=conns.some(function(c){return c.connected});
+  connecting=conns.some(function(c){return c.connecting});
+}
 var qItem=null, qAnswered=false;
 var roomEditing=!W.room;
 /* التايمر بيكمل طول ما الطالب جوه البرنامج نفسه، حتى لو فاتح
@@ -11032,7 +11050,15 @@ function subscribePacket(){
 function publishPacket(t,payload,retain){
   return pkt(retain?0x31:0x30,mstr(t).concat(Array.from(TE.encode(payload))));
 }
-function send(bytes){if(sock&&sock.readyState===1){try{sock.send(bytes);return true}catch(e){}}return false}
+function send(bytes){
+  var ok=false;
+  conns.forEach(function(c){
+    if(c.connected&&c.ws&&c.ws.readyState===1){
+      try{c.ws.send(bytes);ok=true}catch(e){}
+    }
+  });
+  return ok;
+}
 function publishMine(){
   if(lbBanned[myAcct()]||lbDeviceBlocked)return false;
   if(!W.room||W.nameSource!=="google"||!W.name||!acctReady()) return false;
@@ -11120,68 +11146,86 @@ function handlePublish(flags,body){
     }
   }catch(e){}
 }
-function handleData(buf){
+function handleData(conn,buf){
   var bytes=new Uint8Array(buf),i=0;
   while(i<bytes.length){
     var first=bytes[i++],type=first>>4,len=0,mult=1,b;
     do{if(i>=bytes.length)return;b=bytes[i++];len+=(b&127)*mult;mult*=128}while(b&128);
     var body=bytes.slice(i,i+len);i+=len;
     if(type===2){ /* CONNACK */
-      connected=true;connecting=false;
-      Object.keys(pendingClear).forEach(function(t){send(publishPacket(t,"",true))});
-      pendingClear={};
-      send(subscribePacket());publishMine();renderAll();
+      conn.connected=true;conn.connecting=false;conn.fails=0;refreshConnState();
+      Object.keys(conn.pendingClears).forEach(function(t){
+        try{conn.ws.send(publishPacket(t,"",true))}catch(e){}
+      });
+      conn.pendingClears={};
+      try{conn.ws.send(subscribePacket())}catch(e){}
+      publishMine();renderAll();
     }else if(type===3){handlePublish(first&15,body)}
   }
 }
 function disconnect(sendPacket){
   if(pingTimer){clearInterval(pingTimer);pingTimer=null}
-  if(sock){
-    var s=sock;sock=null;connected=false;connecting=false;
-    try{if(sendPacket&&s.readyState===1)s.send(new Uint8Array([0xE0,0]))}catch(e){}
-    try{s.close()}catch(e){}
-  }
-}
-var connectStartedAt=0;
-function connect(){
-  if(!W.room||connected||connecting) return;
-  connecting=true;connectStartedAt=now();renderAll();
-  var ws;
-  try{ws=new WebSocket(BROKERS[brokerIdx%BROKERS.length],"mqtt")}
-  catch(e){connecting=false;brokerIdx++;scheduleReconnect();return}
-  sock=ws;ws.binaryType="arraybuffer";
-  setTimeout(function(){
-    if(sock===ws&&!connected){
-      /* القناة دي مردتش: اقفلها وجرّب اللي بعدها، ومتعلّقش على «بيتصل» */
-      brokerIdx++;sock=null;connecting=false;
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+  conns.forEach(function(c){
+    var ws=c.ws;c.ws=null;c.connected=false;c.connecting=false;c.retryAt=0;c.fails=0;
+    if(ws){
+      try{if(sendPacket&&ws.readyState===1)ws.send(new Uint8Array([0xE0,0]))}catch(e){}
       try{ws.close()}catch(e){}
-      scheduleReconnect();
     }
-  },6000);
-  ws.onopen=function(){try{ws.send(connectPacket())}catch(e){}};
-  ws.onmessage=function(e){handleData(e.data)};
-  ws.onerror=function(){try{ws.close()}catch(e){}};
-  ws.onclose=function(){
-    if(sock===ws){
-      var wasConnected=connected;
-      sock=null;connected=false;connecting=false;
-      if(!wasConnected)brokerIdx++;
-      renderAll();scheduleReconnect();
-    }
-  };
-  if(pingTimer)clearInterval(pingTimer);
-  pingTimer=setInterval(function(){send(new Uint8Array([0xC0,0]))},50000);
+  });
+  refreshConnState();
+}
+function connBackoff(c){
+  c.fails=Math.min((c.fails||0)+1,6);
+  c.retryAt=now()+Math.min(30000,1500*Math.pow(2,c.fails-1));
+}
+function connect(){
+  if(!W.room) return;
+  var started=false;
+  conns.forEach(function(c){
+    if(c.ws||now()<c.retryAt) return;
+    var ws;
+    try{ws=new WebSocket(c.url,"mqtt")}
+    catch(e){connBackoff(c);scheduleReconnect();return}
+    c.ws=ws;c.connecting=true;c.startedAt=now();started=true;
+    ws.binaryType="arraybuffer";
+    setTimeout(function(){
+      if(c.ws===ws&&!c.connected){
+        /* القناة دي مردتش: اقفلها وجرّب تاني بعد مهلة،
+           وباقي القنوات شغالة فالحضور مبيقفش عليها */
+        c.ws=null;c.connecting=false;connBackoff(c);refreshConnState();
+        try{ws.close()}catch(e){}
+        scheduleReconnect();renderAll();
+      }
+    },6000);
+    ws.onopen=function(){try{ws.send(connectPacket())}catch(e){}};
+    ws.onmessage=function(e){handleData(c,e.data)};
+    ws.onerror=function(){try{ws.close()}catch(e){}};
+    ws.onclose=function(){
+      if(c.ws===ws){
+        var wasConnected=c.connected;
+        c.ws=null;c.connected=false;c.connecting=false;
+        if(!wasConnected)connBackoff(c);else c.retryAt=now()+1500;
+        refreshConnState();renderAll();scheduleReconnect();
+      }
+    };
+  });
+  refreshConnState();
+  if(started)renderAll();
+  if(!pingTimer)pingTimer=setInterval(function(){send(new Uint8Array([0xC0,0]))},50000);
 }
 function scheduleReconnect(){
   if(!W.room||reconnectTimer) return;
   reconnectTimer=setTimeout(function(){reconnectTimer=null;connect()},1500);
 }
 function refreshWillAndPublish(){
-  /* تحديث خفيف كل 4 دقايق: ننشر الحالة ونعيد الاتصال عشان
-     رسالة الغياب (will) تفضل بأحدث أرقام لو التطبيق اتقفل فجأة. */
+  /* نبضة كل 25 ثانية: ننشر الحالة على كل القنوات المتصلة،
+     ونحاول نرجّع أي قناة واقعة، عشان اللي يدخل متأخر يشوف
+     الباقيين بسرعة (البروكر مش بيسلّم retained) ورسالة الغياب
+     (will) تفضل بأحدث أرقام لو التطبيق اتقفل فجأة. */
   if(!W.room) return;
+  connect();
   if(connected)publishMine();
-  else connect();
 }
 
 /* --- Session --- */
@@ -11510,8 +11554,7 @@ function renderAll(){
 function tick(){
   trackAppStudy();
   var at=now(),sess=W.session;
-  if(W.room&&!connected&&!connecting&&!document.hidden)connect();
-  if(connecting&&at-connectStartedAt>9000){connecting=false;if(sock){try{sock.close()}catch(e){}sock=null}connect()}
+  if(W.room&&!document.hidden)connect();
   if(sess){
     if(!inAppBrowser&&!qItem&&sess.phase!=="break"&&sess.nextQAt&&at-sess.nextQAt>Q_LIMIT_SEC*1000){
       var freeze0=sessionSec(sess,sess.nextQAt);
@@ -11730,7 +11773,8 @@ window.__wsTest={members:function(){return members},state:function(){return W},
   applyAwayShift:applyAwayShift,AWAY_GRACE_MS:AWAY_GRACE_MS,
   inAppBrowser:function(open){if(open===undefined)return inAppBrowser;window.__wsInAppBrowser(open);return inAppBrowser},
   appForeground:function(fg){if(fg===undefined)return appForeground;window.__wsAppForeground(fg);return appForeground},
-  conn:function(){return {connected:connected,connecting:connecting,broker:BROKERS[brokerIdx%BROKERS.length]}},
+  conn:function(){return {connected:connected,connecting:connecting,
+    brokers:conns.map(function(c){return {url:c.url,connected:c.connected,connecting:c.connecting}})}},
   auto:ensureAutoPublic,presenceOff:presenceOff,trackAppStudy:trackAppStudy,
   appStudying:function(){return appStudying}};
 })();
@@ -11974,6 +12018,15 @@ window.__fbTest={ready:function(){return ready},user:function(){return user},pus
 /* دعم قمة الحقيقي: التذكرة بتتخزن في مستند الطالب نفسه users/{uid}
    (نفس صلاحيات القواعد الحالية)، والرد بيتحط في نفس التذكرة فيبان
    في إشعارات التطبيق. مفيش إرسال تلقائي لشات Muse. */
+function cleanTicket(t){
+  if(!t||typeof t!=="object")return t;
+  var out={code:t.code,message:t.message,createdAt:t.createdAt,
+    status:t.status||"new",
+    replies:Array.isArray(t.replies)?t.replies:[],
+    studentReplies:Array.isArray(t.studentReplies)?t.studentReplies:[]};
+  if(t.supportUpdatedAt!==undefined)out.supportUpdatedAt=t.supportUpdatedAt;
+  return out;
+}
 window.__qimmaSupport={
   signedIn:function(){return !!user},
   signIn:function(){var b=$("fbGoogle");if(b)b.click()},
@@ -11994,12 +12047,15 @@ window.__qimmaSupport={
     return db.runTransaction(function(tx){
       return tx.get(ref).then(function(doc){
         var d=doc.exists?(doc.data()||{}):{};
-        var arr=Array.isArray(d.supportTickets)?d.supportTickets.slice():[];
+        var arr=(Array.isArray(d.supportTickets)?d.supportTickets:[]).map(cleanTicket);
         while(arr.some(function(t){return t&&t.code===ticket.code}))
           ticket.code+="X";
         if(arr.length>=20) throw new Error("tickets-full");
         arr.push(ticket);
         var patch={supportTickets:arr,supportUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+        /* إصلاح ذاتي: اسم قديم مختلف عن اسم جوجل كان بيخلي القواعد
+           ترفض أي كتابة على المستند، فالدعم والشات يقفوا */
+        if(wsName()&&wsName()!=="طالب")patch.name=wsName();
         if(!doc.exists){patch.xp=0;patch.monthPts=0;patch.monthBase=0;patch.answered=0;patch.correct=0;
           patch.monthKey=(window.__wsTest&&__wsTest.state().monthKey)||"";patch.name=wsName();
           patch.updatedAt=firebase.firestore.FieldValue.serverTimestamp()}
@@ -12013,7 +12069,7 @@ window.__qimmaSupport={
     return db.runTransaction(function(tx){
       return tx.get(ref).then(function(doc){
         var d=doc.exists?(doc.data()||{}):{};
-        var arr=Array.isArray(d.supportTickets)?d.supportTickets:[];
+        var arr=(Array.isArray(d.supportTickets)?d.supportTickets:[]).map(cleanTicket);
         var found=false;
         arr=arr.map(function(t){
           if(t&&t.code===code){found=true;
@@ -12025,7 +12081,9 @@ window.__qimmaSupport={
           return t;
         });
         if(!found)throw new Error("notfound");
-        tx.set(ref,{supportTickets:arr,supportUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+        var patch={supportTickets:arr,supportUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+        if(wsName()&&wsName()!=="طالب")patch.name=wsName();
+        tx.set(ref,patch,{merge:true});
       });
     });
   }
@@ -12040,7 +12098,8 @@ function ensureChatRoom(room){
     return ref.set({public:room==="ALLSTUDENTS",members:[user.uid],owner:user.uid,createdAt:Date.now()});
   }
   if(room==="ALLSTUDENTS"){
-    return ref.get().then(function(doc){if(!doc.exists)return create().catch(function(){});});
+    return ref.get().then(function(doc){if(!doc.exists)return create().catch(function(){});})
+      .catch(function(){}); /* مستند روم قديم شكله مختلف: منوقفش الشات عليه */
   }
   /* دخول الروم الخاصة من غير قراءة مستندها (القواعد بتمنع غير الأعضاء):
      نضيف نفسنا مباشرة، ولو الروم مش موجودة ننشئها، ولو حد أنشأها
@@ -12052,6 +12111,7 @@ function ensureChatRoom(room){
       });
     });
 }
+var lastChatSendAt=0;
 window.__qimmaChat={
   signedIn:function(){return !!user},
   room:wsRoomId,
@@ -12070,7 +12130,12 @@ window.__qimmaChat={
     return function(){stopped=true;if(unsub)unsub()};
   },
   send:function(room,text,replyTo){
-    return ensureChatRoom(room).then(function(){
+    /* القواعد بتمنع رسالتين في أقل من ثانيتين: نأخّر التانية
+       بدل ما تترفض وتظهر للطالب إنها مبعتتش */
+    var wait=Math.max(0,lastChatSendAt+2100-Date.now());
+    lastChatSendAt=Date.now()+wait;
+    var delay=wait?new Promise(function(r){setTimeout(r,wait)}):Promise.resolve();
+    return delay.then(function(){return ensureChatRoom(room)}).then(function(){
       var doc={uid:user.uid,name:wsName(),text:String(text||"").slice(0,500),
         createdAt:firebase.firestore.FieldValue.serverTimestamp()};
       if(replyTo&&replyTo.id){
@@ -12082,8 +12147,10 @@ window.__qimmaChat={
       /* حد معدل في القواعد: الرسالة ولحظة آخر إرسال في دفعة واحدة */
       var batch=db.batch();
       batch.set(db.collection("chatRooms").doc(room).collection("messages").doc(),doc);
-      batch.set(db.collection("users").doc(user.uid),
-        {lastChatAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      var anchor={lastChatAt:firebase.firestore.FieldValue.serverTimestamp(),
+        supportUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      if(wsName()&&wsName()!=="طالب")anchor.name=wsName();
+      batch.set(db.collection("users").doc(user.uid),anchor,{merge:true});
       return batch.commit();
     });
   },
@@ -12427,7 +12494,7 @@ $("wsChatForm").addEventListener("submit",function(e){
     var replySnap=replyTo;
     return a.send(curRoom,text,replySnap).then(function(){
       sentLog.push({text:text,at:Date.now()});input.value="";setReply(null);
-    }).catch(function(){toast("الرسالة مبعتتش، جرّب تاني")})
+    }).catch(function(e){try{console.warn("qimma chat send",e&&e.code)}catch(_){}toast("الرسالة مبعتتش، جرّب تاني")})
       .finally(function(){if(!blockedUntil())sendBtn.disabled=false});
   });
 });
@@ -12878,6 +12945,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
         '<small>الرد هيظهر في قائمة الإشعارات هنا.</small></div>';
       refreshNotifications(false);
     }).catch(function(e){
+      try{console.warn("qimma support send",e&&e.code,e&&e.message)}catch(_){}
       supportResult.innerHTML='<div class="qimma-empty">'+((e&&e.message==="tickets-full")?"وصلت لآخر عدد مشاكل محفوظة (٢٠)، استنى رد الدعم على اللي فاتت الأول.":"المشكلة مبعتتش. اتأكد من النت وجرّب تاني.")+'</div>';
     }).finally(function(){supportSend.disabled=false;supportSend.textContent="ابعت للدعم"});
   });
