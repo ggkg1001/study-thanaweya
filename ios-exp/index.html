@@ -10,12 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="قمة تجريبي">
+<meta name="apple-mobile-web-app-title" content="قمة - تجريبي">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
 <script>document.documentElement.dataset.theme=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";</script>
-<title>قمة تجريبي</title>
+<title>قمة - تجريبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1725,7 +1725,6 @@ label.lab output{background:#fde3ee;color:#c2185b}
 </head>
 <body class="splash-open">
 <div id="qimmaExpLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#140a2d;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box"><div dir="rtl" style="background:#2f1a5e;border:1px solid #5a3fa8;border-radius:18px;padding:22px;max-width:430px;width:100%;color:#fff;box-sizing:border-box"><div style="font-size:22px;font-weight:800;margin-bottom:14px">كود التجريبي</div><input id="qimmaExpCode2" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="الكود" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:17px;direction:ltr;text-align:center;letter-spacing:1px"><button id="qimmaExpUnlock2" type="button" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;background:#f5c542;color:#241243;font-size:16px;font-weight:800;cursor:pointer">دخول</button><p id="qimmaExpLockMsg2" role="status" style="color:#ffd97a;min-height:22px;margin:10px 0 0"></p></div></div>
-<script>try{var qv=JSON.parse(localStorage.getItem("qimmaExpTester")||"null");if(qv&&typeof qv.hash==="string"&&/^[0-9a-f]{64}$/.test(qv.hash))document.getElementById("qimmaExpLockOverlay").style.display="none";}catch(e){}</script>
 
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
   <div class="splash-inner">
@@ -10624,6 +10623,9 @@ var PUBLIC_ROOM="ALLSTUDENTS";
 function $(id){return document.getElementById(id)}
 function now(){return Date.now()}
 function monthKey(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)}
+function weekKey(d){d=d?new Date(d):new Date();var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function myAcct(){return wsHash("qimma-acct|"+W.uid).slice(0,24)}
+function acctReady(){return /^g[0-9a-f]{32}$/.test(String(W.uid||""))}
 function rand(n){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 function uid(){return "u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
 function fmt(sec){sec=Math.max(0,Math.floor(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
@@ -10645,6 +10647,46 @@ W.name=W.name||""; W.room=W.room||""; W.subjectId=W.subjectId||"";
 W.lessonUnit=W.lessonUnit||""; W.lessonTitle=W.lessonTitle||"";
 if(W.monthKey!==monthKey()){W.monthKey=monthKey();W.monthBase=0;W.monthPts=0;W.session=null}
 W.monthBase=+W.monthBase||0; W.monthPts=+W.monthPts||0;
+if(W.weekKey!==weekKey()){W.weekKey=weekKey();W.weekBase=0;W.weekPts=0}
+W.weekBase=+W.weekBase||0; W.weekPts=+W.weekPts||0;
+if(!W.deviceId)W.deviceId=uid()+uid();
+var lbBanned={}, lbDeviceBlocked=false;
+window.__qimmaDeviceInfo=function(){return {acct:myAcct(),device:wsHash("qimma-device|"+W.deviceId).slice(0,24),name:W.name||""}};
+window.__qimmaSetLbBans=function(list){
+  lbBanned={};(list||[]).forEach(function(a){if(a)lbBanned[String(a).slice(0,24)]=true});
+  Object.keys(members).forEach(function(id){if(members[id].acct&&lbBanned[members[id].acct])delete members[id]});
+  if(acctReady()&&lbBanned[myAcct()]&&W.room){
+    if(connected)send(publishPacket(topic(),"",true));
+    delete members[myId()];
+  }
+  renderAll();
+};
+window.__qimmaSetDeviceBlocked=function(blocked){
+  blocked=!!blocked; if(blocked===lbDeviceBlocked)return; lbDeviceBlocked=blocked;
+  if(blocked&&W.room){
+    if(connected)send(publishPacket(topic(),"",true));
+    delete members[myId()]; toast("الحساب مربوط بجهاز تاني.");
+  }
+  renderAll();
+};
+window.__qimmaApplyLbReset=function(resetAt){
+  resetAt=+resetAt||0;
+  if(!resetAt||resetAt<=(+W.lbResetAt||0))return false;
+  W.lbResetAt=resetAt; W.monthBase=0; W.monthPts=0; W.weekBase=0; W.weekPts=0;
+  if(W.session){W.session.accum=0; if(W.session.phase!=="break")W.session.startedAt=now()}
+  saveAppData(); publishMine(); renderAll(); return true;
+};
+window.__qimmaPresenceAuth=function(googleUid){
+  if(!googleUid)return;
+  var derived="g"+wsHash(String(googleUid));
+  if(derived!==W.uid){
+    var oldId=myId(), oldTopic=W.room?topic():"";
+    if(oldTopic&&connected)send(publishPacket(oldTopic,"",true));
+    delete members[oldId]; W.uid=derived; disconnect(true);
+    saveAppData(); if(W.room)connect();
+  }
+  publishMine();
+};
 if(W.session&&W.session.monthKey!==monthKey()) W.session=null;
 
 var members={}; /* uid -> payload */
@@ -10776,6 +10818,9 @@ function myPayload(status){
     accum:away?Math.floor(sessionSec(sess,sess.hiddenAt+AWAY_GRACE_MS))
       :studying?Math.floor(+sess.accum||0):0,
     monthKey:W.monthKey,monthBase:Math.floor(W.monthBase),monthPts:W.monthPts,
+    weekKey:W.weekKey,weekBase:Math.floor(W.weekBase||0),weekPts:W.weekPts||0,
+    acct:acctReady()?myAcct():"",resetAt:W.lbResetAt||0,
+    xp:Math.max(0,+state.xp||0),
     updatedAt:now(),v:1
   };
 }
@@ -10822,6 +10867,7 @@ function publishPacket(t,payload,retain){
 function send(bytes){if(sock&&sock.readyState===1){try{sock.send(bytes);return true}catch(e){}}return false}
 function publishMine(){
   if(!W.room) return false;
+  if((acctReady()&&lbBanned[myAcct()])||lbDeviceBlocked) return false;
   members[myId()]=myPayload(W.session?"studying":"online");
   return send(publishPacket(topic(),JSON.stringify(members[myId()]),true));
 }
@@ -10840,7 +10886,16 @@ function handlePublish(flags,body){
     m.subjectName=String(m.subjectName||"").slice(0,60);
     m.lessonName=String(m.lessonName||"").slice(0,120);
     if(["studying","break","away","online","offline"].indexOf(m.status)<0)m.status="online";
-    /* مسح القديم: اللي غايب أكتر من 40 يوم يتشال من الأوضة */
+    m.acct=String(m.acct||"").slice(0,24);
+    if(m.acct&&lbBanned[m.acct]){delete members[id];renderAll();return}
+    if(m.updatedAt>now()+5*60*1000)m.updatedAt=now();
+    /* حضور قديم: اللي ما حدّثش من 15 دقيقة مش "بيذاكر" دلوقتي */
+    if((m.status==="studying"||m.status==="break")&&m.updatedAt&&now()-m.updatedAt>15*60*1000)m.status="offline";
+    /* مسح القديم الصفري بعد يوم، والباقي بعد 40 يوم */
+    if(m.updatedAt&&now()-m.updatedAt>24*3600*1000&&m.status==="offline"&&!(+m.monthBase)&&!(+m.monthPts)&&!(+m.weekBase)&&!(+m.weekPts)){
+      if(id!==myId()) send(publishPacket(t,"",true));
+      delete members[id];renderAll();return;
+    }
     if(m.updatedAt&&now()-m.updatedAt>40*24*3600*1000&&m.status!=="studying"){
       if(id!==myId()) send(publishPacket(t,"",true));
       delete members[id];renderAll();return;
@@ -10984,7 +11039,7 @@ function finishSession(reason,countUntil){
   var sess=W.session;if(!sess)return;
   if(!countUntil)processPhase(now());
   var sec=countUntil?sessionSec(sess,countUntil):sessionSec(sess);
-  W.monthBase+=sec;W.session=null;qItem=null;qAnswered=false;
+  W.monthBase+=sec;if(W.weekKey===weekKey())W.weekBase=(+W.weekBase||0)+sec;W.session=null;qItem=null;qAnswered=false;
   $("wsModal").hidden=true;
   saveAppData();publishMine();renderAll();
   if(reason)toast(reason);
@@ -11067,7 +11122,7 @@ function answerSurprise(pick){
   qAnswered=true;
   var right=pick===qItem.q.a;
   state.answered=(+state.answered||0)+1;
-  if(right){state.correct=(+state.correct||0)+1;state.xp=(+state.xp||0)+20;W.monthPts+=Q_POINTS}
+  if(right){state.correct=(+state.correct||0)+1;state.xp=(+state.xp||0)+20;W.monthPts+=Q_POINTS;if(W.weekKey===weekKey())W.weekPts=(+W.weekPts||0)+Q_POINTS}
   else{
     state.mistakes=state.mistakes||[];
     state.mistakes.unshift({subject:W.session.subjectName,q:qItem.q.q,
@@ -11468,6 +11523,7 @@ window.__nativeGoogle=function(idToken){
 };
 window.__nativeGoogleError=function(code){
   if(code===12501||code===12502)return; /* قفل اختيار الحساب بنفسه */
+  if(code===10){toast("إعداد دخول جوجل للنسخة التجريبية لسه ما كملش (10)");return}
   toast("الدخول بجوجل ما كملش ("+code+")، جرّب تاني");
 };
 $("fbGoogle").addEventListener("click",function(){
@@ -11504,7 +11560,41 @@ auth.onAuthStateChanged(function(u){
       setStatus("الحساب ده ملوش اسم، ادخل بحساب تاني.");
     }
     pullProfile();
+    if(window.__qimmaPresenceAuth)__qimmaPresenceAuth(u.uid);
+    if(window.__qimmaDeviceInfo){
+      var di=__qimmaDeviceInfo();
+      if(window.__lbBindUnsub)__lbBindUnsub();
+      window.__lbBindUnsub=db.collection("expDeviceBindings").doc(di.acct)
+        .onSnapshot(function(doc){
+          if(!doc.exists){
+            db.collection("expDeviceBindings").doc(di.acct).set({
+              acct:di.acct,uid:u.uid,name:(u.displayName||di.name||"طالب").slice(0,40),
+              deviceHash:di.device,boundAt:Date.now(),updatedAt:Date.now()
+            }).catch(function(){});
+            if(window.__qimmaSetDeviceBlocked)__qimmaSetDeviceBlocked(false);
+          }else{
+            var d=doc.data()||{};
+            if(window.__qimmaSetDeviceBlocked)__qimmaSetDeviceBlocked(d.deviceHash!==di.device);
+          }
+        },function(){});
+      if(window.__lbResetUnsub)__lbResetUnsub();
+      window.__lbResetUnsub=db.collection("expLeaderboardBans").doc(di.acct)
+        .onSnapshot(function(doc){
+          if(doc.exists&&window.__qimmaApplyLbReset)__qimmaApplyLbReset((doc.data()||{}).resetAt);
+        },function(){});
+    }
+    if(window.__lbBanUnsub)__lbBanUnsub();
+    window.__lbBanUnsub=db.collection("expLeaderboardBans").where("banned","==",true)
+      .onSnapshot(function(snap){
+        var ids=[];snap.forEach(function(d){ids.push(d.id)});
+        if(window.__qimmaSetLbBans)__qimmaSetLbBans(ids);
+      },function(){});
   }else{
+    if(window.__lbBindUnsub){__lbBindUnsub();window.__lbBindUnsub=null}
+    if(window.__lbResetUnsub){__lbResetUnsub();window.__lbResetUnsub=null}
+    if(window.__lbBanUnsub){__lbBanUnsub();window.__lbBanUnsub=null}
+    if(window.__qimmaSetLbBans)__qimmaSetLbBans([]);
+    if(window.__qimmaSetDeviceBlocked)__qimmaSetDeviceBlocked(false);
     var W3=__wsTest.state();W3.name="";W3.nameSource="";
     var ni=$("wsName");if(ni)ni.value="";saveAppData();
     setStatus("ادخل بجوجل عشان تدخل الورك سبيس.");
@@ -13356,7 +13446,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   function expStreakCode(d){
     var payload={v:1,pairId:d.pairId,from:expMyStreakId(d),
       name:(state.comp&&state.comp.name)||"صاحبك",
-      days:(state.studyDays||[]).slice(-60),at:Date.now()};
+      days:Array.from(new Set(state.studyDays||[])).sort().slice(-60),at:Date.now()};
     var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
       .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
     return "QST1."+b64;
@@ -13436,10 +13526,17 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
         var obj=JSON.parse(decodeURIComponent(escape(atob(b64))));
         var d=expStreakData();
         if(obj.from===expMyStreakId(d)){ $("expStreakMsg").textContent="ده كودك انت، ابعته لصاحبك ما تحطوش عندك."; return; }
+        if(d.mode==="shared"&&d.pairId&&obj.pairId&&obj.pairId!==d.pairId){
+          $("expStreakMsg").textContent="الكود ده من ستريك تاني، مش هيبدّل صاحبك الحالي."; return; }
+        var todayEnd=new Date(); todayEnd.setHours(23,59,59,999);
         d.mode="shared"; d.pairId=obj.pairId||d.pairId;
         d.partnerName=String(obj.name||"صاحبك").slice(0,40);
-        d.partnerDays=Array.isArray(obj.days)?obj.days.slice(-60):[];
-        d.partnerUpdatedAt=+obj.at||Date.now();
+        d.partnerDays=Array.isArray(obj.days)?Array.from(new Set(obj.days.filter(function(x){
+          if(typeof x!=="string"||!/^\d{4}-\d{1,2}-\d{1,2}$/.test(x))return false;
+          var parts=x.split("-"),dt=new Date(+parts[0],+parts[1]-1,+parts[2]);
+          return dt.getFullYear()===+parts[0]&&dt.getMonth()===+parts[1]-1&&dt.getDate()===+parts[2]&&dt<=todayEnd;
+        }))).slice(-60):[];
+        d.partnerUpdatedAt=Math.min(+obj.at||Date.now(),Date.now());
         expSaveJson("qimmaExpStreak",d);
         $("expStreakCodeOut").value=expStreakCode(d);
         $("expStreakMsg").textContent="الستريك المشترك اتفعّل مع "+d.partnerName+". ابعتله كودك اللي ظهر فوق عشان يشوف حالتك هو كمان.";
@@ -14241,7 +14338,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   var API_KEY = "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM";
   var STORE_KEY = "qimmaExpTester";
   var CARD_IDS = ["expDataSaverCard","expCatchupCard","expDayCard","expMockCard",
-    "expFocusCard","expMeetingCard","expStudentCard","expToolsCard"];
+    "expFocusCard","expMeetingCard","expStudentCard","expToolsCard","studentClimb"];
   var unlocked = false;
   var origTeValid = (typeof window.teValid === "function") ? window.teValid : null;
   var origDataSaverOn = (typeof window.expDataSaverOn === "function") ? window.expDataSaverOn : null;
@@ -14456,23 +14553,26 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   buildUI();
   var s = stored();
   if(s && REMOVED.indexOf(s.hash)!==-1){ clearStored(); s=null; }
+  /* مقفول لحد ما السيرفر يؤكد: بصمة مزروعة أو مفيش نت (unknown)
+     ما تفتحش التجريبي. */
+  setUnlocked(false);
   if(s){
-    /* فتح فوري من الجهاز، وبعدين تحقق إلغاء من Firestore في الخلفية */
-    setUnlocked(true);
+    var m0 = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
+    if(m0) m0.textContent = "بنأكد الكود…";
     remoteState(s.hash).then(function(rs){
-      if(rs.state === "stopped")
-        lockDevice("الكود موقوف.");
-      else if(rs.state === "missing" && s.src === "firestore")
-        lockDevice("الكود موقوف.");
-      else if(rs.state === "active"){
+      if(rs.state === "active"){
         checkDevice(s.hash, rs).then(function(cd){
-          if(cd === "other"){ reportDeviceAlert(s.hash, rs.name); lockDevice("الكود مربوط بجهاز تاني."); }
-          else if(cd === "ok" && s.src !== "firestore") save(s.hash, "firestore");
+          if(cd === "ok"){ save(s.hash, "firestore"); setUnlocked(true); }
+          else if(cd === "other"){ reportDeviceAlert(s.hash, rs.name); lockDevice("الكود مربوط بجهاز تاني."); }
+          else lockDevice("جرّب تاني وانت متصل بالنت.");
         });
+      } else if(rs.state === "stopped" || rs.state === "missing"){
+        lockDevice("الكود موقوف.");
+      } else {
+        var m = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
+        if(m) m.textContent = "مش قادرين نأكد الكود دلوقتي. اتصل بالنت وافتح تاني، أو اكتب الكود.";
       }
     });
-  } else {
-    setUnlocked(false);
   }
 
   /* للاختبار الآلي بس (من غير أي كود حقيقي) */
@@ -14483,11 +14583,16 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     recheck: function(){
       var cur = stored(); if(!cur) return Promise.resolve("locked");
       return remoteState(cur.hash).then(function(rs){
-        if(rs.state === "stopped" || (rs.state === "missing" && cur.src === "firestore")){
-          lockDevice("الكود موقوف.");
-          return "locked";
+        if(rs.state === "active"){
+          return checkDevice(cur.hash, rs).then(function(cd){
+            if(cd === "ok"){ setUnlocked(true); return "unlocked"; }
+            lockDevice(cd === "other" ? "الكود مربوط بجهاز تاني." : "جرّب تاني وانت متصل بالنت.");
+            return "locked";
+          });
         }
-        return unlocked ? "unlocked" : "locked";
+        if(rs.state === "stopped" || rs.state === "missing") lockDevice("الكود موقوف.");
+        else setUnlocked(false);
+        return "locked";
       });
     }
   };
@@ -14529,23 +14634,27 @@ window.QIMMA_STREAK_RELEASED = true;
       weekMsg=streak>0?("انت في الأسبوع "+weekName(curWeek)+" 🔥"):"ابدأ الستريك واطلع الجبل أسبوع ورا أسبوع";
       var seen=0; try{seen=+localStorage.getItem("qimmaClimbWeekSeen")||0}catch(e){}
       if(doneWeeks>seen){
-        weekMsg="🎉 اتقدمت أسبوع! انت دلوقتي في الأسبوع "+weekName(curWeek);
+        if(seen>0){
+          weekMsg="🎉 اتقدمت أسبوع! انت دلوقتي في الأسبوع "+weekName(curWeek);
+          if(typeof toast==="function")toast("اتقدمت أسبوع على الجبل 🎉");
+        }
         try{localStorage.setItem("qimmaClimbWeekSeen",String(doneWeeks))}catch(e){}
-        if(typeof toast==="function")toast("اتقدمت أسبوع على الجبل 🎉");
       }
-      el("climbHere").textContent="انت هنا · الأسبوع "+weekName(curWeek);
+      el("climbHere").textContent=streak>0?("انت هنا · الأسبوع "+weekName(curWeek)):"انت هنا · ابدأ الستريك";
     }
     var wk=el("climbWeek");
     if(weekMsg){wk.textContent=weekMsg;wk.style.display="block"}else{wk.style.display="none"}
     el("climbPct").textContent=pct+"%";
-    el("climbBar").style.width=pct+"%";
+    el("climbBar").style.width=Math.round(climbPct)+"%";
     var me=el("climbMe"), t=Math.max(0,Math.min(100,climbPct))/100;
     me.style.left=(74-24*t)+"%"; me.style.bottom=(8+62*t)+"%";
     var m50=el("climbMile50");
     if(done>=50){m50.textContent="✓ 50 درس";var lk=el("climbLock");if(lk)lk.style.display="none";m50.classList.remove("locked")}
+    else{m50.textContent="50 درس";var lk2=el("climbLock");if(lk2)lk2.style.display="";m50.classList.add("locked")}
     var examsDone=state.examDone?Object.keys(state.examDone).filter(function(k){return state.examDone[k]}).length:0;
     var mEx=el("climbMileExam");
     if(examsDone>0){mEx.textContent="أول امتحان ✓";mEx.classList.remove("locked")}
+    else{mEx.textContent="أول امتحان";mEx.classList.add("locked")}
   };
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest('[data-view="workspace"]'))setTimeout(window.renderStudentClimb,60);
@@ -14564,5 +14673,16 @@ window.QIMMA_STREAK_RELEASED = true;
   setInterval(function(){var c=el("studentClimb");if(c&&c.offsetParent!==null)window.renderStudentClimb()},4000);
 })();
 </script>
+<style id="qimma-320-fix">
+@media (max-width:360px){
+  #qimmaAssistantBtn{right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:10px 12px;max-width:calc(50vw - 16px)}
+  #qimmaAssistantPanel{right:8px;left:8px;width:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));min-height:0}
+  #wsChatFab{left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:calc(50vw - 16px)}
+  #wsChatPanel{left:8px;right:8px;width:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  #wsFloatTimer{right:8px;bottom:calc(140px + env(safe-area-inset-bottom,0px));padding:9px 12px;max-width:calc(100vw - 16px)}
+  .bottomnav{inset-inline:6px}
+  body{overflow-x:hidden}
+}
+</style>
 </body>
 </html>
