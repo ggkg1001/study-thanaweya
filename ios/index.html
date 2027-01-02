@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; frame-src https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; form-action 'self' https:">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171233">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2203,7 +2204,7 @@ label.lab output{background:#fde3ee;color:#c2185b}
             <button class="btn small" type="button" id="browserGo">افتح</button>
           </div>
           <div class="browser-frame-wrap" id="browserFrameWrap">
-            <iframe id="platFrame" title="صفحة منصة المدرس" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <iframe id="platFrame" title="صفحة منصة المدرس" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads allow-modals" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <video id="platVideo" controls playsinline preload="metadata" style="display:none"></video>
             <div class="browser-loading" id="browserLoading" style="display:none"><span>بنفتح المنصة…</span></div>
             <div class="browser-fallback" id="browserFallback" hidden>
@@ -4097,7 +4098,7 @@ function azQuizPool(count, subjectId){
     p[5].forEach(function(q, i){
       if(q[2] < 0 || q[4]) return;
       pool.push({ s:s, lesson:"بوكليت أزهر ٢٠٢٦", unit:s.group || "",
-        q:{ q:q[0], opts:q[1].map(function(o){ return esc(o); }), a:q[2],
+        q:{ q:q[0], opts:q[1].slice(), a:q[2],
             why:"حل مدرس — غير رسمي.", sig:"az|" + p[0] + "|" + i } });
     });
   });
@@ -4155,7 +4156,7 @@ function azHead(count){
 }
 function azEssayHTML(q, qi){
   var shown = azState.shown[qi];
-  return '<p class="sub mt">اكتب إجابتك:</p>' +
+  return '<p class="sub mt">اكتب إجابتك:' + azUncTag(q) + '</p>' +
     '<textarea id="azEssayAns-' + qi + '" rows="4" style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;font:inherit"></textarea>' +
     (shown ? '<div class="az-ans"><b>الإجابة' + azUncTag(q) + ':</b> ' + esc(q[3]) +
       '<div class="az-note">حل مدرس — غير رسمي</div></div>'
@@ -4184,11 +4185,17 @@ function azPick(qi, j){
   var q = azState.paper[5][qi];
   if(!q[4]){ /* المش مؤكدة ما تدخلش في النقط والدقة */
     azState.answered++;
-    state.answered = (+state.answered || 0) + 1;
-    if(j === q[2]){ azState.score++; state.correct = (+state.correct || 0) + 1; state.xp += 10; }
+    if(j === q[2]) azState.score++;
+    if(!state.examRewarded || typeof state.examRewarded!=="object") state.examRewarded={};
+    var _rk="az|"+azState.paper[0]+"|"+qi;
+    if(!state.examRewarded[_rk]){ /* إعادة فتح الورقة ما تكررش النقط/الدقة */
+      state.examRewarded[_rk]=1;
+      state.answered = (+state.answered || 0) + 1;
+      if(j === q[2]){ state.correct = (+state.correct || 0) + 1; state.xp = (+state.xp||0) + 10; }
+    }
     if(window.saveAppData) saveAppData();
     if(typeof renderStats === "function") renderStats();
-  } else if(j === q[2]) azState.score++;
+  } /* المش مؤكدة: لا نقط ولا عدّاد «صح» ولا دقة */
   if(azState.mode === "full") renderAzharFull(true); else renderAzharOne();
 }
 function renderAzharOne(){
@@ -4199,7 +4206,7 @@ function renderAzharOne(){
     '<div class="q1-bar"><i style="width:' + Math.round((pos + 1) / total * 100) + '%"></i></div>' +
     '<div class="q1-card"><div class="q1-num">سؤال ' + teNum(pos + 1) + ' من ' + teNum(total) +
     (q[5] ? " · " + esc(q[5]) : "") + (q[2] < 0 ? " — المقالي" : "") + '</div>' +
-    '<div class="q1-q">' + esc(q[0]) + '</div>' +
+    '<div class="q1-q">' + esc(q[0]) + azUncTag(q) + '</div>' +
     (q[2] >= 0 ? azChoiceHTML(q, qi) : azEssayHTML(q, qi)) + '</div>' +
     '<div class="q1-nav"><button class="q1-prev" ' + (pos === 0 ? "disabled" : "") + ' onclick="azGo(-1)">اللي قبله</button>' +
     '<button class="q1-next" ' + (pos >= total - 1 ? "disabled" : "") + ' onclick="azGo(1)">' +
@@ -4220,7 +4227,7 @@ function renderAzharFull(keepScroll){
     var q = azState.paper[5][qi];
     return '<div class="q1-card" style="margin-top:14px"><div class="q1-num">سؤال ' + teNum(n + 1) +
       (q[5] ? " · " + esc(q[5]) : "") + (q[2] < 0 ? " — المقالي" : "") + '</div>' +
-      '<div class="q1-q">' + esc(q[0]) + '</div>' +
+      '<div class="q1-q">' + esc(q[0]) + azUncTag(q) + '</div>' +
       (q[2] >= 0 ? azChoiceHTML(q, qi) : azEssayHTML(q, qi)) + '</div>';
   }).join("");
   if(keepScroll) window.scrollTo(0, y);
@@ -4320,13 +4327,6 @@ function markLessonDone(s, title){
   if(s.progress >= 100) toast("مبروك! اكتمال "+s.name+" بقى 100% — أسئلة المادة كاملة بقت متاحة");
   return true;
 }
-function renderStreak(){
-  var started = state.dailyDone || (state.myTasks||[]).some(function(t){ return t.done; });
-  var chip = $("streakChip"), days = $("streakDays");
-  if(chip) chip.textContent = started ? "سلسلة مذاكرة: يوم واحد — بداية حلوة" : "سلسلة مذاكرة: 0 يوم";
-  if(days) days.textContent = started ? "يوم واحد" : "0 يوم";
-}
-
 /* ---------- Navigation ---------- */
 var NAV = [
  ["home","الرئيسية",'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>'],
@@ -4361,8 +4361,15 @@ function setMoreSheet(open){
 $("moreBtn").addEventListener("click", function(){ setMoreSheet($("moreSheet").hidden); });
 $("moreBackdrop").addEventListener("click", function(){ setMoreSheet(false); });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape") setMoreSheet(false); });
+var __viewFromPop=false;
 function showView(v){
-  ["home","subjects","subject","lesson","exams","examq","books","platforms","quiz","review","focus","workspace","room","tools"].forEach(function(x){
+  var __views=["home","subjects","subject","lesson","exams","examq","books","platforms","quiz","review","focus","workspace","room","tools"];
+  if(__views.indexOf(v)===-1) v="home";
+  try{
+    if(!__viewFromPop&&window.history&&history.pushState&&location.hash!=="#"+v)
+      history.pushState({view:v},"","#"+v);
+  }catch(e){}
+  __views.forEach(function(x){
     $("view-"+x).classList.toggle("on", x===v);
   });
   document.querySelectorAll("[data-view]").forEach(function(b){
@@ -4375,6 +4382,11 @@ function showView(v){
 }
 document.querySelectorAll("[data-view]").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+window.addEventListener("popstate",function(){
+  var v=(location.hash||"").replace("#","");
+  __viewFromPop=true;
+  try{ showView(v||"home"); }finally{ __viewFromPop=false; }
 });
 
 /* ---------- Home: the student's own tasks ----------
@@ -4411,12 +4423,12 @@ function taskRowHTML(t, isCurrent, isLast){
   var icon = t.done ? "✓" : isCurrent ? "🔥" : isLast ? "🏆" : "📖";
   var sub = t.done ? "خلصت" : isCurrent ? "دلوقتي" : taskDayLabel(t.day);
   return '<div class="tp-row'+(t.done?" done":"")+(isCurrent&&!t.done?" current":"")+'">'+
-    '<button class="tp-node" data-task-tick="'+t.id+'" aria-label="إنهاء المهمة">'+icon+'</button>'+
+    '<button class="tp-node" data-task-tick="'+escTask(t.id)+'" aria-label="إنهاء المهمة">'+icon+'</button>'+
     '<div class="tp-task"><div class="tp-task-main"><div class="tp-title">'+escTask(t.title)+'</div>'+
     '<div class="tp-sub">'+sub+'</div></div>'+
     '<div class="tp-actions">'+
-      '<button type="button" data-task-edit="'+t.id+'">عدّل</button>'+
-      '<button type="button" data-task-del="'+t.id+'">امسح</button>'+
+      '<button type="button" data-task-edit="'+escTask(t.id)+'">عدّل</button>'+
+      '<button type="button" data-task-del="'+escTask(t.id)+'">امسح</button>'+
     '</div></div></div>';
 }
 function taskPathHTML(list, currentId){
@@ -4534,8 +4546,8 @@ $("taskFormToggle").addEventListener("click", function(){
 $("taskCancelEdit").addEventListener("click", cancelTaskEdit);
 $("taskTitle").addEventListener("keydown", function(e){ if(e.key === "Enter") submitTask(); });
 function renderStats(){
-  $("statXp").textContent = state.xp.toLocaleString("en-US");
-  $("statMistakes").textContent = state.mistakes.length;
+  $("statXp").textContent = (+state.xp||0).toLocaleString("en-US");
+  $("statMistakes").textContent = Array.isArray(state.mistakes)?state.mistakes.length:0;
   $("statAcc").textContent = state.answered ? Math.round(state.correct/state.answered*100)+"%" : "—";
   renderLeaderboard(); buildParentReport(); renderAchievements();
   if(window.renderStudentClimb)renderStudentClimb();
@@ -5272,9 +5284,9 @@ function renderLessonMedia(s, L){
     frame.addEventListener("load", function(){
       try{
         frame.contentWindow.postMessage(JSON.stringify(
-          {event:"listening", id:"ytFrame", channel:"widget"}), "*");
+          {event:"listening", id:"ytFrame", channel:"widget"}), "https://www.youtube.com");
         frame.contentWindow.postMessage(JSON.stringify(
-          {event:"command", func:"addEventListener", args:["onStateChange"]}), "*");
+          {event:"command", func:"addEventListener", args:["onStateChange"]}), "https://www.youtube.com");
       }catch(_){}
     });
     /* Autoplay was requested by the student's tap: if no state event
@@ -5543,14 +5555,15 @@ function renderStep(){
   $("checkQ").textContent = st.q;
   $("checkFeedback").className = "feedback";
   $("checkOpts").innerHTML = st.opts.map(function(o,i){
-    return '<button class="opt" data-check="'+i+'">'+o+'</button>';
+    return '<button class="opt" data-check="'+i+'">'+esc(o)+'</button>';
   }).join("");
   document.querySelectorAll("[data-check]").forEach(function(b){
     b.addEventListener("click", function(){
       if(state.stepAnswered) return;
       state.stepAnswered = true;
       var pick = +b.getAttribute("data-check"), right = pick===st.a;
-      state.answered++; if(right){ state.correct++; state.xp+=15; }
+      state.answered++; if(right){ state.correct++;
+        awardXpOnce("step|"+s.id+"|"+(state.currentLesson?state.currentLesson.title:s.lesson)+"|"+state.step,15); }
       document.querySelectorAll("[data-check]").forEach(function(x,i){
         x.disabled = true;
         if(i===st.a) x.classList.add("right");
@@ -5558,7 +5571,7 @@ function renderStep(){
       });
       var fb = $("checkFeedback");
       fb.className = "feedback show "+(right?"ok":"no");
-      fb.innerHTML = "<b>"+(right?"صح، كمل كده.":"مش دي، بس الشرح هيظبطها:")+"</b> "+st.why;
+      fb.innerHTML = "<b>"+(right?"صح، كمل كده.":"مش دي، بس الشرح هيظبطها:")+"</b> "+esc(st.why||"");
       renderStats();
     });
   });
@@ -6262,7 +6275,7 @@ function renderQuizQ(){
   $("quizNext").disabled = true;
   $("quizNext").textContent = qz.idx===qz.items.length-1 ? "شوف النتيجة" : "السؤال اللي بعده";
   $("quizOpts").innerHTML = item.q.opts.map(function(o,i){
-    return '<button class="opt" data-opt="'+i+'">'+o+'</button>';
+    return '<button class="opt" data-opt="'+i+'">'+esc(o)+'</button>';
   }).join("");
   document.querySelectorAll("[data-opt]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -6271,7 +6284,8 @@ function renderQuizQ(){
       state.qTimes = state.qTimes || [];
       state.qTimes.push({ subject:item.s.name, secs:Math.max(1,(Date.now()-(qz.qStart||Date.now()))/1000), right:right });
       if(typeof renderTimeAnalysis === "function") renderTimeAnalysis();
-      if(right){ state.correct++; qz.score++; state.xp+=20; }
+      if(right){ state.correct++; qz.score++;
+        awardXpOnce("quiz|"+(item.q.sig||(item.s.id+"|"+item.q.q)),20); }
       else {
         qz.wrong.push(item);
         state.mistakes.unshift({ subject:item.s.name, q:item.q.q,
@@ -6285,7 +6299,7 @@ function renderQuizQ(){
       });
       var fb = $("quizFeedback");
       fb.className = "feedback show "+(right?"ok":"no");
-      fb.innerHTML = "<b>"+(right?"إجابة صحيحة، +20 نقطة.":"غلط، واتسجلت في دفتر أخطائك.")+"</b> "+item.q.why;
+      fb.innerHTML = "<b>"+(right?"إجابة صحيحة، +20 نقطة.":"غلط، واتسجلت في دفتر أخطائك.")+"</b> "+esc(item.q.why||"");
       $("quizNext").disabled = false;
       renderStats();
     });
@@ -6308,13 +6322,14 @@ function finishQuiz(timeUp){
      pct>=50 ? "كويس، بس فيه نقط محتاجة تثبيت — شوف أخطائك تحت." :
                "متقلقش، الغلطات دي هي خريطة الطريق. راجعها وهتلاقي نفسك بتتقدم بسرعة.");
   $("resultMistakes").innerHTML = qz.wrong.length ? qz.wrong.map(function(w){
-    return '<div class="mistake"><b>'+w.s.name+':</b> '+w.q.q+'<br><span class="ans">الإجابة الصح: '+w.q.opts[w.q.a]+'</span><br>'+w.q.why+'</div>';
+    return '<div class="mistake"><b>'+esc(w.s.name)+':</b> '+esc(w.q.q)+'<br><span class="ans">الإجابة الصح: '+esc(w.q.opts[w.q.a])+'</span><br>'+esc(w.q.why||"")+'</div>';
   }).join("") : '<div class="empty">مفيش غلطات في الجولة دي. برافو!</div>';
   var wholeBtn = $("resultWholeQuiz");
   var subj = qz.subjectId ? subjectById(qz.subjectId) : null;
   wholeBtn.style.display = (subj && subj.progress >= 100 && !qz.whole) ? "" : "none";
   if(qz.daily){
-    state.dailyDone = true; state.xp += 30;
+    if(!state.dailyDone) state.xp = (+state.xp||0) + 30;
+    state.dailyDone = true;
     $("dailyState").textContent = "اتحل النهاردة ✓";
     toast("خلصت التحدي اليومي! +30 نقطة وسلسلتك مكملة");
     renderStats();
@@ -6384,6 +6399,20 @@ function renderEssay(){
     $("essayFeedback").innerHTML = "";
   }
 }
+/* مكافأة XP مرة واحدة لكل (نشاط+محتوى+يوم): يمنع تكرار الدوسات.
+   بيرجع المبلغ الممنوح فعلًا (0 لو اتاخد قبل كده النهاردة). */
+function awardXpOnce(key, amount){
+  amount=+amount||0; if(amount<=0) return 0;
+  if(!state.xpRewarded||typeof state.xpRewarded!=="object"||Array.isArray(state.xpRewarded)) state.xpRewarded={};
+  var d=new Date(), day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  var k=day+"|"+String(key||"").slice(0,240);
+  if(state.xpRewarded[k]) return 0;
+  state.xpRewarded[k]=1;
+  var keys=Object.keys(state.xpRewarded);
+  if(keys.length>4000) keys.slice(0,keys.length-4000).forEach(function(x){delete state.xpRewarded[x]});
+  state.xp=(+state.xp||0)+amount;
+  return amount;
+}
 $("essayCheck").addEventListener("click", function(){
   var text = $("essayText").value.trim();
   var fb = $("essayFeedback");
@@ -6398,7 +6427,7 @@ $("essayCheck").addEventListener("click", function(){
     if(found) hit++; else missing.push(group.label);
   });
   var pct = Math.round(hit/e.keys.length*100);
-  state.xp += Math.round(pct/5); renderStats();
+  awardXpOnce("essay|"+e.subject.id+"|"+e.lesson.title, Math.round(pct/5)); renderStats();
   fb.className = "feedback show "+(pct>=60?"ok":"no");
   fb.innerHTML = "<b>تغطيتك لعناصر إجابة درس «"+e.lesson.title+"»: "+pct+"%</b> ("+hit+" من "+e.keys.length+" عناصر)."+
     (missing.length ? "<br>ناقصك تتكلم عن: <b>"+missing.join("، ")+"</b>. ضيفهم وهتقرب من الدرجة النهائية."
@@ -6410,7 +6439,9 @@ function buildCards(){
   state.cards = [];
   subjectsOf().forEach(function(s){ s.cards.forEach(function(c){ state.cards.push({s:s.name,f:c[0],b:c[1]}); }); });
   state.cards = shuffle(state.cards);
-  state.cardIdx = 0; state.cardKnown = 0; state.cardSeen = 0;
+  state.cardIdx = 0;
+  if(typeof state.cardKnown!=="number"||!(state.cardKnown>=0)) state.cardKnown = 0;
+  if(typeof state.cardSeen!=="number"||!(state.cardSeen>=0)) state.cardSeen = 0;
   renderCard();
 }
 function renderCard(){
@@ -6437,7 +6468,9 @@ $("flashCard").addEventListener("click", function(){ this.classList.toggle("flip
 $("flashCard").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); this.classList.toggle("flipped"); } });
 function nextCard(known){
   state.cardSeen++;
-  if(known){ state.cardKnown++; state.xp+=10; renderStats(); }
+  if(known){ state.cardKnown++;
+    var _c=state.cards[state.cardIdx % state.cards.length];
+    awardXpOnce("card|"+(_c?(_c.s+"|"+_c.f):state.cardIdx),10); renderStats(); }
   state.cardIdx++;
   if(state.cardIdx >= state.cards.length){
     toast("خلصت كروت النهاردة! عرفت "+state.cardKnown+" من "+state.cardSeen);
@@ -6449,7 +6482,7 @@ $("cardKnow").addEventListener("click", function(){ nextCard(true); });
 $("cardDont").addEventListener("click", function(){ nextCard(false); });
 function renderMistakes(){
   $("mistakeList").innerHTML = state.mistakes.length ? state.mistakes.map(function(m){
-    return '<div class="mistake"><b>'+m.subject+':</b> '+m.q+'<br><span class="ans">الإجابة الصح: '+m.right+'</span><br>'+m.why+'</div>';
+    return '<div class="mistake"><b>'+esc(m.subject)+':</b> '+esc(m.q)+'<br><span class="ans">الإجابة الصح: '+esc(m.right)+'</span><br>'+esc(m.why||"")+'</div>';
   }).join("") : '<div class="empty">لسه مفيش أخطاء مسجلة.<br>ابدأ تدريب أسئلة، وأي غلطة هتيجي هنا بشرحها.</div>';
 }
 
@@ -6750,13 +6783,13 @@ function tePick(i){ if(teState.shown) return; teState.picked=i; teState.shown=tr
   var q=teState.qs[teState.idx];
   if(q && !q.essay){
     if(!state.examRewarded || typeof state.examRewarded!=="object") state.examRewarded={};
-    var rk=teState.key+"|"+teState.idx+"|"+String(q.q||"").slice(0,80);
+    var rk=teState.key+"|"+String(q.q||"").slice(0,120)+"|"+(q.o||[]).slice().sort().join("~").slice(0,120);
     if(!state.examRewarded[rk]){
       state.examRewarded[rk]=1;
       var keys=Object.keys(state.examRewarded);
       if(keys.length>8000) keys.slice(0,keys.length-8000).forEach(function(k){delete state.examRewarded[k]});
       state.answered=(+state.answered||0)+1;
-      if(i===q.a){ state.correct=(+state.correct||0)+1; state.xp+=10; }
+      if(i===q.a||(q.aAccepted||[]).indexOf(i)>-1){ state.correct=(+state.correct||0)+1; state.xp=(+state.xp||0)+10; }
       if(window.saveAppData) saveAppData();
       if(typeof renderStats==="function") renderStats();
     }
@@ -7020,9 +7053,13 @@ function openFullPaper(key,isGuide,title){
   var all=(isGuide?GUIDE2025_EXAMS[key]:TRANSFERRED_EXAMS[key])||[];
   var el=$("transferredExam"); if(!el) return;
   var letters=["أ","ب","ج","د","هـ","و"];
+  /* نفس تصفية «حل الأسئلة»: السؤال التالف/غير المؤكد ما يظهرش ولا يتحاسب هنا */
+  var entries=all.map(function(q,i){return {q:q,i:i}}).filter(function(e){return e.q.essay||teValid(e.q)});
+  var hiddenN=all.length-entries.length;
   el.innerHTML='<div class="q1-head"><button class="q1-back" onclick="showView(\'exams\')" aria-label="رجوع">›</button>'
-    +'<h2 class="q1-title">'+esc(title||"الورقة كاملة")+'</h2><span class="q1-count">'+teNum(all.length)+' سؤال</span></div>'
-    + all.map(function(q,i){
+    +'<h2 class="q1-title">'+esc(title||"الورقة كاملة")+'</h2><span class="q1-count">'+teNum(entries.length)+' سؤال</span></div>'
+    +(hiddenN?'<p class="sub" style="margin:0 0 12px">فيه '+teNum(hiddenN)+' سؤال لسه بيتراجع ومش ظاهر هنا.</p>':'')
+    + entries.map(function(e){ var q=e.q, i=e.i;
         return '<div class="q1-card" style="margin-top:14px"><div class="q1-num">سؤال '+teNum(i+1)+(q.essay?' — المقالي':'')+'</div>'
         +'<div class="q1-q">'+esc(q.q)+'</div>'
         +(q.img?'<img src="'+esc(q.img)+'" alt="شكل السؤال" onerror="this.replaceWith(document.createTextNode(\'شكل السؤال ما حمّلش دلوقتي.\'))" style="max-width:100%;border-radius:14px;margin-top:12px">':'')
@@ -7035,7 +7072,7 @@ function openFullPaper(key,isGuide,title){
       if(b.disabled) return;
       var parts=b.getAttribute("data-fullopt").split(":"), qi=+parts[0], oi=+parts[1], qq=all[qi]||{};
       var accepted=(qq.aAccepted||[qq.a]);
-      var graded=qq.aVerified===true && typeof qq.a==="number" && qq.a>=0;
+      var graded=teValid(qq);
       if(!graded){
         el.querySelectorAll('[data-fullopt^="'+qi+':"]').forEach(function(x){
           var oj=+x.getAttribute("data-fullopt").split(":")[1];
@@ -7439,25 +7476,32 @@ function savePlatforms(){
     var data = JSON.stringify(state.platforms.filter(function(p){ return !p.sample; })
       .map(function(p){ return { name:p.name, subjectId:p.subject ? p.subject.id : "",
         url:p.url || "", note:p.note || "", last:p.last || "", hasLogin:!!p.hasLogin }; }));
-    if(window.AndroidBrowser && AndroidBrowser.savePlatforms) AndroidBrowser.savePlatforms(data);
-    try{ localStorage.setItem(PLAT_KEY, data); }catch(e){}
+    var okNative=false, okLocal=false;
+    try{ if(window.AndroidBrowser && AndroidBrowser.savePlatforms){ AndroidBrowser.savePlatforms(data); okNative=true; } }catch(e){}
+    try{ localStorage.setItem(PLAT_KEY, data); okLocal=true; }catch(e){}
+    if(!okNative&&!okLocal&&typeof toast==="function"&&!window.__platSaveWarned){
+      window.__platSaveWarned=true; toast("معرفناش نحفظ المنصات على الجهاز — فضّي مساحة وجرّب تاني");
+    }
   }catch(e){}
 }
 function loadPlatforms(){
-  var raw = "";
-  try{ if(window.AndroidBrowser && AndroidBrowser.loadPlatforms) raw = AndroidBrowser.loadPlatforms() || ""; }catch(e){}
-  if(!raw){ try{ raw = localStorage.getItem(PLAT_KEY) || ""; }catch(e){} }
-  if(!raw) return;
+  var raws = [];
+  try{ if(window.AndroidBrowser && AndroidBrowser.loadPlatforms){ var _n=AndroidBrowser.loadPlatforms()||""; if(_n) raws.push(_n); } }catch(e){}
+  try{ var _l=localStorage.getItem(PLAT_KEY)||""; if(_l&&raws.indexOf(_l)===-1) raws.push(_l); }catch(e){}
+  for(var _ri=0;_ri<raws.length;_ri++){
   try{
-    var arr = JSON.parse(raw);
-    if(!Array.isArray(arr)) return;
-    state.platforms = arr.filter(function(p){ return p && p.name; }).map(function(p){
+    var arr = JSON.parse(raws[_ri]);
+    if(!Array.isArray(arr)) continue;
+    state.platforms = arr.filter(function(p){ return p && typeof p.name==="string" && p.name.trim(); }).map(function(p){
       var subj = subjectById(p.subjectId) || SUBJECTS[0];
-      return { name:String(p.name), subject:subj, url:p.url || "", sample:false,
-        last:p.last || "", hasLogin:!!p.hasLogin, progress:subj.progress || 0,
-        note:p.note || (p.url ? "هتفتح جوّه التطبيق زي تاب في المتصفح" : "ضيف لينكها عشان تفتح جوّه التطبيق") };
+      var cleanUrl = normalizeUrl(typeof p.url==="string"?p.url:"");
+      return { name:String(p.name).slice(0,80), subject:subj, url:cleanUrl, sample:false,
+        last:typeof p.last==="string"?p.last:"", hasLogin:!!p.hasLogin, progress:subj.progress || 0,
+        note:(typeof p.note==="string"&&p.note) ? p.note : (cleanUrl ? "هتفتح جوّه التطبيق زي تاب في المتصفح" : "ضيف لينكها عشان تفتح جوّه التطبيق") };
     });
+    return;
   }catch(e){}
+  }
 }
 loadPlatforms();
 
@@ -7472,7 +7516,13 @@ function normalizeUrl(raw){
   if(!/^https?:\/\//i.test(u)) u = "https://" + u;
   try{
     var parsed = new URL(u);
-    if(parsed.hostname.indexOf(".") === -1) return "";
+    if(parsed.protocol!=="http:"&&parsed.protocol!=="https:") return "";
+    var host=parsed.hostname.toLowerCase();
+    if(host.indexOf(".") === -1) return "";
+    if(host==="localhost"||/\.local$/.test(host)||/^127\./.test(host)||/^10\./.test(host)||
+       /^192\.168\./.test(host)||/^169\.254\./.test(host)||/^0\./.test(host)||
+       /^172\.(1[6-9]|2\d|3[01])\./.test(host)||host==="::1") return "";
+    parsed.username=""; parsed.password=""; /* بيانات دخول جوه اللينك ما تتخزنش */
     return parsed.href;
   }catch(e){ return ""; }
 }
@@ -7565,6 +7615,14 @@ function syncExternalLinks(url){
 function loadPlatformUrl(url){
   platCurrentUrl = url;
   syncExternalLinks(url);
+  if(window.AndroidBrowser && AndroidBrowser.open && !isDirectVideo(url)){
+    /* أندرويد: المنصة في المتصفح الداخلي المنفصل بس، مش iframe في صفحة
+       البرنامج — عشان أي موقع منصة ما يوصلش لجسر AndroidBrowser. */
+    var _f=$("platFrame"); if(_f&&_f.src!=="about:blank") _f.src="about:blank";
+    platLoadingDone(); $("browserFallback").hidden = true;
+    AndroidBrowser.open(url, state.currentPlatform ? state.currentPlatform.name : "");
+    return;
+  }
   var frame = $("platFrame"), video = $("platVideo");
   platLoadingStart();
   if(isDirectVideo(url)){
@@ -7599,7 +7657,6 @@ function browserNavigate(raw){
   var url = normalizeUrl(raw);
   if(!url){ toast("حط لينك صحيح للمنصة أو الحصة"); return; }
   $("browserUrl").value = url;
-  if(state.currentPlatform) state.currentPlatform.url = url;
   loadPlatformUrl(url);
 }
 $("platFrame").addEventListener("load", function(){
@@ -8404,7 +8461,7 @@ function renderReportQuestions(boxId, items, s){
         if(group[0].disabled) return;
         var right = pick === item.a;
         state.answered++;
-        if(right){ state.correct++; state.xp += 20; }
+        if(right){ state.correct++; awardXpOnce("report|"+item.q,20); }
         else {
           state.mistakes.unshift({ subject:s.name, q:item.q, right:item.opts[item.a], why:item.why });
           renderMistakes();
@@ -8449,13 +8506,15 @@ function toggleListening(kind, skipConfirm){
    itself; pause/end freezes the real-audio clock. */
 window.addEventListener("message", function(ev){
   try{
-    if(!/youtube(-nocookie)?\.com$/.test(new URL(ev.origin).hostname)) return;
+    var _yh=""; try{ _yh=new URL(ev.origin).hostname; }catch(_){ return; }
+  if(_yh!=="www.youtube.com"&&_yh!=="www.youtube-nocookie.com"&&_yh!=="youtube.com"&&_yh!=="youtube-nocookie.com") return;
     var d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
     var ps = null;
     if(d && d.event === "onStateChange") ps = d.info;
     else if(d && d.info && typeof d.info.playerState === "number")
       ps = d.info.playerState;
     if(ps === null || ps === undefined) return;
+    window.__ytPlaying = (ps === 1);
     if(ps === 1){ /* playing */
       if(!state.ytSession && state.currentLesson) startYtAnalysis();
       if(state.ytSession){ state.ytSession.ytPaused = false; autoStartAudio("yt"); }
@@ -9086,7 +9145,7 @@ $("photoSolve").addEventListener("click", function(){
       $("photoSimilar").addEventListener("click", function(){ $("photoSimilarFb").classList.toggle("show"); });
       $("photoLesson").addEventListener("click", function(){ openLesson(s.id); });
       startPhotoChat(s, text, hasPhoto);
-      state.xp += 10; renderStats();
+      awardXpOnce("photo|"+s.id+"|"+(text||"صورة").slice(0,120),10); renderStats();
       toast("اتشرح السؤال، وكمّل أسئلة مع الـAI تحت");
       return;
     }
@@ -9119,7 +9178,7 @@ $("hwCheck").addEventListener("click", function(){
     (present.length ? "<br><b>اللي عملته صح:</b> "+present.join(" — ") : "")+
     (missing.length ? "<br><b>الناقص أو محتاج يتظبط:</b> "+missing.join(" — ") : "<br>غطيت كل عناصر الإجابة، شغل ممتاز.")+
     "<br><b>خد بالك:</b> "+s.mistake;
-  state.xp += Math.round(pct/10); renderStats();
+  awardXpOnce("homework|"+s.id+"|"+(text||"صورة").slice(0,120),Math.round(pct/10)); renderStats();
 });
 
 /* Exam-night plan */
@@ -9248,7 +9307,7 @@ function compShortId(){
 function compEnsureIds(){
   if(!state.comp || typeof state.comp !== "object")
     state.comp = { name:"", group:"", members:{} };
-  if(!state.comp.members) state.comp.members = {};
+  if(!state.comp.members||typeof state.comp.members!=="object"||Array.isArray(state.comp.members)) state.comp.members = {};
   /* Migrate long ids to short ones, remembering the old values so
      codes already shared still work and self-codes stay blocked. */
   if(state.comp.group && !/^[a-z0-9]{5}$/.test(state.comp.group)){
@@ -9602,7 +9661,7 @@ $("sleepSave").addEventListener("click", function(){
   if(energy<=4) msg += " وطاقتك واطية، فخد جلسات قصيرة 25 دقيقة بينها راحة حقيقية.";
   fb.className = "feedback show "+(h>=6.5?"ok":"no");
   fb.innerHTML = "<b>متوسط نومك في الأيام اللي سجلتها "+avg.toFixed(1)+" ساعة.</b> "+msg;
-  state.xp += 10; renderStats();
+  awardXpOnce("sleep",10); renderStats();
 });
 
 $("rescueDays").addEventListener("input", function(){ $("rescueDaysOut").textContent = this.value+" يوم"; });
@@ -9660,7 +9719,8 @@ function renderBedtime(){
       var row = b.parentElement;
       var done = row.classList.toggle("done");
       var allDone = document.querySelectorAll("#bedtimeList .task.done").length===items.length;
-      if(done && allDone){ state.xp += 25; renderStats(); toast("خلصت مراجعة قبل النوم! +25 نقطة، تصبح على خير"); }
+      if(done && allDone){ var _g=awardXpOnce("bedtime",25); renderStats();
+        toast(_g?"خلصت مراجعة قبل النوم! +25 نقطة، تصبح على خير":"خلصت مراجعة قبل النوم! تصبح على خير"); }
     });
   });
 }
@@ -10269,11 +10329,13 @@ var APP_KEY = "study-appdata-v1";
 var SAVE_FIELDS = ["branch","madhhab","hours","days","examDate","xp","doneLessons","myTasks","mistakes","answered","correct",
   "schedule","scheduleSeeded","sleepWeek","offline","dailyDone","audioRate","focusMin",
   "focusSessions","focusDoneMin","examDone","vocab","teacherDays","shared","countdowns",
-  "qTimes","cardKnown","cardSeen","pron","subjectFilter","examFilter","studyDays","dnd","comp","ws","examRewarded","examBestXp","taskPtsDay"];
+  "qTimes","cardKnown","cardSeen","pron","subjectFilter","examFilter","studyDays","dnd","comp","ws","examRewarded","examBestXp","taskPtsDay","xpRewarded"];
 state.studyDays = state.studyDays || [];
 function todayKey(d){ d = d || new Date();
-  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  var m=d.getMonth()+1, da=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(da<10?"0":"")+da; }
 function markStudyDay(){ var t = todayKey();
+  if(!Array.isArray(state.studyDays)) state.studyDays=[];
   if(state.studyDays.indexOf(t) === -1){ state.studyDays.push(t);
     if(state.studyDays.length > 400) state.studyDays = state.studyDays.slice(-400); } }
 function streakDays(){
@@ -10290,59 +10352,135 @@ function renderStreak(){
   if(chip) chip.textContent = "سلسلة مذاكرة: " + (n===1 ? "يوم واحد" : n+" يوم") + (n>=2 ? " — كمل كده" : "");
   if(days) days.textContent = n===1 ? "يوم واحد" : n+" يوم";
 }
+function __isPlainObj(x){ return !!x && typeof x==="object" && !Array.isArray(x); }
+function __num(x,min,max,def){ x=+x; if(!isFinite(x)) return def; return Math.min(max,Math.max(min,x)); }
+function __normDayKey(x){
+  var m=String(x||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(!m) return "";
+  var mo=+m[2], da=+m[3]; if(mo<1||mo>12||da<1||da>31) return "";
+  return m[1]+"-"+(mo<10?"0":"")+mo+"-"+(da<10?"0":"")+da;
+}
 function loadAppData(){
-  var raw = "";
-  try{ if(window.AndroidBrowser && AndroidBrowser.loadData) raw = AndroidBrowser.loadData() || ""; }catch(e){}
-  if(!raw){ try{ raw = localStorage.getItem(APP_KEY) || ""; }catch(e){} }
-  if(!raw) return;
+  /* نسختين (تطبيق + localStorage): ناخد الأحدث السليمة، ولو واحدة تالفة
+     نرجع للتانية بدل ما التهيئة كلها تقع. وكل حقل بيتحقق من نوعه. */
+  var raws=[];
+  try{ if(window.AndroidBrowser && AndroidBrowser.loadData){ var _n=AndroidBrowser.loadData()||""; if(_n) raws.push(_n); } }catch(e){}
+  try{ var _l=localStorage.getItem(APP_KEY)||""; if(_l&&raws.indexOf(_l)===-1) raws.push(_l); }catch(e){}
+  var d=null, bestAt=-1;
+  raws.forEach(function(raw){
+    try{
+      var p=JSON.parse(raw);
+      if(!__isPlainObj(p)) return;
+      var at=+p._savedAt||0;
+      if(d===null||at>bestAt){ d=p; bestAt=at; }
+    }catch(e){}
+  });
+  if(!d) return;
   try{
-    var d = JSON.parse(raw);
-    if(!d || typeof d !== "object") return;
-    SAVE_FIELDS.forEach(function(k){ if(d[k] !== undefined) state[k] = d[k]; });
-    if(d.seenQuestions && typeof d.seenQuestions === "object") seenQuestions = d.seenQuestions;
-    if(d.theme === "dark" || d.theme === "light"){
-      document.documentElement.dataset.theme = d.theme;
-      window.__themeManual = true;
+    var NUM={hours:[0,16],days:[0,10000],xp:[0,1e9],answered:[0,1e9],correct:[0,1e9],
+      audioRate:[0.5,2],focusMin:[1,240],focusSessions:[0,1e6],focusDoneMin:[0,1e7],
+      cardKnown:[0,1e6],cardSeen:[0,1e6]};
+    var STR=["branch","madhhab","examDate","subjectFilter"];
+    var BOOL=["scheduleSeeded","dailyDone","dnd"];
+    var ARR=["myTasks","mistakes","schedule","sleepWeek","offline","teacherDays","shared","countdowns","qTimes","studyDays"];
+    var OBJ=["doneLessons","examDone","vocab","pron","examFilter","comp","ws","examRewarded","examBestXp","taskPtsDay","xpRewarded"];
+    SAVE_FIELDS.forEach(function(k){
+      if(d[k]===undefined) return;
+      if(NUM[k]){ if(typeof d[k]==="number"&&isFinite(d[k])) state[k]=__num(d[k],NUM[k][0],NUM[k][1],state[k]); }
+      else if(STR.indexOf(k)>-1){ if(typeof d[k]==="string") state[k]=d[k].slice(0,60); }
+      else if(BOOL.indexOf(k)>-1){ if(typeof d[k]==="boolean") state[k]=d[k]; }
+      else if(ARR.indexOf(k)>-1){ if(Array.isArray(d[k])) state[k]=d[k]; }
+      else if(OBJ.indexOf(k)>-1){ if(__isPlainObj(d[k])) state[k]=d[k]; }
+    });
+    if(__isPlainObj(d.seenQuestions)) seenQuestions=d.seenQuestions;
+    if(d.theme==="dark"||d.theme==="light"){
+      document.documentElement.dataset.theme=d.theme;
+      window.__themeManual=true;
     }
-    if(!state.comp || typeof state.comp !== "object" || typeof state.comp.members !== "object")
-      state.comp = { name:"", group:"", members:{} };
-    if(!Array.isArray(state.myTasks)) state.myTasks = [];
-    state.myTasks = state.myTasks.filter(function(t){
-      return t && typeof t.title === "string" && typeof t.day === "string";
+    if(!__isPlainObj(state.comp)||!__isPlainObj(state.comp.members))
+      state.comp={ name:"", group:"", members:{} };
+    if(!__isPlainObj(state.doneLessons)) state.doneLessons={};
+    if(!__isPlainObj(state.ws)) state.ws={};
+    if(!__isPlainObj(state.examFilter)) state.examFilter={subject:"all",year:"all"};
+    if(typeof state.examFilter.subject!=="string") state.examFilter.subject="all";
+    if(typeof state.examFilter.year!=="string"&&typeof state.examFilter.year!=="number") state.examFilter.year="all";
+    if(!__isPlainObj(state.vocab)) state.vocab={lang:"en",idx:0,known:0,seen:0};
+    if(!__isPlainObj(state.pron)) state.pron={lang:"en",idx:0};
+    state.myTasks=(Array.isArray(state.myTasks)?state.myTasks:[]).filter(function(t){
+      return t && typeof t.title==="string" && typeof t.day==="string";
     }).map(function(t){
-      return { id: String(t.id || ("t"+Math.random().toString(36).slice(2))),
-               title: t.title, day: t.day, done: !!t.done, rewarded: !!t.rewarded };
+      return { id:String(t.id||("t"+Math.random().toString(36).slice(2))).slice(0,80),
+               title:t.title.slice(0,300), day:t.day, done:!!t.done, rewarded:!!t.rewarded };
     });
-    if((state.studyDays||[]).indexOf(todayKey()) === -1) state.dailyDone = false;
-    if(["science","math","arts","azhar_science","azhar_arts"].indexOf(state.branch) === -1) state.branch = "science";
-    if(["hanafi","shafii","maliki","hanbali"].indexOf(state.madhhab) === -1) state.madhhab = "";
+    state.mistakes=(Array.isArray(state.mistakes)?state.mistakes:[]).filter(function(m){
+      return m&&typeof m==="object";
+    }).map(function(m){
+      return { subject:String(m.subject||"").slice(0,80), q:String(m.q||"").slice(0,2000),
+               right:String(m.right||"").slice(0,1000), why:String(m.why||"").slice(0,2000) };
+    }).slice(0,300);
+    state.schedule=(Array.isArray(state.schedule)?state.schedule:[]).filter(function(x){return x&&typeof x==="object"});
+    state.sleepWeek=(Array.isArray(state.sleepWeek)?state.sleepWeek:[]).slice(0,7)
+      .map(function(x){return __num(x,0,24,0)});
+    while(state.sleepWeek.length<7) state.sleepWeek.push(0);
+    state.offline=(Array.isArray(state.offline)?state.offline:[]).filter(function(x){return typeof x==="string"});
+    state.teacherDays=(Array.isArray(state.teacherDays)?state.teacherDays:[0,2,4])
+      .filter(function(x){return typeof x==="number"&&x>=0&&x<=6});
+    state.shared=(Array.isArray(state.shared)?state.shared:[]).filter(function(x){return x&&typeof x==="object"});
+    state.countdowns=(Array.isArray(state.countdowns)?state.countdowns:[]).filter(function(x){return x&&typeof x==="object"});
+    state.qTimes=(Array.isArray(state.qTimes)?state.qTimes:[]).filter(function(x){return x&&typeof x==="object"}).slice(-500);
+    var _seenDay={};
+    state.studyDays=(Array.isArray(state.studyDays)?state.studyDays:[])
+      .map(__normDayKey).filter(function(x){ if(!x||_seenDay[x]) return false; _seenDay[x]=1; return true; })
+      .slice(-400);
+    state.correct=Math.min(+state.correct||0,+state.answered||0);
+    if(state.studyDays.indexOf(todayKey())===-1) state.dailyDone=false;
+    if(["science","math","arts","azhar_science","azhar_arts"].indexOf(state.branch)===-1) state.branch="science";
+    if(["hanafi","shafii","maliki","hanbali"].indexOf(state.madhhab)===-1) state.madhhab="";
     SUBJECTS.forEach(function(s){
-      s.progress = lessonCount(s) ? Math.round(doneCount(s)/lessonCount(s)*100) : 0;
+      s.progress=lessonCount(s)?Math.round(doneCount(s)/lessonCount(s)*100):0;
     });
-  }catch(e){}
+  }catch(e){
+    /* بيانات تالفة ما توقعش البرنامج: نكمل بالقيم الافتراضية السليمة */
+    if(!__isPlainObj(state.doneLessons)) state.doneLessons={};
+    if(!Array.isArray(state.myTasks)) state.myTasks=[];
+    if(!Array.isArray(state.mistakes)) state.mistakes=[];
+    if(!Array.isArray(state.studyDays)) state.studyDays=[];
+  }
 }
 var __lastActivity = null;
+var __lastSavedData="";
 function saveAppData(){
   try{
-    var act = state.xp + state.answered*10 + Object.keys(state.doneLessons).length*100;
-    if(__lastActivity !== null && act > __lastActivity) markStudyDay();
-    __lastActivity = act;
-    var d = {};
-    SAVE_FIELDS.forEach(function(k){ d[k] = state[k]; });
-    if(Array.isArray(d.mistakes) && d.mistakes.length > 300) d.mistakes = d.mistakes.slice(-300);
-    if(Array.isArray(d.qTimes) && d.qTimes.length > 500) d.qTimes = d.qTimes.slice(-500);
-    d.theme = document.documentElement.dataset.theme || "light";
-    var sk = Object.keys(seenQuestions);
-    if(sk.length > 3000) sk = sk.slice(-3000);
-    d.seenQuestions = {};
-    sk.forEach(function(k){ d.seenQuestions[k] = 1; });
-    var data = JSON.stringify(d);
-    if(window.AndroidBrowser && AndroidBrowser.saveData) AndroidBrowser.saveData(data);
-    try{ localStorage.setItem(APP_KEY, data); }catch(e){}
+    if(!__isPlainObj(state.doneLessons)) state.doneLessons={};
+    var act=(+state.xp||0)+(+state.answered||0)*10+Object.keys(state.doneLessons).length*100;
+    if(__lastActivity!==null&&act>__lastActivity) markStudyDay();
+    __lastActivity=act;
+    var d={};
+    SAVE_FIELDS.forEach(function(k){ d[k]=state[k]; });
+    if(Array.isArray(d.mistakes)&&d.mistakes.length>300) d.mistakes=d.mistakes.slice(0,300); /* الأحدث أولًا */
+    if(Array.isArray(d.qTimes)&&d.qTimes.length>500) d.qTimes=d.qTimes.slice(-500);
+    d.theme=document.documentElement.dataset.theme||"light";
+    var sk=__isPlainObj(seenQuestions)?Object.keys(seenQuestions):[];
+    if(sk.length>3000) sk=sk.slice(-3000);
+    d.seenQuestions={};
+    sk.forEach(function(k){ d.seenQuestions[k]=1; });
+    var body=JSON.stringify(d);
+    if(body===__lastSavedData) return; /* مفيش تغيير: ما نكتبش كل ٣ ثواني على الفاضي */
+    d._savedAt=Date.now();
+    var data=JSON.stringify(d);
+    var okNative=false, okLocal=false, triedNative=false;
+    try{
+      if(window.AndroidBrowser&&AndroidBrowser.saveData){ triedNative=true; AndroidBrowser.saveData(data); okNative=true; }
+    }catch(e){}
+    try{ localStorage.setItem(APP_KEY,data); okLocal=true; }catch(e){}
+    if(okNative||okLocal){ __lastSavedData=body; window.__saveWarned=false; }
+    else if(typeof toast==="function"&&!window.__saveWarned){
+      window.__saveWarned=true;
+      toast("معرفناش نحفظ تقدمك على الجهاز — فضّي مساحة وجرّب تاني");
+    }
   }catch(e){}
 }
 loadAppData();
-__lastActivity = state.xp + state.answered*10 + Object.keys(state.doneLessons).length*100;
+__lastActivity = (+state.xp||0) + (+state.answered||0)*10 + Object.keys(__isPlainObj(state.doneLessons)?state.doneLessons:{}).length*100;
 /* Sync setup controls with the restored values. */
 document.querySelectorAll("#branchSeg button, #branchSegTop button").forEach(function(x){
   x.classList.toggle("active",
@@ -10360,9 +10498,11 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden) sa
 window.addEventListener("pagehide", saveAppData);
 window.addEventListener("beforeunload", saveAppData);
 
-buildTasks();
-renderSubjects(); renderPlanNote(); buildCards(); renderMistakes(); renderStats(); renderFocus();
-renderExams(); renderPlatforms(); renderLeaderboard(); renderSchedule(); renderCountdowns(); renderSleep(); renderBedtime(); renderBedtimeClock(); renderBooks();
+[buildTasks,renderSubjects,renderPlanNote,buildCards,renderMistakes,renderStats,renderFocus,
+ renderExams,renderPlatforms,renderLeaderboard,renderSchedule,renderCountdowns,renderSleep,
+ renderBedtime,renderBedtimeClock,renderBooks].forEach(function(fn){
+   try{ fn(); }catch(e){ try{console.warn("qimma init",fn.name,e)}catch(_){} }
+ });
 showView("home");
 </script>
 
@@ -10548,11 +10688,12 @@ showView("home");
     /* Downloads (exams, guides, summaries, plans...) save on the phone. */
     downloadTextFile = function(filename, text){
       AndroidBrowser.saveText(filename || "ملف.txt", "\ufeff" + (text || ""));
-      toast("نزل الملف على تلفونك: " + filename);
+      toast("بننزل الملف…");
     };
     document.addEventListener("click", function(e){
       var a = e.target && e.target.closest ? e.target.closest("a") : null;
       if(!a) return;
+      if(a.closest && a.closest(".social-links")) return; /* ليها handler لوحدها: فتح خارجي مرة واحدة */
       var href = a.getAttribute("href") || "";
       if(href.indexOf("intent://") === 0){
         e.preventDefault();
@@ -10563,7 +10704,7 @@ showView("home");
         var name = a.getAttribute("download") || "ملف.txt";
         fetch(href).then(function(r){ return r.text(); }).then(function(t){
           AndroidBrowser.saveText(name, t);
-          toast("نزل الملف على تلفونك: " + name);
+          toast("بننزل الملف…");
         }).catch(function(){ toast("التنزيل ما نفعش، جرّب تاني"); });
       } else if(/^https?:\/\//.test(href) && a.target === "_blank"){
         /* Exam sources, summaries, YouTube links: open inside the app. */
@@ -10576,6 +10717,7 @@ showView("home");
     }, true);
     /* Floating button: open the in-app browser anytime (search or link). */
     var btn = document.createElement("button");
+    btn.id = "qimmaBrowserBtn";
     btn.textContent = "🌐 المتصفح";
     btn.setAttribute("aria-label", "افتح المتصفح جوّه التطبيق");
     btn.style.cssText = "position:fixed;left:14px;bottom:92px;z-index:9998;" +
@@ -10747,11 +10889,21 @@ function normName(n){return String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").r
 function clearRetained(t){
   var sent=false;
   conns.forEach(function(c){
+    /* دايمًا في الانتظار كمان: لو الاتصال قفل قبل ما المسح يوصل،
+       بيتبعت تاني أول ما نتصل (مسح فاضي متكرر غير ضار). */
+    c.pendingClears[t]=1;
     if(c.connected&&c.ws&&c.ws.readyState===1){
       try{c.ws.send(publishPacket(t,"",true));sent=true}catch(e){}
-    }else c.pendingClears[t]=1;
+    }
   });
   return sent;
+}
+function ownTopicFor(room){return TOPIC_ROOT+wsHash("qimma-room|"+room)+"/members/"+
+  wsHash("qimma-member|"+W.uid+"|"+room).slice(0,24)}
+function clearOwnRoom(room,includePublic){
+  if(!room)return;
+  clearRetained(ownTopicFor(room));
+  if(includePublic&&room!==PUBLIC_ROOM)clearRetained(ownTopicFor(PUBLIC_ROOM));
 }
 var Q_EVERY_MIN=25, Q_EVERY_MAX=35, Q_LIMIT_SEC=120, Q_POINTS=4;
 var HEARTBEAT_MS=25*1000;
@@ -10961,10 +11113,12 @@ function trackAppStudy(){
   var lessonPlaying=false,platformOpen=inAppBrowser;
   try{
     var v=document.querySelector("video");
-    lessonPlaying=view==="lesson"&&!!((v&&!v.paused&&!v.ended)||
-      document.querySelector('#view-lesson iframe[src*="youtube"]'));
+    lessonPlaying=view==="lesson"&&!!((v&&!v.paused&&!v.ended)||window.__ytPlaying===true);
     var pb=$("platBrowser");
-    if(pb&&!pb.hidden)platformOpen=true;
+    var platRecent=(t-lastInteractAt<15*60*1000)||
+      (inAppBrowserSince&&t-inAppBrowserSince<30*60*1000)||
+      !!(state.session&&state.session.audible);
+    platformOpen=!!(inAppBrowser||(pb&&!pb.hidden))&&platRecent;
   }catch(e){}
   var solving=(view==="examq"||view==="quiz"||view==="review")&&t-lastInteractAt<5*60*1000;
   var taskDone=window.__lastTaskDoneAt&&t-window.__lastTaskDoneAt<2*60*1000;
@@ -10976,7 +11130,7 @@ function trackAppStudy(){
   var active=!lbDeviceBlocked&&!document.hidden&&appForeground&&W.nameSource==="google"&&!!W.name&&
     (!!W.session||lessonPlaying||solving||taskDone||platformOpen||inStudyTask);
   var was=appStudying;appStudying=active;
-  if(active){try{var _d=new Date(t).toISOString().slice(0,10);if(!Array.isArray(state.studyDays))state.studyDays=[];if(state.studyDays.indexOf(_d)<0){state.studyDays.push(_d);saveAppData()}}catch(e){}}
+  if(active){try{var _d=(typeof todayKey==="function")?todayKey():new Date(t).toISOString().slice(0,10);if(!Array.isArray(state.studyDays))state.studyDays=[];if(state.studyDays.indexOf(_d)<0){state.studyDays.push(_d);saveAppData()}}catch(e){}}
   if(active&&!W.session&&elapsed>0&&elapsed<120){
     /* الوقت بيزيد على قد اللي عدى فعلًا بس، وبسقف التيك الواحد */
     var addSec=Math.min(elapsed,20);W.monthBase+=addSec;W.weekBase+=addSec;
@@ -10991,7 +11145,7 @@ function myPayload(status){
   var studying=(!!sess||appStudying)&&status!=="offline";
   var away=studying&&sess&&sess.hiddenAt&&(now()-sess.hiddenAt>AWAY_GRACE_MS);
   return {
-    uid:myId(),acct:myAcct(),dev:myDevice(),name:(W.name||"طالب").slice(0,40),
+    uid:myId(),acct:myAcct(),name:(W.name||"طالب").slice(0,40),
     status:away?"away":studying?(sess&&sess.phase==="break"?"break":"studying"):(status||"online"),
     subjectName:sess?String(sess.subjectName||"").slice(0,60):(appStudying?"بيذاكر في قمة":""),
     lessonName:sess?String(sess.lessonTitle||"").slice(0,120):"",
@@ -11001,8 +11155,7 @@ function myPayload(status){
     accum:away?Math.floor(sessionSec(sess,sess.hiddenAt+AWAY_GRACE_MS))
       :(studying&&sess?Math.floor(+sess.accum||0):0),
     monthKey:W.monthKey,monthBase:Math.floor(W.monthBase),monthPts:W.monthPts,weekKey:W.weekKey,weekBase:Math.floor(W.weekBase),weekPts:W.weekPts,resetAt:W.lbResetAt||0,
-    xp:Math.max(0,+state.xp||0),progress:appProgressPct(),
-    updatedAt:now(),v:1
+    updatedAt:now(),v:2
   };
 }
 function memberSessionSec(m,at){
@@ -11074,13 +11227,19 @@ function publishMine(){
   }
   return ok;
 }
+var _renderAllTimer=null;
+function scheduleRenderAll(){
+  if(_renderAllTimer)return;
+  _renderAllTimer=setTimeout(function(){_renderAllTimer=null;renderAll()},700);
+}
 function handlePublish(flags,body){
   if(body.length<2) return;
   var tl=(body[0]<<8)|body[1];
   var t=TD.decode(body.slice(2,2+tl));
   var payload=TD.decode(body.slice(2+tl));
   var parts=t.split("/"); var id=parts[parts.length-1];
-  if(!payload){delete members[id];renderAll();return}
+  if(t.indexOf(roomTopic())!==0||!/^[0-9a-f]{24}$/.test(id))return;
+  if(!payload){delete members[id];scheduleRenderAll();return}
   try{
     var m=JSON.parse(payload);
     if(!m||typeof m!=="object") return;
@@ -11092,32 +11251,34 @@ function handlePublish(flags,body){
     m.acct=String(m.acct||"").slice(0,24);
     if(acctReady()&&m.acct&&m.acct===myAcct()&&+m.resetAt>(+W.lbResetAt||0))
       applyLbReset(+m.resetAt);
-    if(m.acct&&lbBanned[m.acct]){clearRetained(t);delete members[id];renderAll();return}
-    /* نفس حساب جوجل بهوية قديمة/جهاز تاني: امسح النسخة الزيادة من
-       القناة نفسها عشان متظهرش تاني عند أي حد. */
+    if(m.acct&&lbBanned[m.acct]){delete members[id];scheduleRenderAll();return}
+    /* نفس حساب جوجل بهوية قديمة/جهاز تاني: نخفي النسخة الزيادة عندنا بس.
+       ما نمسحش حضور حد تاني من القناة — المسح لأي عميل على بروكر عام
+       كان بيخلي أي حد يمسح غيره، فالمسح بقى لموضوعنا إحنا بس. */
     if(id!==myId()&&acctReady()&&m.acct&&m.acct===myAcct()){
-      clearRetained(t);delete members[id];renderAll();return;
+      delete members[id];scheduleRenderAll();return;
     }
     /* حسابات وهمية/شبح: اسم عام أو فاضي، أو صفر نقط وساعات وغايب
        من أكتر من يوم. الطالب الحقيقي اسمه من جوجل، فالاسم العام
        مش حساب حقيقي. اللي عنده نقط/ساعات الشهر يفضل في اللوحة. */
-    var _zero=!(+m.monthBase||+m.monthPts||+m.weekBase||+m.weekPts||+m.xp);
+    var _zero=!(+m.monthBase||+m.monthPts||+m.weekBase||+m.weekPts);
     var _age=m.updatedAt?now()-m.updatedAt:Infinity;
     if(id!==myId()&&(!normName(m.name)||normName(m.name)==="طالب"||
        (_zero&&m.status!=="studying"&&m.status!=="break"&&_age>24*3600*1000))){
-      clearRetained(t);delete members[id];renderAll();return;
+      delete members[id];scheduleRenderAll();return;
     }
     /* تنضيف ضد التزوير: سقوف منطقية، وحالة مذاكرة قديمة تبقى أوفلاين،
        وقفزة أرقام أكبر من الوقت الحقيقي اللي عدى تتقص. */
     var monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
     var maxMonthSec=Math.max(0,(now()-monthStart.getTime())/1000)+3600;
     m.monthBase=Math.min(maxMonthSec,Math.max(0,+m.monthBase||0));
-    m.monthPts=Math.min(200000,Math.max(0,+m.monthPts||0));
+    /* سقف معقول على قد أيام الشهر اللي عدت، حتى من أول ظهور */
+    var _daysIn=Math.max(1,new Date().getDate());
+    m.monthPts=Math.min(2000+_daysIn*3000,Math.max(0,+m.monthPts||0));
     var weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
     m.weekBase=Math.min(Math.max(0,(now()-weekStart.getTime())/1000)+3600,Math.max(0,+m.weekBase||0));
-    m.weekPts=Math.min(50000,Math.max(0,+m.weekPts||0));
-    m.xp=Math.min(1000000,Math.max(0,+m.xp||0));
-    m.progress=Math.min(100,Math.max(0,+m.progress||0));
+    m.weekPts=Math.min(23000,Math.max(0,+m.weekPts||0));
+    delete m.xp;delete m.progress;delete m.dev;
     m.accum=Math.min(3600,Math.max(0,+m.accum||0));
     if(m.updatedAt>now()+5*60*1000)m.updatedAt=now();
     if((m.status==="studying"||m.status==="break")&&m.updatedAt&&now()-m.updatedAt>15*60*1000)m.status="offline";
@@ -11133,11 +11294,10 @@ function handlePublish(flags,body){
     }
     /* مسح القديم: اللي غايب أكتر من 40 يوم يتشال من الأوضة */
     if(m.updatedAt&&now()-m.updatedAt>40*24*3600*1000&&m.status!=="studying"){
-      if(id!==myId()) send(publishPacket(t,"",true));
-      delete members[id];renderAll();return;
+      delete members[id];scheduleRenderAll();return;
     }
     var isNew=!members[id];
-    members[id]=m;renderAll();
+    members[id]=m;scheduleRenderAll();
     /* البروكر مش بيحتفظ بالرسايل، فاللي موجود أصلًا يعيد نشر نفسه
        لما حد جديد يدخل عشان الجديد يشوفه على طول */
     if(isNew&&id!==myId()&&connected){
@@ -11153,6 +11313,12 @@ function handleData(conn,buf){
     do{if(i>=bytes.length)return;b=bytes[i++];len+=(b&127)*mult;mult*=128}while(b&128);
     var body=bytes.slice(i,i+len);i+=len;
     if(type===2){ /* CONNACK */
+      if(body.length>=2&&body[1]!==0){ /* البروكر رفض الاتصال: مش متصلين */
+        conn.connected=false;conn.connecting=false;connBackoff(conn);
+        var _ws=conn.ws;conn.ws=null;
+        try{if(_ws)_ws.close()}catch(e){}
+        refreshConnState();scheduleReconnect();renderAll();continue;
+      }
       conn.connected=true;conn.connecting=false;conn.fails=0;refreshConnState();
       Object.keys(conn.pendingClears).forEach(function(t){
         try{conn.ws.send(publishPacket(t,"",true))}catch(e){}
@@ -11180,7 +11346,7 @@ function connBackoff(c){
   c.retryAt=now()+Math.min(30000,1500*Math.pow(2,c.fails-1));
 }
 function connect(){
-  if(!W.room) return;
+  if(!W.room||W.nameSource!=="google"||!W.name||!acctReady()) return;
   var started=false;
   conns.forEach(function(c){
     if(c.ws||now()<c.retryAt) return;
@@ -11215,10 +11381,11 @@ function connect(){
   if(!pingTimer)pingTimer=setInterval(function(){send(new Uint8Array([0xC0,0]))},50000);
 }
 function scheduleReconnect(){
-  if(!W.room||reconnectTimer) return;
+  if(!W.room||W.nameSource!=="google"||!acctReady()||reconnectTimer) return;
   reconnectTimer=setTimeout(function(){reconnectTimer=null;connect()},1500);
 }
 function refreshWillAndPublish(){
+  if(W.nameSource!=="google"||!acctReady())return;
   /* نبضة كل 25 ثانية: ننشر الحالة على كل القنوات المتصلة،
      ونحاول نرجّع أي قناة واقعة، عشان اللي يدخل متأخر يشوف
      الباقيين بسرعة (البروكر مش بيسلّم retained) ورسالة الغياب
@@ -11443,12 +11610,8 @@ function sortedMembers(at){
     other=keep===m?old:m;
     keep=Object.assign({},keep);
     if(!keep.acct&&other.acct){keep.acct=other.acct;keep.name=other.name}
-    keep.monthBase=Math.max(+keep.monthBase||0,+other.monthBase||0);
-    keep.monthPts=Math.max(+keep.monthPts||0,+other.monthPts||0);
-    keep.weekBase=Math.max(+keep.weekBase||0,+other.weekBase||0);
-    keep.weekPts=Math.max(+keep.weekPts||0,+other.weekPts||0);
-    keep.xp=Math.max(+keep.xp||0,+other.xp||0);
-    keep.progress=Math.max(+keep.progress||0,+other.progress||0);
+    /* النسخة الأحدث/الأقوى حالة بس، من غير أخد الأعلى في النقط من أي نسخة:
+       أخد الأعلى كان بيخلي نسخة منتحلة تنفخ أرقام طالب حقيقي. */
     keep.updatedAt=Math.max(+keep.updatedAt||0,+other.updatedAt||0);
     if(other.status==="studying"||other.status==="break"){
       keep.status=other.status;
@@ -11542,7 +11705,7 @@ function renderAll(){
     var on=m.status==="studying"||m.status==="break";
     return '<div class="ws-pod p'+rank+'"><div class="ws-pod-ava">'+escW((m.name||"؟").slice(0,1))+(on?'<i></i>':'')+'</div>'+
       '<div class="ws-pod-name">'+escW(m.name||"طالب")+(m.uid===myId()?" (انت)":"")+'</div>'+
-      '<div class="ws-pod-box"><b>'+rank+'</b><span>'+fmtHours(memberPeriodSec(m,at))+' · '+boardScore(m,at)+' نقطة'+(m.progress?' · '+Math.round(m.progress)+'%':'')+'</span></div></div>';
+      '<div class="ws-pod-box"><b>'+rank+'</b><span>'+fmtHours(memberPeriodSec(m,at))+' · '+boardScore(m,at)+' نقطة</span></div></div>';
   }
   $("wsBoard").innerHTML=board.length
     ?'<div class="ws-podium">'+pod(board[1],2)+pod(board[0],1)+pod(board[2],3)+'</div>'
@@ -11593,7 +11756,7 @@ function tick(){
   });
   renderFloatTimer(at);
   /* إعادة ترتيب الصدارة كل 10 ثواني عشان اللي يسبق يطلع فوق لايف */
-  if(at-(tick._board||0)>5000){tick._board=at;if(W.room)renderAll()}
+  if(at-(tick._board||0)>5000){tick._board=at;if(W.room&&!document.hidden)renderAll()}
 }
 
 /* --- Wire up --- */
@@ -11602,6 +11765,7 @@ function joinRoom(code){
   if(code.length<6){toast("الكود ناقص، راجعه");return}
   if(!registeredName())return; /* أي حد يدخل لازم حساب جوجل، واسمه منه */
   if(W.room&&W.room!==code&&W.session)finishSession("");
+  if(W.room&&W.room!==code)clearOwnRoom(W.room,code===PUBLIC_ROOM?false:true);
   W.room=code;W.autoOff=false;members={};roomEditing=false;
   saveAppData();disconnect(true);connect();renderAll();
   toast(code===PUBLIC_ROOM?"دخلت ورك سبيس كل الطلبة — ذاكر حتى لو لوحدك":"دخلت تحدي الصحاب 🏆");
@@ -11621,7 +11785,7 @@ $("wsChangeRoom").addEventListener("click",function(){roomEditing=true;renderAll
 $("wsLeaveBar").addEventListener("click",function(){$("wsLeave").click()});
 $("wsLeave").addEventListener("click",function(){
   if(W.session)finishSession("");
-  if(connected)send(publishPacket(topic(),"",true)); /* مسح وجودي من الأوضة */
+  clearOwnRoom(W.room,false); /* مسح وجودي من روم الصحاب اللي سبتها */
   /* الخروج من روم الصحاب يرجّعه للعام تلقائيًا عشان يفضل في الصدارة */
   W.room=PUBLIC_ROOM;W.autoOff=false;members={};roomEditing=false;disconnect(true);saveAppData();connect();publishMine();renderAll();
   toast("رجعت لورك سبيس كل الطلبة");
@@ -11682,8 +11846,8 @@ function ensureAutoPublic(googleUid){
   if(googleUid){
     var derived="g"+wsHash(String(googleUid));
     if(derived!==W.uid){
-      var oldId=myId(),oldTopic=W.room?topic():"";
-      if(oldTopic)clearRetained(oldTopic);
+      var oldId=myId();
+      if(W.room)clearOwnRoom(W.room,true);
       delete members[oldId];W.uid=derived;disconnect(true);
     }
   }
@@ -11837,15 +12001,16 @@ function schedulePushRetry(ms){
   clearTimeout(pushRetryTimer);
   pushRetryTimer=setTimeout(pushProfile,ms);
 }
-function pushProfile(){
-  if(!user||pushInFlight)return;
+function pushProfile(force){
+  if(!user)return Promise.resolve(false);
+  if(pushInFlight)return Promise.resolve(false);
   /* دفعة واحدة كل 30 ثانية على الأقل من ناحية العميل كمان،
      والقواعد بتتحقق بوقت السيرفر (updatedAt) */
   var sinceWrite=Date.now()-lastPushWriteAt;
-  if(lastPushWriteAt&&sinceWrite<30500){schedulePushRetry(30500-sinceWrite+500);return}
+  if(!force&&lastPushWriteAt&&sinceWrite<30500){schedulePushRetry(30500-sinceWrite+500);return Promise.resolve(false)}
   pushInFlight=true;
   var mine=localProfile(), ref=profileRef(), retry=false, wrote=false;
-  db.runTransaction(function(tx){
+  return db.runTransaction(function(tx){
     return tx.get(ref).then(function(doc){
       var d=doc.exists?(doc.data()||{}):{};
       function cap(target,old,c){target=Math.max(+target||0,+old||0);return Math.min(target,(+old||0)+c)}
@@ -11887,7 +12052,8 @@ function pushProfile(){
     pushInFlight=false;
     if(wrote)lastPushWriteAt=Date.now();
     if(retry)schedulePushRetry(35000);
-  }).catch(function(){pushInFlight=false;schedulePushRetry(35000)});
+    return true;
+  }).catch(function(){pushInFlight=false;schedulePushRetry(35000);return false});
 }
 function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(pushProfile,1500)}
 function pullProfile(){
@@ -11909,8 +12075,15 @@ function pullProfile(){
       saveAppData();
       if(__wsTest.publish)__wsTest.publish();
     }
+    pullProfile._tries=0;
     pushProfile();
-  }).catch(function(){});
+  }).catch(function(){
+    pullProfile._tries=(pullProfile._tries||0)+1;
+    if(pullProfile._tries<=3){
+      setStatus("معرفناش نجيب نقطك من الحساب دلوقتي، هنحاول تاني لوحدنا.");
+      setTimeout(pullProfile,5000*pullProfile._tries);
+    }else setStatus("معرفناش نجيب نقطك من الحساب. اتأكد من النت واقفل وافتح تاني.");
+  });
 }
 function errText(e){
   var c=(e&&e.code)||"";
@@ -11945,9 +12118,17 @@ $("fbGoogle").addEventListener("click",function(){
     .catch(function(e){toast(errText(e))});
 });
 $("fbLogout").addEventListener("click",function(){
-  pushProfile();auth.signOut();
-  if(window.AndroidBrowser&&AndroidBrowser.googleSignOut)AndroidBrowser.googleSignOut();
-  toast("خرجت من الحساب");
+  var btn=this;btn.disabled=true;
+  var done=false;
+  function finish(ok){
+    if(done)return;done=true;btn.disabled=false;
+    auth.signOut();
+    if(window.AndroidBrowser&&AndroidBrowser.googleSignOut)AndroidBrowser.googleSignOut();
+    toast(ok?"خرجت من الحساب":"خرجت، بس آخر نقط ممكن ما تكونش اتحفظت على الحساب");
+  }
+  /* آخر دفعة نقط قبل الخروج فعلًا، بمهلة عشان الخروج ما يعلّقش */
+  Promise.race([pushProfile(true),new Promise(function(res){setTimeout(function(){res(false)},4000)})])
+    .then(finish).catch(function(){finish(false)});
 });
 auth.onAuthStateChanged(function(u){
   user=u;
@@ -11985,20 +12166,20 @@ auth.onAuthStateChanged(function(u){
             if(window.__qimmaSetDeviceBlocked)
               window.__qimmaSetDeviceBlocked(d.deviceHash!==di.device);
           }
-        },function(){});
+        },function(){setStatus("معرفناش نتأكد من ربط الحساب بالجهاز دلوقتي.")});
+      if(lbBanUnsub)lbBanUnsub();
+      lbBanUnsub=db.collection("expLeaderboardBans").doc(di.acct)
+        .onSnapshot(function(doc){
+          var d=doc.exists?(doc.data()||{}):{};
+          if(window.__qimmaSetLbBans)window.__qimmaSetLbBans(d.banned?[di.acct]:[]);
+        },function(){setStatus("معرفناش نتأكد من حالة الصدارة دلوقتي.")});
       if(lbResetUnsub)lbResetUnsub();
       lbResetUnsub=db.collection("expLeaderboardBans").doc(di.acct)
         .onSnapshot(function(doc){
           if(doc.exists&&window.__qimmaApplyLbReset)
             window.__qimmaApplyLbReset((doc.data()||{}).resetAt);
-        },function(){});
+        },function(){setStatus("معرفناش نتأكد من تصفير الصدارة دلوقتي.")});
     }
-    if(lbBanUnsub)lbBanUnsub();
-    lbBanUnsub=db.collection("expLeaderboardBans").where("banned","==",true)
-      .onSnapshot(function(snap){
-        var ids=[];snap.forEach(function(d){ids.push(d.id)});
-        if(window.__qimmaSetLbBans)window.__qimmaSetLbBans(ids);
-      },function(){});
   }else{
     if(lbResetUnsub){lbResetUnsub();lbResetUnsub=null}
     if(lbBindUnsub){lbBindUnsub();lbBindUnsub=null}
@@ -12098,8 +12279,7 @@ function ensureChatRoom(room){
     return ref.set({public:room==="ALLSTUDENTS",members:[user.uid],owner:user.uid,createdAt:Date.now()});
   }
   if(room==="ALLSTUDENTS"){
-    return ref.get().then(function(doc){if(!doc.exists)return create().catch(function(){});})
-      .catch(function(){}); /* مستند روم قديم شكله مختلف: منوقفش الشات عليه */
+    return ref.get().then(function(doc){if(!doc.exists)return create();});
   }
   /* دخول الروم الخاصة من غير قراءة مستندها (القواعد بتمنع غير الأعضاء):
      نضيف نفسنا مباشرة، ولو الروم مش موجودة ننشئها، ولو حد أنشأها
@@ -12107,7 +12287,7 @@ function ensureChatRoom(room){
   return ref.update({members:firebase.firestore.FieldValue.arrayUnion(user.uid)})
     .catch(function(){
       return create().catch(function(){
-        return ref.update({members:firebase.firestore.FieldValue.arrayUnion(user.uid)}).catch(function(){});
+        return ref.update({members:firebase.firestore.FieldValue.arrayUnion(user.uid)});
       });
     });
 }
@@ -12130,6 +12310,7 @@ window.__qimmaChat={
     return function(){stopped=true;if(unsub)unsub()};
   },
   send:function(room,text,replyTo){
+    if(!user||!room)return Promise.reject(new Error("signin"));
     /* القواعد بتمنع رسالتين في أقل من ثانيتين: نأخّر التانية
        بدل ما تترفض وتظهر للطالب إنها مبعتتش */
     var wait=Math.max(0,lastChatSendAt+2100-Date.now());
@@ -12155,6 +12336,7 @@ window.__qimmaChat={
     });
   },
   report:function(msg,reason){
+    if(!user)return Promise.reject(new Error("signin"));
     var batch=db.batch();
     batch.set(db.collection("reports").doc(),{
       reporterUid:user.uid,reporterName:wsName(),
@@ -12167,6 +12349,7 @@ window.__qimmaChat={
     return batch.commit();
   },
   autoRestrict:function(text,reason,minutes){
+    if(!user)return Promise.reject(new Error("signin"));
     var until=Date.now()+minutes*60000;
     var repBatch=db.batch();
     repBatch.set(db.collection("reports").doc(),{
@@ -12232,7 +12415,7 @@ function statsPing(){
     return db.collection("statsDaily").doc(day).collection("devices").doc(hash)
       .set({at:firebase.firestore.FieldValue.serverTimestamp()})
       .then(function(){try{localStorage.setItem("qimmaStatsDay",day)}catch(e){}return "counted"})
-      .catch(function(){return "failed"});
+      .catch(function(){statsAttemptedDay="";return "failed"});
   }catch(e){return Promise.resolve("failed")}
 }
 setTimeout(function(){statsPing()},4000);
@@ -12243,7 +12426,6 @@ setInterval(function(){
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&statsDay()!==statsAttemptedDay)statsPing();
 });
-window.__qimmaStatsTest={day:statsDay,hash:statsHash,ping:statsPing};
 window.openPrivacyPolicy=function(){
   var url="https://raw.githack.com/ggkg1001/study-thanaweya/19c1ad7cb983/privacy.html";
   if(window.AndroidBrowser&&AndroidBrowser.open){AndroidBrowser.open(url,"سياسة الخصوصية");}
@@ -12266,6 +12448,9 @@ function norm(t){
 }
 function spaced(t){return " "+norm(t).replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim()+" "}
 function compact(t){return norm(t).replace(/[^\p{L}\p{N}]+/gu,"")}
+/* كلمة عادية لوحدها (حيوان في درس أحياء مثلًا) ما تقيّدش الطالب؛
+   الشتيمة المركبة زي «يا كلب» و«ابن كلب» لسه ممنوعة. */
+BAD=BAD.filter(function(w){return ["كلب","حمار","كلبة","كلبه","حمارة","حماره"].indexOf(w)===-1});
 var BAD_SPACED=BAD.map(spaced), BAD_COMPACT=BAD.map(compact);
 var FLIRT=["ممكن نتعرف", "ينفع نتعرف", "عايز اتعرف عليكي", "عاوز اتعرف عليكي", "عايز اتعرف عليك", "عاوز اتعرف عليك", "نتعرف على بعض", "نتعرف اكتر", "خلينا نتعرف", "تعالي نتعرف", "تعالى نتعرف", "كلميني خاص", "كلمني خاص", "تعالي خاص", "تعالى خاص", "نتكلم خاص", "نتكلم برايفت", "كلميني برايفت", "تعالي برايفت", "ابعتلي خاص", "ابعت خاص", "ابعتي خاص", "ابعتلي برايفت", "ابعتي برايفت", "ادخلي خاص", "ادخل خاص", "خشي خاص", "خش خاص", "عايز اكلمك خاص", "عاوز اكلمك خاص", "عايز ابقى حبيبك", "عاوز ابقى حبيبك", "تبقي حبيبتي", "تبقى حبيبتي", "عايز ارتبط بيكي", "عاوز ارتبط بيكي", "نرتبط", "عايز اخطبك", "عاوز اخطبك", "تتجوزيني", "نتجوز", "عايز اتجوزك", "عاوز اتجوزك", "عايزك تبقي مراتي", "عاوزك تبقي مراتي", "مرتبطة", "مرتبطه", "مرتبط", "مخطوبه", "مخطوبة", "مخطوب", "متجوزه", "متجوزة", "متجوز", "عندك حبيب", "عندك حبيبه", "عندك حبيبة", "في حد في حياتك", "بتحبي حد", "بتحب حد", "معجبة بحد", "معجبه بحد", "معجب بحد", "لوحدك ولا مرتبطة", "لوحدك ولا مرتبطه", "لوحدك ولا مرتبط", "عندك بوي فريند", "عندك جيرل فريند", "لوحدك في البيت", "اهلك فين", "انتي لوحدك", "انت لوحدك", "قاعدة لوحدك", "قاعده لوحدك", "قاعد لوحدك", "يا قمر", "يا عسل", "يا سكر", "يا جميلة", "يا جميله", "يا حلوه", "يا حلوة", "يا امورة", "يا اموره", "يا مزّه", "يا مزّة", "يا مزة", "يا مزه", "يا كيوت", "يا دلوعه", "يا دلوعة", "يا ناعمه", "يا ناعمة", "انتي قمر", "انتي عسل", "انتي سكر", "انتي جميله", "انتي جميلة", "انتي حلوة", "انتي حلوه", "انتي امورة", "انتي اموره", "انتي مزه", "انتي مزة", "انتي كيوت", "انتي دلوعة", "انتي دلوعه", "انت قمر", "انت عسل", "انت جميل", "انت حلو", "انت امور", "انت كيوت", "شكلك حلو", "شكلك جميل", "شكلك قمر", "شكلك عسل", "وشك حلو", "وشك جميل", "ضحكتك حلوه", "ضحكتك حلوة", "ضحكتك جميلة", "ضحكتك جميله", "صوتك حلو", "صوتك جميل", "عيونك حلوة", "عيونك حلوه", "عيونك جميلة", "عيونك جميله", "عيونك ساحره", "عيونك ساحرة", "شعرك حلو", "شعرك جميل", "بحبك", "بعشقك", "بموت فيكي", "بموت فيك", "معجب بيكي", "معجب بيك", "معجبة بيك", "معجبه بيك", "وقعت في حبك", "حبيتك", "عشقتك", "قلبي دق ليكي", "قلبي دق ليك", "انتي حبيبتي", "انت حبيبي", "يا حبيبتي", "يا حبيبي", "يا قلبي", "يا روحي", "يا عمري", "يا حياتي", "يا عيوني", "يا نور عيني", "وحشتيني",  "نفسي اشوفك", "عايز اشوفك", "عاوز اشوفك", "نفسي اكلمك", "عايز اسمع صوتك", "عاوز اسمع صوتك", "صوتك وحشني", "شكلك وحشني", "انتي احلى بنت", "احلى بنت شفتها", "اجمل بنت شفتها", "بتشقطي", "بتشقط", "حكاك", "حكاكة", "حكاكه", "بتحك", "بتحكي", "كراش", "الكراش بتاعي", "انتي الكراش", "انت الكراش", "عايز اشقطك", "عاوز اشقطك", "هشقطك", "بشقطك", "عايز احك معاكي", "عاوز احك معاكي", "بحك معاكي", "نحك شويه", "نحك شوية", "لبسك حلو", "لبسك جميل", "فستانك حلو", "طرحتك حلوة", "طرحتك حلوه", "ميكبك حلو", "روجك حلو", "شفايفك حلوة", "شفايفك حلوه", "شفايفك جميلة", "شفايفك جميله", "خدودك حلوة", "خدودك حلوه", "جسمك حلو", "جسمك جميل", "قوامك حلو", "ابعتي صورتك", "ابعت صورتك", "عايز اشوف صورتك", "عاوز اشوف صورتك", "وريني شكلك", "وريني صورتك", "ابعتي سيلفي", "ابعت سيلفي", "صوري نفسك", "صور نفسك", "ابعتي صوره بجسمك", "ابعتي صورة بجسمك", "صورة بجسمك", "صوره بجسمك", "وريني جسمك", "عايز اشوف جسمك", "لابسه ايه", "لابسة ايه", "لابس ايه", "لابسه ايه دلوقتي", "لابسة ايه دلوقتي", "وريني لبسك", "افتحي كاميرا", "افتح كاميرا", "شغلي الكاميرا", "شغل الكاميرا", "مكالمه فيديو", "مكالمة فيديو", "كول فيديو", "نتكلم فيديو", "عايز اكلمك فيديو", "عاوز اكلمك فيديو", "وريني وشك في الكاميرا", "انتي مثيره", "انتي مثيرة", "انتي سخنه", "انتي سخنة", "انتي مولعة", "انتي مولعه", "جسمك مثير", "شفايفك مثيره", "شفايفك مثيرة", "نفسي احضنك", "عايز احضنك", "عاوز احضنك", "حضنك وحشني", "نفسي ابوسك", "عايز ابوسك", "عاوز ابوسك", "اديني بوسه", "اديني بوسة", "اديني حضن", "بوسه على خدك", "بوسة على خدك", "احضنيني", "بوسيني", "قربي مني", "تعالي في حضني", "نامي جنبي", "تعالي جنبي", "اقعدي جنبي", "امسكي ايدي", "عايز امسك ايدك", "عاوز امسك ايدك", "نتقابل من غير ما حد يعرف", "قابليني من غير ما حد يعرف", "نخرج من غير ما اهلك يعرفوا", "متقوليش لاهلك", "متقوليش لحد اننا بنتكلم", "خلي كلامنا سر", "ده سر بينا", "سر بيني وبينك", "تيجي عندي البيت", "تعالي عندي", "تعالى عندي", "اجي عندك البيت", "عايز اجي عندك", "عاوز اجي عندك", "اهلك مش موجودين", "البيت فاضي", "momken net3araf", "momkin net3araf", "3ayez at3araf 3aleiky", "3awez at3araf 3aleiky", "net3araf", "ta3aly private", "ta3ala private", "kalemeny private", "kalemny private", "netkalem private", "ya amar", "ya 3asal", "ya sokar", "enty amar", "enty 3asal", "enty gameela", "enty helwa", "shaklek helw", "sootek helw", "de7ketek helwa", "ba7ebek", "ba3sha2ek", "wa7shteeny", "wa7shteny", "nafsy ashoofek", "3ayez ashoofek", "3awez ashoofek", "mo3gab beeky", "mo3gab beek", "enty 7abebty", "enta 7abeby", "ya 7abebty", "ya 7abeby", "ya alby", "ya ro7y", "ya 3omry", "eb3aty sortek", "eb3at sortek", "warriny shaklek", "eb3aty selfie", "efta7y camera", "efta7 camera", "labsa eh", "labsa eh delwa2ty", "gesmek helw", "shafayfek helwa", "nafsy a7danek", "3ayez a7danek", "nafsy aboosek", "3ayez aboosek", "ediny bosa", "ediny 7odn", "enty mortabta", "enta mortabet", "3andek 7abeeb", "3andek 7abeeba", "enty single", "send your pic", "you are beautiful", "you are cute", "i love you", "miss you", "want to see you", "send selfie", "open camera", "video call me"];
 var FLIRT_SPACED=FLIRT.map(spaced), FLIRT_COMPACT=FLIRT.map(compact);
@@ -12287,6 +12472,10 @@ var INTRO=["السلام عليكم","ازيكوا","ازيكم","عاملين �
 var INTRO_SPACED=INTRO.map(spaced), OFF_COMPACT=OFFSTUDY.map(compact);
 function findOffStudy(text){
   var sp=spaced(text),cp=compact(text);
+  /* تحية/تشجيع قصير يعدي */
+  if(sp.trim().split(" ").length<=6){
+    for(var k=0;k<INTRO.length;k++)if(sp.indexOf(INTRO_SPACED[k])>-1)return "";
+  }
   for(var i=0;i<STUDY.length;i++)if(sp.indexOf(STUDY_SPACED[i])>-1||(STUDY_COMPACT[i].length>=4&&cp.indexOf(STUDY_COMPACT[i])>-1))return "";
   var off="";
   for(var j=0;j<OFFSTUDY.length;j++)if(sp.indexOf(OFF_SPACED[j])>-1||(OFF_COMPACT[j].length>=4&&cp.indexOf(OFF_COMPACT[j])>-1)){off=OFFSTUDY[j];break}
@@ -12295,7 +12484,7 @@ function findOffStudy(text){
 var $=function(id){return document.getElementById(id)};
 var msgsEl=$("wsChatMsgs"),input=$("wsChatInput"),sendBtn=$("wsChatSend"),note=$("wsChatNote"),live=$("wsChatLive");
 if(!msgsEl||!input)return;
-var curRoom="",unsub=null,lastMsgs=[],sentLog=[],mod=null,modCheckedAt=0,chatOpen=false,unread=0,seenIds={};
+var curRoom="",unsub=null,lastMsgs=[],sentLog=[],mod=null,modCheckedAt=0,chatOpen=false,unread=0,seenIds={},modOk=false,firstRender=true;
 var replyTo=null,subGen=0,retryTimer=null,retryDelay=3000,listenFailed=false;
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function api(){return window.__qimmaChat||null}
@@ -12318,13 +12507,18 @@ function renderNote(){
   if(b===-1){note.textContent="إنت محظور من الشات. تقدر تشوف الرسايل بس.";input.disabled=true;sendBtn.disabled=true}
   else if(b>0){note.textContent="إنت متقيد من الشات لحد "+new Date(b).toLocaleString("ar-EG")+". تقدر تشوف الرسايل بس. لو حاسس إنك اتقيدت بالغلط، كلّم الدعم من «اسأل قمة» وهنراجع معاك.";
     input.disabled=true;sendBtn.disabled=true}
-  else{note.textContent="";
-    input.disabled=false;sendBtn.disabled=false}
+  else{note.textContent=modOk?"":"";
+    input.disabled=!modOk;sendBtn.disabled=!modOk}
 }
 function refreshMod(){
-  var a=api();if(!a||!a.signedIn()){mod=null;renderNote();return Promise.resolve()}
-  return a.myModeration().then(function(m){mod=m;modCheckedAt=Date.now();renderNote()})
-    .catch(function(){note.textContent="معرفناش نتأكد من حالة التقييد دلوقتي، اتأكد من النت وحاول تاني. الإرسال مقفول لحد ما نتأكد.";input.disabled=true;sendBtn.disabled=true;});
+  var a=api();if(!a||!a.signedIn()){mod=null;modOk=false;renderNote();return Promise.resolve(false)}
+  return a.myModeration().then(function(m){mod=m;modOk=true;modCheckedAt=Date.now();renderNote();return true})
+    .catch(function(){
+      /* فشل الفحص يقفل الإرسال فعلًا (مش بس يكتب إنه مقفول) */
+      modOk=false;
+      note.textContent="معرفناش نتأكد من حالة التقييد دلوقتي، اتأكد من النت وحاول تاني. الإرسال مقفول لحد ما نتأكد.";
+      input.disabled=true;sendBtn.disabled=true;return false;
+    });
 }
 function setUnread(n){unread=n;var b=$("wsChatBadge");if(b){b.textContent=n>99?"99+":String(n);b.classList.toggle("show",n>0)}}
 function setReply(m){
@@ -12341,7 +12535,11 @@ function render(msgs){
   lastMsgs=msgs||[];
   var uid0=myUid(),fresh=0;
   lastMsgs.forEach(function(m){if(m.id&&!seenIds[m.id]){seenIds[m.id]=1;if(m.uid!==uid0)fresh++}});
-  if(!chatOpen&&fresh)setUnread(unread+fresh);
+  if(firstRender){firstRender=false;fresh=0;setUnread(0)} /* تاريخ الروم مش «غير مقروء» */
+  else if(!chatOpen&&fresh)setUnread(unread+fresh);
+  if(Object.keys(seenIds).length>500){
+    seenIds={};lastMsgs.forEach(function(m){if(m.id)seenIds[m.id]=1});
+  }
   var uid=myUid();
   if(!lastMsgs.length){msgsEl.innerHTML='<div class="ws-chat-empty">مفيش رسايل لسه. ابدأ إنت أول رسالة.</div>';return}
   var nearBottom=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140;
@@ -12367,7 +12565,10 @@ function render(msgs){
   msgsEl.querySelectorAll("[data-ws-quote]").forEach(function(b){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-ws-quote");if(!id)return;
-      var el=msgsEl.querySelector('[data-ws-mid="'+id.replace(/"/g,"")+'"]');
+      var el=null;
+      msgsEl.querySelectorAll("[data-ws-mid]").forEach(function(x){
+        if(x.getAttribute("data-ws-mid")===id)el=x;
+      });
       if(el){el.scrollIntoView({behavior:"smooth",block:"center"});
         el.classList.add("ws-flash");setTimeout(function(){el.classList.remove("ws-flash")},1600)}
     });
@@ -12386,7 +12587,7 @@ function subscribe(room){
   if(unsub){unsub();unsub=null}
   if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
   var gen=++subGen;
-  if(room!==curRoom)setReply(null);
+  if(room!==curRoom){setReply(null);firstRender=true;seenIds={};setUnread(0)}
   curRoom=room;
   $("wsChatPublic").classList.toggle("on",room==="ALLSTUDENTS");
   $("wsChatPrivate").classList.toggle("on",!!room&&room!=="ALLSTUDENTS");
@@ -12421,8 +12622,11 @@ function subscribe(room){
 }
 function syncRoom(){
   var a=api();var room=a?a.room():"";
-  if(room!==curRoom||(a&&a.signedIn()&&!unsub&&!retryTimer&&room))subscribe(room);
-  else if(!a||!a.signedIn()){if(curRoom!=="__out"){curRoom="__out";subscribe("")}}
+  if(!a||!a.signedIn()){
+    if(curRoom!=="__out"){curRoom="__out";subscribe("")}
+    return;
+  }
+  if(room!==curRoom||(!unsub&&!retryTimer&&room))subscribe(room);
 }
 window.addEventListener("online",function(){retryDelay=3000;if(listenFailed&&curRoom&&curRoom!=="__out")subscribe(curRoom);else syncRoom()});
 document.addEventListener("visibilitychange",function(){
@@ -12447,7 +12651,8 @@ $("wsChatForm").addEventListener("submit",function(e){
   var a=api();
   if(!a||!a.signedIn()){toast("ادخل بجوجل الأول");return}
   if(!curRoom||curRoom==="__out"){toast("اختار مكان مذاكرتك الأول");return}
-  refreshMod().then(function(){
+  refreshMod().then(function(ok){
+    if(!ok){toast("معرفناش نتأكد من حالة التقييد، الإرسال مقفول دلوقتي");return}
     if(blockedUntil()){renderNote();toast("إنت متقيد من الشات دلوقتي");return}
     var bad=findBad(text);
     if(bad){
@@ -12516,8 +12721,6 @@ document.addEventListener("qimma-auth",function(){curRoom="__force";syncRoom()})
 setInterval(syncRoom,1000);
 setInterval(function(){if(Date.now()-modCheckedAt>60000)refreshMod()},15000);
 syncRoom();
-window.__wsChatTest={findBad:findBad,findFlirt:findFlirt,findOffStudy:findOffStudy,isSpam:isSpam,render:render,subscribe:subscribe,setChatOpen:setChatOpen,
-  setReply:setReply,replyTo:function(){return replyTo},state:function(){return{room:curRoom,failed:listenFailed,msgs:lastMsgs.length}}};
 })();
 </script>
 
@@ -12653,13 +12856,20 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   var STORE_KEY="qimmaAssistantChatV1";
   var history=[];
   var busy=false;
-  try{
-    var saved=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");
-    if(Array.isArray(saved))history=saved.filter(function(m){return m&&(m.role==="user"||m.role==="assistant")&&typeof m.content==="string"}).slice(-24);
-  }catch(e){history=[]}
-
+  function storeKey(){
+    var u=window.__fbTest&&__fbTest.user();
+    return STORE_KEY+":"+(u?u.uid:"guest");
+  }
+  function loadHistory(){
+    history=[];
+    try{
+      var saved=JSON.parse(localStorage.getItem(storeKey())||"[]");
+      if(Array.isArray(saved))history=saved.filter(function(m){return m&&(m.role==="user"||m.role==="assistant")&&typeof m.content==="string"}).slice(-24);
+    }catch(e){history=[]}
+  }
+  loadHistory();
   function save(){
-    try{localStorage.setItem(STORE_KEY,JSON.stringify(history.slice(-24)))}catch(e){}
+    try{localStorage.setItem(storeKey(),JSON.stringify(history.slice(-24)))}catch(e){}
   }
   function esc(s){
     return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});
@@ -12713,8 +12923,10 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   }
   function placeAssistant(){
     var rightOccupied=false,leftOccupied=false,platformSide="";
-    var candidates=document.querySelectorAll("button,a,[role='button']");
+    var candidates=[document.getElementById("wsChatFab"),
+      document.getElementById("qimmaBrowserBtn")].filter(Boolean);
     candidates.forEach(function(el){
+      if(el.id==="wsChatFab"&&!el.classList.contains("show"))return;
       if(!visible(el))return;
       var st=getComputedStyle(el);
       if(st.position!=="fixed")return;
@@ -12731,7 +12943,8 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     else if(rightOccupied&&!leftOccupied)side="left";
     else if(leftOccupied&&!rightOccupied)side="right";
     else if(rightOccupied&&leftOccupied){side=platformSide==="left"?"right":"left";stacked=true}
-    var base=window.innerWidth<=860?84:92;
+    if(window.innerWidth>860&&!platformSide)side="left"; /* بعيد عن فوتر الشريط الجانبي */
+    var base=window.innerWidth<=860?84:24;
     var bottom=stacked?base+62:base;
     var off=window.innerWidth<=400?"10px":"14px";
     [btn,panel].forEach(function(el){
@@ -12779,7 +12992,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
       var t=el&&el.textContent?el.textContent.trim():"";
       if(t&&bits.indexOf(t)===-1)bits.push(t.slice(0,160));
     });
-    var active=document.querySelector(".view.active,.view[style*='display: block']");
+    var active=document.querySelector(".view.on");
     if(active&&active.id)bits.push("القسم الحالي: "+active.id.replace("view-",""));
     return bits.join(" | ").slice(0,500);
   }
@@ -12835,10 +13048,19 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
         throw {status:res.status,body:errBody};
       }
       var ctype=(res.headers.get("content-type")||"").toLowerCase();
-      if(res.body&&res.body.getReader&&(ctype.indexOf("text/event-stream")>-1||ctype.indexOf("text/plain")>-1)){
+      var buffer="";
+      if(ctype.indexOf("application/json")>-1||!res.body||!res.body.getReader){
+        var rawText=await res.text();
+        try{
+          var parsedJson=JSON.parse(rawText);
+          answer=(parsedJson&&parsedJson.choices&&parsedJson.choices[0]&&
+            ((parsedJson.choices[0].message&&parsedJson.choices[0].message.content)||
+             (parsedJson.choices[0].delta&&parsedJson.choices[0].delta.content)||
+             parsedJson.choices[0].text))||parsedJson.answer||parsedJson.response||"";
+        }catch(e){answer=rawText.trim()}
+      }else if(res.body&&res.body.getReader&&(ctype.indexOf("text/event-stream")>-1||ctype.indexOf("text/plain")>-1)){
         var reader=res.body.getReader();
         var decoder=new TextDecoder();
-        var buffer="";
         while(true){
           var chunk=await reader.read();
           if(chunk.done)break;
@@ -12846,8 +13068,16 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
           var lines=buffer.split(/\n/);
           buffer=lines.pop()||"";
           lines.forEach(function(line){
+            var rawLine=line;
             line=line.trim();
-            if(line.indexOf("data:")!==0)return;
+            if(line.indexOf("data:")!==0){
+              if(ctype.indexOf("text/plain")>-1&&rawLine.trim()){
+                answer+=rawLine+"\n";
+                botEl.innerHTML=renderText(answer);
+                messagesEl.scrollTop=messagesEl.scrollHeight;
+              }
+              return;
+            }
             var data=line.slice(5).trim();
             if(!data||data==="[DONE]")return;
             try{
@@ -12877,18 +13107,27 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
       history.push({role:"assistant",content:answer.slice(0,6000)});
       history=history.slice(-24);save();
     }catch(e){
-      botEl.classList.add("error");
-      botEl.innerHTML=renderText(e&&e.name==="AbortError"?"الرد أخد وقت طويل. جرّب تاني.":friendlyError(e&&e.status,e&&e.body));
+      if(answer){
+        /* إجابة جزئية وصلت فعلًا: ما نمسحهاش برسالة خطأ */
+        botEl.innerHTML=renderText(answer+"\n\n(الرد وقف هنا، ابعت «كمّل» لو عايز الباقي)");
+        history.push({role:"assistant",content:answer.slice(0,6000)});
+        history=history.slice(-24);save();
+      }else{
+        botEl.classList.add("error");
+        botEl.innerHTML=renderText(e&&e.name==="AbortError"?"الرد أخد وقت طويل. جرّب تاني.":friendlyError(e&&e.status,e&&e.body));
+      }
     }finally{
       clearTimeout(timer);
       busy=false;sendBtn.disabled=false;sendBtn.textContent="ابعت";
       messagesEl.scrollTop=messagesEl.scrollHeight;
-      input.focus();
+      if(panel.classList.contains("open"))input.focus();
     }
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();
+    if(busy)return; /* سؤالك يفضل مكتوب لحد ما الرد اللي شغال يخلص */
     var text=input.value;
+    if(!text.trim())return;
     input.value="";input.style.height="auto";
     ask(text);
   });
@@ -12902,8 +13141,23 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   var notifyDot=document.getElementById("qimmaNotifyDot");
   var READ_KEY="qimmaNotifyReadV1";
   var readSet={};
-  try{readSet=JSON.parse(localStorage.getItem(READ_KEY)||"{}")||{}}catch(e){readSet={}}
-  function saveRead(){try{localStorage.setItem(READ_KEY,JSON.stringify(readSet))}catch(e){}}
+  function readKey(){
+    var u=window.__fbTest&&__fbTest.user();
+    return READ_KEY+":"+(u?u.uid:"guest");
+  }
+  function loadRead(){
+    readSet={};
+    try{var p=JSON.parse(localStorage.getItem(readKey())||"{}");if(p&&typeof p==="object"&&!Array.isArray(p))readSet=p}catch(e){readSet={}}
+  }
+  loadRead();
+  function saveRead(){
+    var keys=Object.keys(readSet);
+    if(keys.length>300)keys.slice(0,keys.length-300).forEach(function(k){delete readSet[k]});
+    try{localStorage.setItem(readKey(),JSON.stringify(readSet))}catch(e){}
+  }
+  document.addEventListener("qimma-auth",function(){
+    loadHistory();welcome();loadRead();refreshNotifications(false);
+  });
   function whenText(ts){
     var d=Date.now()-(+ts||0);
     if(d<60000)return "دلوقتي";
@@ -12969,6 +13223,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     items.forEach(function(it){
       if(it.title==="رد من دعم قمة"&&!replyBoxFor[it.code]){ replyBoxFor[it.code]=1; it.reply=true; }
     });
+    items.forEach(function(it){if(it.id.slice(-8)===":receipt")readSet[it.id]=1});
     var unread=items.filter(function(it){return !readSet[it.id]}).length;
     if(notifyBadge){notifyBadge.textContent=unread;notifyBadge.classList.toggle("show",unread>0)}
     if(notifyDot)notifyDot.classList.toggle("show",unread>0);
@@ -13022,16 +13277,26 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
       return Promise.resolve([]);
     }
     var chat=window.__qimmaChat;
-    return Promise.all([api.list(),chat?chat.notifications():Promise.resolve([])])
-      .then(function(r){return renderNotifications(r[0],markRead,r[1])})
-      .catch(function(){
-        if(notifyList)notifyList.innerHTML='<div class="qimma-empty">معرفناش نجيب الإشعارات دلوقتي. اتأكد من النت وافتح الإشعارات تاني.</div>';
-        return [];
+    var failed=0;
+    function wrap(p){return Promise.resolve(p).catch(function(){failed++;return []})}
+    return Promise.all([wrap(api.list()),wrap(chat?chat.notifications():[])])
+      .then(function(r){
+        if(failed>=2){
+          if(notifyList)notifyList.innerHTML='<div class="qimma-empty">معرفناش نجيب الإشعارات دلوقتي. اتأكد من النت وافتح الإشعارات تاني.</div>';
+          return [];
+        }
+        return renderNotifications(r[0],markRead,r[1]);
       });
   }
   refreshNotifications(false);
-  setInterval(function(){if(!document.hidden)refreshNotifications(false)},30000);
-  window.__qimmaAssistantTest={place:placeAssistant,side:function(){return btn.dataset.side},open:function(){setOpen(true)},history:function(){return history.slice()},tab:showTab,refreshNotifications:refreshNotifications,renderNotifications:renderNotifications};
+  var lastNotifyAt=Date.now();
+  setInterval(function(){
+    if(document.hidden)return;
+    var panelOpen=panel.classList.contains("open");
+    if(panelOpen||Date.now()-lastNotifyAt>5*60*1000){
+      lastNotifyAt=Date.now();refreshNotifications(false);
+    }
+  },30000);
 })();
 </script>
 
@@ -13129,7 +13394,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     <button type="button" id="iosViewerBack">→ رجوع</button>
     <div id="iosViewerTitle"></div>
   </div>
-  <iframe id="iosViewerFrame" title="محتوى داخل قمة" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen"></iframe>
+  <iframe id="iosViewerFrame" title="محتوى داخل قمة" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen"></iframe>
   <div id="iosViewerNote">لو الصفحة ما ظهرتش، <a id="iosViewerExternal" href="#" target="_blank" rel="noopener">افتحها بره ↗</a></div>
 </div>
 <script>
@@ -13176,7 +13441,7 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
   };
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(e){try{console.warn("qimma sw",e)}catch(_){} if(typeof toast==="function")toast("وضع الأوفلاين ما اشتغلش، البرنامج شغال عادي بالنت");});});}</script>
 
 <script>
 /* صفحة الطالب — بطاقة البطل (الأساسي، من غير ستريك). التقدم حقيقي لايف من الدروس الخالصة. */
@@ -13204,11 +13469,12 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
     el("hsSubjects").innerHTML=rows.map(function(r,i){
       return '<div class="hs-row"><span class="nm">'+r.name+'</span><span class="tr"><i style="width:'+r.pct+'%;background:'+COLORS[i%3]+'"></i></span><span class="pc">'+r.pct+'%</span></div>';
     }).join("");
-    var days=(state.studyDays||[]).length, weekH=0, first=false;
+    var days=Object.keys((state.studyDays||[]).reduce(function(a,x){a[x]=1;return a},{})).length, weekH=0, first=false;
     try{var ws=state.ws||{};weekH=(+ws.weekBase||0)/3600;
       if(window.__wsTest){var ms=Object.values(window.__wsTest.members()||{});var my=ws.uid;
         ms=ms.filter(function(m){return (+m.monthPts||0)>0}).sort(function(a,b){return (+b.monthPts||0)-(+a.monthPts||0)});
-        first=!!(ms.length&&my&&ms[0].uid===my);}
+        var _acct=(window.__qimmaDeviceInfo?__qimmaDeviceInfo().acct:"");
+        first=!!(ms.length&&_acct&&ms[0].acct===_acct);}
     }catch(e){}
     var B=[
       ["📚","أول درس",t.done>=1],["📖","١٠ دروس",t.done>=10],["🎯","٢٥ درس",t.done>=25],
@@ -13295,6 +13561,46 @@ body.splash-open #qimmaAssistantBtn,body.splash-open #qimmaAssistantPanel{displa
 :root:not([data-theme="dark"]) .pw-chip .dur{color:#a85e00}
 :root:not([data-theme="dark"]) .clock-pill{color:#5d6691}
 :root:not([data-theme="dark"]) #countEmph{color:#c94f38}
+</style>
+
+<style>
+/* إصلاح مراجعة 2027-01-02: عائمات/قص 320/تباين — نفس الديزاين المعتمد */
+:root:not([data-theme="dark"]) .bottomnav button:not(.active){color:#47517a}
+:root:not([data-theme="dark"]) .more-grid button:not(.active){color:#47517a}
+:root:not([data-theme="dark"]) .ex2-subjects button:not(.active),
+:root:not([data-theme="dark"]) .ex2-years button:not(.active){color:#47517a}
+:root:not([data-theme="dark"]) .dl-ios{color:#c2185b}
+:root:not([data-theme="dark"]) .dl-win{color:#1565a8}
+.theme-toggle{min-height:44px}
+.social-links a{width:40px;height:40px}
+.dl-card .dl-btn{min-height:44px}
+.hero p{color:rgba(255,255,255,.96)}
+.hero-cta.glass{background:rgba(20,16,60,.30);border-color:rgba(255,255,255,.55)}
+.ex2-subjects,.ex2-years{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);
+  mask-image:linear-gradient(90deg,transparent,#000 26px);
+  scroll-padding-inline:12px}
+#qimmaAssistantBtn{max-width:calc(100vw - 20px)}
+@media(min-width:861px){
+  main{padding-bottom:110px}
+  main .card,main button{scroll-margin-bottom:110px}
+}
+@media(max-width:860px){
+  main{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+  main .card,main button{scroll-margin-bottom:210px}
+}
+@media(max-width:400px){
+  .bottomnav button{font-size:9px;letter-spacing:0;padding-inline:0}
+  .more-grid button{font-size:9.5px;letter-spacing:0}
+  #qimmaAssistantBtn{padding:8px 11px;font-size:12px;gap:6px}
+  #qimmaAssistantBtn svg{width:17px;height:17px}
+  #wsChatFab .ws-fab-label{font-size:11.5px;padding:5px 9px;max-width:42vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .idea{flex-wrap:wrap}
+  .idea>div{flex:1 1 170px;min-width:0}
+  .idea .btn{margin-inline-start:auto}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </body>
 </html>
