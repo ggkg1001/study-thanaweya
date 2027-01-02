@@ -67,7 +67,7 @@
   .leave{background:#e5484d;color:#fff}
   .hidden{display:none!important}
   .note{font-size:12px;color:#b9a5e8;line-height:1.8}
-  /* شاشة كبيرة (كمبيوتر): كل الأقسام واضحة، مفيش حاجة مقصوصة أو مستخبية */
+   
   @media (min-width:900px){
     .wrap{max-width:1240px;padding:28px 28px 130px}
     h1{font-size:34px}
@@ -84,7 +84,7 @@
     .bar .ctrl .ic{width:52px;height:52px}
   }
 
-  /* teachers-shape2: صفحة المدرسين كروت مربعة بفلاتر (الشكل ٢ المعتمد) */
+   
   body{background:radial-gradient(2px 2px at 12% 8%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 14%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 4%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(2px 2px at 28% 22%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 94% 38%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 5% 46%,rgba(255,255,255,.3) 50%,transparent 51%),linear-gradient(180deg,#341463 0%,#241243 42%,#1d0d3d 100%)}
   #backBtn{width:38px;height:38px;padding:0!important;margin-bottom:6px!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}#backBtn svg{width:20px;height:20px;display:block}
   #pageTitle{font-size:33px;font-weight:900}
@@ -117,14 +117,14 @@
     #teacherFilters button{padding:11px 15px;font-size:15px;white-space:nowrap}
   }
 
-  /* workspace-tabs-shape3: خطوط بسيطة مضيئة (الشكل ٣ المعتمد) */
+   
   #expNav{display:flex;gap:0;background:transparent!important;border:0!important;border-bottom:1px solid rgba(155,125,220,.35);border-radius:0!important;padding:0!important;margin:16px 0 18px}
   #expNav button{flex:1;min-width:0;background:transparent;border:0;border-radius:0;padding:8px 1px 12px!important;font-size:13px!important;font-weight:800;color:#9d8bc7;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap}
   #expNav button svg{width:23px;height:23px;flex:none}
   #expNav button.on{color:#fff}
   #expNav button.on::after{content:"";position:absolute;bottom:-1px;right:22%;left:22%;height:3px;border-radius:99px;background:linear-gradient(90deg,#ffb52e,#ff5c8a);box-shadow:0 0 12px rgba(255,92,138,.85)}
   @media (max-width:430px){#expNav button{font-size:12px!important}#expNav button svg{width:21px;height:21px}}
-  /* meeting-light: الشكل الخفيف المعتمد */
+   
   #meetingCard{background:linear-gradient(170deg,rgba(58,32,116,.92),rgba(40,20,88,.94));border:1.5px solid #5a3fa8;border-radius:24px;padding:16px;margin-bottom:14px}
   #meetingCard #googleName{padding:2px 4px 10px;color:#cbb8ff;font-size:14px;font-weight:700}
   #meetingCard #createBtn{margin:0;padding:17px;border-radius:16px;font-size:20px;font-weight:900;background:linear-gradient(90deg,#ffd23e,#ffb52e);box-shadow:0 12px 26px rgba(255,181,46,.25)}
@@ -188,7 +188,7 @@
 :root:not([data-theme="dark"]) #qimmaExpLockOverlay input{background:#f6effc!important;border-color:#ecdef5!important;color:#2c2145!important}
 </style>
 <style id="qimma-audit-fix">
-/* مراجعة محلية: نهاري كامل للمكونات التجريبية + نصوص طويلة ما تكسرش الشكل */
+ 
 body,.card,.exp-row,.teacher-card,.teacher-name,.hw1-name,.hw1-meta,.tw-note,#chatLog,#peopleList,#attendanceList{overflow-wrap:anywhere}
 :root:not([data-theme="dark"]) #meetingCard,:root:not([data-theme="dark"]) #upcomingCard,:root:not([data-theme="dark"]) .teacher-card{background:#ffffff;border-color:#ecdef5;color:#2c2145}
 :root:not([data-theme="dark"]) #meetingCard #googleName,:root:not([data-theme="dark"]) .teacher-meta,:root:not([data-theme="dark"]) #upcomingList .up-sub,:root:not([data-theme="dark"]) .light-note,:root:not([data-theme="dark"]) .light-consent{color:#7d739f}
@@ -438,7 +438,7 @@ const AUTOTEST = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location
 let peer=null, localStream=null, myName="", roomCode="", isHost=false;
 let hostConn=null;                 // guest -> host data connection
 const calls=new Map();             // peerId -> MediaConnection
-const dataConns=new Map();         // peerId -> DataConnection (host side + guest mesh)
+const dataConns=new Map();         
 const names=new Map(); let knownPeople=new Set();             // peerId -> display name
 let kicked=false, roomClosed=false, leftRoom=false;
 const hands=new Set(), micStates=new Map();
@@ -454,14 +454,14 @@ function hostId(code){ return "qimma-meet-"+code.toLowerCase()+"-host"; }
 function guestId(){ return "qimma-meet-g-"+Math.random().toString(36).slice(2,12); }
 
 async function getMedia(){
-  // الكاميرا مقفولة افتراضيًا دايمًا: الدخول بالميكروفون بس،
-  // والكاميرا ما بتتطلبش أصلًا غير لما الطالب يدوس «افتح الكاميرا».
+  
+  
   localStream = await navigator.mediaDevices.getUserMedia({
     audio:{echoCancellation:true,noiseSuppression:true},
     video:false
   });
-  // مسار فيديو فاضي (مش كاميرا) عشان لما الطالب يفتح الكاميرا تتبدل
-  // في نفس الاتصال من غير إعادة تفاوض. الكاميرا نفسها ما اتطلبتش.
+  
+  
   const cv=document.createElement("canvas"); cv.width=640; cv.height=480;
   const cx=cv.getContext("2d"); cx.fillStyle="#241243"; cx.fillRect(0,0,640,480);
   cx.fillStyle="#cbb8ff"; cx.font="bold 34px sans-serif"; cx.textAlign="center";
@@ -568,7 +568,7 @@ function closePeer(peerId){
 
 function roster(){ return [...names.entries()].map(([id,name])=>({id,name})); }
 
-// رسائل الغرفة كلها بتعدي على صاحب الغرفة وهو بيوزعها (relay)
+
 function sendAll(msg){
   if(!peer) return;
   msg.from=peer.id; msg.fromName=myName;
@@ -613,7 +613,7 @@ function broadcastRoster(){
 function handleCall(call){
   if(leftRoom||kicked||roomClosed||kickedPeers.has(call.peer)){ try{call.close()}catch(e){} return; }
   if(!names.has(call.peer)){
-    // ما نردش على حد مش في القائمة (لسه ما قالش hello / ما جاش roster)
+    
     if(pendingCalls.size>=MAX_PEOPLE){ try{call.close()}catch(e){} return; }
     pendingCalls.set(call.peer,call);
     setTimeout(()=>{ if(pendingCalls.get(call.peer)===call){ pendingCalls.delete(call.peer); if(!names.has(call.peer)){ try{call.close()}catch(e){} } } },10000);
@@ -640,7 +640,7 @@ function wireDataConn(conn){
   dataConns.set(conn.peer,conn);
   conn.on("data",msg=>{
     if(!msg||typeof msg!=="object") return;
-    /* منع انتحال: الضيف رسايله باسمه هو بس، والضيف ما يقبلش غير من صاحب الغرفة */
+     
     if(isHost){
       if(msg.from!==conn.peer) return;
       msg.fromName=names.get(conn.peer)||String(msg.fromName||"طالب").slice(0,40);
@@ -665,7 +665,7 @@ function wireDataConn(conn){
       names.set(conn.peer,helloName);
       recordJoin(conn.peer,helloName);
       if(recording||recorder){
-        // التسجيل يقف عند اللي بيسجل نفسه (ممكن يكون ضيف)، مش عند صاحب الغرفة بس
+        
         sendAll({type:"rec-stop-all"});
         if(recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد.");
         else setStatus("دخل طالب جديد، فطلبنا وقف التسجيل لحد ما الكل يوافق من جديد.");
@@ -709,7 +709,7 @@ function wireDataConn(conn){
       const nm=names.get(conn.peer); closePeer(conn.peer); broadcastRoster(); broadcastAttendance();
       setStatus("خرج "+nm+" — "+names.size+" في الغرفة");
     } else if(!isHost && roomCode && conn.peer===hostId(roomCode) && !leftRoom && !kicked && !roomClosed){
-      // صاحب الغرفة قفل الصفحة أو الاتصال وقع من ناحيته: الميتنج يتقفل عند الكل
+      
       roomClosed=true; leave(false); setStatus("صاحب الغرفة قفل الميتنج.");
     }
   });
@@ -787,7 +787,7 @@ $("joinBtn").onclick=async()=>{
   enteringRoom=true;
   if(!await prepare()){ enteringRoom=false; return; }
   isHost=false; joinedConfirmed=false;
-  // المايك مقفول لحد ما صاحب الغرفة يأكد الدخول (welcome)
+  
   const at0=localStream&&localStream.getAudioTracks()[0]; if(at0) at0.enabled=false;
   setStatus("بندخل الغرفة…");
   joinTimer=setTimeout(()=>{
@@ -802,8 +802,8 @@ $("joinBtn").onclick=async()=>{
 };
 
 function camTrack(){
-  // أثناء مشاركة الشاشة تراك الفيديو اللي بيتبعت هو الشاشة،
-  // وتراك الكاميرا محفوظ لوحده عشان زرار الكاميرا يفضل مستقل.
+  
+  
   return sharing ? camTrackBeforeShare : localStream?.getVideoTracks()[0];
 }
 function syncButtons(){
@@ -825,15 +825,15 @@ $("micBtn").onclick=()=>{
 };
 $("camBtn").onclick=async()=>{
   if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تفتح الكاميرا."); return; }
-  // الكاميرا ما بتتفتحش غير من الزرار ده وبموافقة الطالب الصريحة،
-  // وزرارها مستقل عن مشاركة الشاشة: فتحها أو قفلها ما يلمسش الشاشة.
+  
+  
   let t=camTrack();
   if(!t||t._isBlank){
     try{
       const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}});
       const cam=s.getVideoTracks()[0];
       if(sharing){
-        // الشاشة بتتبعت دلوقتي؛ الكاميرا تتجهز وتظهر لما المشاركة تقف.
+        
         camTrackBeforeShare=cam;
         setStatus("الكاميرا اتجهزت، وهتظهر أول ما توقف مشاركة الشاشة.");
       } else {
@@ -845,7 +845,7 @@ $("camBtn").onclick=async()=>{
       }
     }catch(e){ setStatus("الكاميرا مش متاحة أو مش مسموح بيها. ("+(e&&e.name)+": "+(e&&e.message)+")"); return; }
   } else if(t.enabled){
-    /* قفل حقيقي: نوقف التراك نفسه مش نخفي الصورة بس */
+     
     t.stop();
     const cv=document.createElement("canvas"); cv.width=640; cv.height=480;
     const cx=cv.getContext("2d"); cx.fillStyle="#241243"; cx.fillRect(0,0,640,480);
@@ -893,7 +893,7 @@ function leave(reload=true){
 }
 $("leaveBtn").onclick=()=>{
   if(isHost && peer){
-    // صاحب الغرفة خرج: الميتنج يتقفل عند كل اللي في الغرفة
+    
     dataConns.forEach(c=>{ try{c.send({type:"room-closed"})}catch(e){} });
     setStatus("بنقفل الميتنج…");
     setTimeout(()=>leave(true),400);
@@ -907,9 +907,9 @@ $("shareBtn").onclick=async()=>{
   else { try{ await navigator.clipboard.writeText(text); setStatus("نص الدعوة اتنسخ."); }catch(e){} }
 };
 
-// ---------- panels ----------
-// كل لوحة بزرارها لوحدها: الشات والسبورة والمشاركين يفتحوا ويقفلوا
-// باستقلال تام، وفتح واحدة ما يقفلش التانية أبدًا.
+// panels
+
+// باستقلال تام، وفتح واحده ما يقفلش التانيه أبدًا.
 const PANELS={chat:["panelChat","chatBtn"],board:["panelBoard","boardBtn"],people:["panelPeople","peopleBtn"],attendance:["panelAttendance","attendanceBtn"],quiz:["panelQuiz","quizBtn"]};
 function syncPanelBtns(){
   let anyOpen=false;
@@ -940,7 +940,7 @@ document.querySelectorAll("[data-close-panel]").forEach(b=>{
 });
 syncPanelBtns();
 
-// ---------- chat ----------
+// chat
 const CHAT_BAD=["كس امك","ابن الشرموطة","شرموطة","متناك","زبر","طيزك","fuck you","bitch"];
 function chatAllowed(txt){
   const n=String(txt||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/ة/g,"ه");
@@ -949,7 +949,7 @@ function chatAllowed(txt){
 let chatHistory=[], pinnedQ="";
 function googleDisplayName(){
   if(AUTOTEST) return myName||"";
-  // لو Firebase Auth جاهز، الاسم منه هو بس (مش من localStorage)
+  
   if(window.__qimmaAuthState&&window.__qimmaAuthState.ready)
     return String(window.__qimmaAuthState.name||"").trim().slice(0,40);
   try{
@@ -984,7 +984,7 @@ $("pinBtn").onclick=()=>{ if(!isHost) return; pinnedQ=$("pinInput").value.trim()
 $("copyLinkBtn").onclick=async()=>{ const link=location.origin+location.pathname+"#join-"+roomCode; try{ await navigator.clipboard.writeText(link); setStatus("لينك الغرفة اتنسخ."); }catch(e){ setStatus("انسخ اللينك يدوي: "+link); } };
 $("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
 
-// ---------- raise hand ----------
+// raise hand
 $("handBtn").onclick=()=>{
   if(!peer) return;
   handUp=!handUp;
@@ -996,7 +996,7 @@ $("handBtn").onclick=()=>{
   sendAll({type:"hand",up:handUp});
 };
 
-// ---------- participants ----------
+// participants
 function refreshPeople(){
   const el=$("peopleList"); if(!el||!peer) return;
   el.innerHTML="";
@@ -1028,7 +1028,7 @@ function applyHostMute(mute){
   setStatus(mute?"صاحب الغرفة كتم الميكروفون بتاعك.":"صاحب الغرفة سمح لك تشغّل الميكروفون، شغّله من زرار المايك لو عاوز.");
 }
 
-// ---------- whiteboard ----------
+// whiteboard
 const board=$("board"), bctx=board.getContext("2d");
 let penColor="#241243", drawing=false, lastPt=null;
 document.querySelectorAll("[data-color]").forEach(b=>{
@@ -1063,7 +1063,7 @@ board.addEventListener("pointermove",e=>{
 });
 board.addEventListener("pointerup",()=>drawing=false);
 
-// ---------- screen share ----------
+// screen share
 $("screenBtn").onclick=async()=>{
   if(sharing){ stopShare(); return; }
   if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تشارك شاشتك."); return; }
@@ -1098,7 +1098,7 @@ function stopShare(){
   setStatus("مشاركة الشاشة وقفت.");
 }
 
-// ---------- recording (consent of everyone + clear banner) ----------
+
 function syncRecBtn(){
   $("recBtn").textContent=recorder?"⏹ وقف التسجيل":(recording?"🔴 بيتسجل":"⏺ تسجيل");
   $("recBtn").classList.toggle("on",!!(recorder||recording)); $("recBtn").classList.toggle("off",!(recorder||recording));
@@ -1108,7 +1108,7 @@ $("recBtn").onclick=()=>{
   if(recorder){ stopRecording("التسجيل وقف."); return; }
   if(!localStream||!peer){ setStatus("ادخل الغرفة الأول عشان تسجل."); return; }
   if(recording){ setStatus("فيه تسجيل شغال من طالب تاني."); return; }
-  if(names.size<=1){ startRecording(); return; } // لوحدك: موافقتك كفاية
+  if(names.size<=1){ startRecording(); return; } // لوحدك: موافقتك كفايه
   recConsents=new Set([peer.id]);
   setStatus("طلبنا موافقة كل اللي في الغرفة على التسجيل…");
   sendAll({type:"rec-request"});
@@ -1163,14 +1163,14 @@ function stopRecording(why){
   if(why) setStatus(why);
 }
 
-// ---------- teachers (prototype: localStorage only) ----------
-// النسخة الحقيقية: Firestore (teachers/lessons/follows) + موافقة محمد من صفحة الدعم
-// + إشعارات FCM من سيرفر. النموذج ده بيوري الشكل والتدفق بس.
+
+
+
 const TKEY="qimmaTeachersProto";
 function loadTeachers(){
   try{ const d=JSON.parse(localStorage.getItem(TKEY));
     if(d&&Array.isArray(d.teachers)){
-      // بيانات قديمة/ناقصة ما تكراشش الصفحة: كمّل المصفوفات الناقصة
+      
       if(!Array.isArray(d.lessons)) d.lessons=[];
       if(!Array.isArray(d.follows)) d.follows=[];
       if(!Array.isArray(d.notified)) d.notified=[];
@@ -1178,7 +1178,7 @@ function loadTeachers(){
       if(!Array.isArray(d.submissions)) d.submissions=[];
       if(!Array.isArray(d.files)) d.files=[];
       if(!Array.isArray(d.questions)) d.questions=[];
-      // تنضيف الحصص الوهمية القديمة اللي اتحفظت على الجهاز
+      // تنضيف الحصص الوهميه القديمه اللي اتحفظت على الجهاز
       const fakeT={t1:"أستاذ أحمد سامي",t2:"أستاذة منى خالد"};
       const before=d.teachers.length+d.lessons.length;
       d.teachers=d.teachers.filter(t=>fakeT[t.id]!==t.name);
@@ -1189,13 +1189,13 @@ function loadTeachers(){
       }
       return d;
     } }catch(e){}
-  // مفيش مدرسين ولا حصص وهمية: الحقيقي بس اللي المدرس المعتمد يضيفه
+  
   return {teachers:[], lessons:[],
     follows:[], notified:[], homework:[], submissions:[], files:[], questions:[]};
 }
 let TDB=loadTeachers();
-/* عدّ متابعين المدرس على السيرفر (تجميعي، بصمة جهاز مموّهة بس)
-   عشان صفحة الإدارة تعرف المدرسين الأكثر متابعة. */
+ 
+
 async function reportFollow(t,on){
   try{
     let dev=null; try{ dev=localStorage.getItem("qimmaExpDeviceId"); }catch(e){}
@@ -1339,7 +1339,7 @@ $("lessonAdd").onclick=async()=>{
 window.addEventListener("qimma-real-teachers",()=>{
   const real=window.__qimmaRealTeachers||[];
   const realLessons=window.__qimmaRealLessons||[];
-  // المعتمد الحقيقي من Firestore هو مصدر الكروت؛ المحلي للمتابعة بس
+  
   TDB.teachers=real.map(x=>({id:x.id,name:x.name||"مدرس",subject:x.subject||"",status:"approved",real:true}));
   TDB.lessons=realLessons.map(x=>({id:x.id,teacherId:x.teacherId,title:x.title||"حصة",
     when:new Date(x.startsAt).toISOString(),real:true}));
@@ -1347,8 +1347,8 @@ window.addEventListener("qimma-real-teachers",()=>{
   saveTeachers(); renderTeachers(); checkLessonReminders();
   if(typeof renderUpcoming==="function") renderUpcoming();
 });
-// التنبيهات بزرارها لوحدها: الطالب يشغلها ويقفلها من هنا أو من
-// الصفحة الرئيسية، والاختيار محفوظ على الجهاز ومش مربوط بأي ميزة تانية.
+
+
 const NOTIF_OFF_KEY="qimmaExpNotifOff";
 function notifOff(){ try{ return localStorage.getItem(NOTIF_OFF_KEY)==="1"; }catch(e){ return false; } }
 function notifPerm(){
@@ -1380,7 +1380,7 @@ function syncNotifBtn(){
   }
 }
 $("notifBtn").onclick=async()=>{
-  /* أول دوسة على أندرويد تشترك في FCM وتطلب الإذن، مش تقفل. */
+   
   if(!notifOff()&&localStorage.getItem("qimmaExpFcmAll")!=="1"&&fcmBridge()){
     try{ localStorage.setItem("qimmaExpFcmAll","1"); }catch(e){}
     fcmTopic("qimma_all_exp",true);
@@ -1391,7 +1391,7 @@ $("notifBtn").onclick=async()=>{
   if(notifOff()){
     try{ localStorage.removeItem(NOTIF_OFF_KEY); localStorage.setItem("qimmaExpFcmAll","1"); }catch(e){}
     syncNotifBtn();
-    // إشعارات قمة العامة + إذن إشعارات أندرويد (من غير جسر: ولا حاجة)
+    
     fcmTopic("qimma_all_exp",true);
     try{ const b=fcmBridge(); if(b&&typeof b.requestNotificationPermission==="function") b.requestNotificationPermission(); }catch(e){}
     if(notifPerm()==="default"){ try{ await Notification.requestPermission(); }catch(e){} syncNotifBtn(); }
@@ -1460,7 +1460,7 @@ function showExpPage(){
   const p=valid.indexOf(page)>=0?page:"";
   const lobby=$("lobby"), tc=$("teachersCard");
   if(!lobby||!tc) return;
-  // عناصر الميتنج: كل اللي في اللوبي ما عدا زرار وكارت المدرسين
+  
   Array.prototype.forEach.call(lobby.children,function(el){
     if(el.id==="teachersToggle"||el.id==="teachersCard") return;
     if(el.id==="quizRealCard"){ el.style.display=(p==="quiz")?"":"none"; if(p==="quiz") el.classList.remove("hidden"); return; }
@@ -1519,10 +1519,10 @@ showExpPage(); renderUpcoming();
 window.addEventListener("hashchange",showExpPage);
 
 
-// ---------- FCM topics (Android bridge; no-op on Windows/browser) ----------
-// الاشتراك في موضوع المدرس عند المتابعة، وqimma_all_exp من زرار
-// الإشعارات. لو الجسر مش موجود (ويندوز/متصفح) ما بيحصلش أي حاجة
-// وباقي الصفحة شغالة عادي. النتيجة الحقيقية بترجع من أندرويد في
+
+
+
+
 // window.__qimmaTopicResult فمش بندّعي نجاح قبل ما توصل.
 function fcmBridge(){
   try{ if(window.AndroidMeeting&&typeof AndroidMeeting.subscribeTopic==="function") return AndroidMeeting; }catch(e){}
@@ -1542,8 +1542,8 @@ window.__qimmaTopicResult=function(topic,ok,subscribed){
     : "ما قدرناش "+(subscribed?"نفعّل":"نقفل")+" "+label+" دلوقتي، جرّب تاني.");
 };
 
-// ---------- attendance (automatic join/leave log) ----------
-let attendance=[]; // {id,name,joinedAt,leftAt}
+
+let attendance=[]; 
 const ATT_KEY="qimmaExpAttendance";
 function fmtClock(ts){ return new Date(ts).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}); }
 function saveAttendance(){
@@ -1595,11 +1595,11 @@ $("attendanceCopy").onclick=async()=>{
   catch(e){ setStatus("المتصفح منع النسخ، خد القائمة من الشاشة."); }
 };
 
-// ---------- quick quiz in class (host asks, students answer) ----------
-// السؤال بيتبعت من غير الإجابة الصح؛ الإجابات بترجع لصاحب الغرفة
-// بس (مش بتتوزع على باقي الطلبة)، وهو بيبعت النتيجة المجمعة.
-let currentQuiz=null; // host: {id,q,opts,correct,answers:Map,closed}
-let myQuiz=null;      // student: {id,q,opts,answered}
+
+
+
+let currentQuiz=null; 
+let myQuiz=null;      
 function syncQuizHostBox(){
   const box=$("quizHostBox"); if(!box) return;
   box.classList.toggle("hidden",!isHost);
@@ -1641,7 +1641,7 @@ function quizResultsData(){
 }
 function collectQuizAnswer(msg){
   if(!currentQuiz||currentQuiz.closed||msg.quizId!==currentQuiz.id) return;
-  if(currentQuiz.answers.has(msg.from)) return; // إجابة واحدة لكل طالب
+  if(currentQuiz.answers.has(msg.from)) return; // إجابه واحده لكل طالب
   if(!Number.isInteger(msg.pick)||msg.pick<0||msg.pick>=currentQuiz.opts.length) return;
   currentQuiz.answers.set(msg.from,msg.pick);
   const results=quizResultsData();
@@ -1689,10 +1689,10 @@ function renderQuizResults(results,closed){
   }
 }
 
-// ---------- teachers: homework / files / ask a teacher (local model) ----------
-// نموذج محلي على الجهاز: الواجب والتسليم بالصورة وملفات المدرس
-// وأسئلة الطلبة وردود المدرس كلها في localStorage هنا بس.
-// الحقيقي بين الأجهزة: Firestore + Firebase Storage (README).
+
+
+
+
 function teacherName(id){ const t=TDB.teachers.find(x=>x.id===id); return t?t.name:"مدرس"; }
 function fillTeacherSelect(id){
   const sel=$(id); if(!sel) return;
@@ -1886,21 +1886,21 @@ window.__qimmaExpMeeting={get attendance(){return attendance;},
   get quiz(){return currentQuiz;},recordJoin,recordLeave,renderAttendance,
   fcmTopic,teacherTopic};
 
-// ---- automated test hook (headless browsers with fake camera/mic) ----
+
 if(AUTOTEST){
   myName = AUTOTEST==="host" ? "HostTest" : "GuestTest";
   $("consent").checked = true;
   if(AUTOTEST==="host"){
-    // fixed code for the test
+    
     const orig=randCode;
     window.__testCode = params.get("code")||"TEST42";
     $("createBtn").click();
-    // override generated code display is not needed; host id uses roomCode var
+    
   } else {
     $("joinCode").value = params.get("code")||"TEST42";
     setTimeout(()=>$("joinBtn").click(),8000);
   }
-  // الاختبار الآلي بيدوس «افتح الكاميرا» بنفسه بعد الدخول، زي الطالب بالظبط
+  
   setTimeout(()=>{ const t=localStream?.getVideoTracks()[0]; if(t&&t._isBlank) $("camBtn").click(); },6000);
   if(AUTOTEST==="host"){
     setTimeout(()=>{ $("chatInput").value="رسالة قبل دخول الضيف"; sendChat(); $("pinInput").value="سؤال مثبت للاختبار"; $("pinBtn").click(); },4000);
@@ -1921,12 +1921,12 @@ if(AUTOTEST){
 </script>
 <!-- QIMMA-ASK-TEACHER-REAL:START -->
 <script>
-/* اسأل مدرس — حقيقي عبر Firestore (تجريبي):
-   الطالب (داخل بجوجل) يكتب سؤال أو يرفع صورة، يوصل للمدرس
-   المعتمد باسمه من حساب جوجل، والمدرس يشوفه من حسابه ويرد،
-   والرد يظهر عند الطالب على طول. الصورة بتتضغط على الجهاز
-   وتتحفظ جوه مستند السؤال نفسه (من غير Storage مدفوع).
-   محتاج قواعد expTeacherQuestions منشورة في Firebase. */
+ 
+
+
+
+
+
 (function(){
 "use strict";
 var FB_CONFIG={"apiKey": "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM", "authDomain": "study-thanaweya.firebaseapp.com", "projectId": "study-thanaweya", "storageBucket": "study-thanaweya.firebasestorage.app", "messagingSenderId": "1073653365207", "appId": "1:1073653365207:web:427db3b5a46d7127c6b392"};
@@ -2172,7 +2172,7 @@ function init(){
     }).catch(function(e){status(errText(e))})
       .then(function(){send.disabled=false});
   };
-  /* تسجيل المدرس بقى حقيقي: طلب في Firestore ومحمد يوافق من الإدارة */
+   
   var reg=$("tRegister");
   if(reg) reg.onclick=function(){
     var subject=($("tSubject").value||"").trim();
@@ -2210,7 +2210,7 @@ function init(){
   window.__qimmaAskReal={refresh:watch,user:function(){return user}};
   if(typeof renderAsk==="function"){ renderAsk=function(){} }
 }
-/* قبل ما الخدمة تحمل: امنع النموذج المحلي القديم من استقبال سؤال/تسجيل وهمي */
+ 
   var earlySend=$("askSend"); if(earlySend) earlySend.onclick=function(){status("استنى ثانية، الخدمة بتحمل…")};
   var earlyReg=$("tRegister"); if(earlyReg) earlyReg.onclick=function(){var st=$("tStatus"); if(st)st.textContent="استنى ثانية، الخدمة بتحمل…"};
   if(typeof renderAsk==="function"){ renderAsk=function(){} }
@@ -2221,14 +2221,14 @@ function init(){
 
 <!-- QIMMA-EXP-TESTER-GATE:START -->
 <script>
-/* ===== حماية النسخة التجريبية: أكواد مختبرين (تجريبي بس) =====
-   الميزات التجريبية مقفولة لحد ما مختبر يدخل كوده مرة واحدة على
-   الجهاز. في الكود بصمات SHA-256 بس، مش الأكواد نفسها. الإلغاء:
-   لو قواعد Firestore منشورة، التطبيق بيبص على expTesters/{hash}
-   ولو active=false يقفل حتى لو الكود مدمج. لو القواعد مش منشورة
-   أو مفيش نت، البوابة بتفضل مقفولة (fail-closed): بصمة محفوظة
-   على الجهاز لوحدها ما تفتحش. ده قفل استخدام عادي، مش حماية
-   ضد حد بيعدّل الكود نفسه. */
+ 
+
+
+
+
+
+
+
 (function(){
   "use strict";
   var BUILTIN = [];
@@ -2261,7 +2261,7 @@ function init(){
         return ("0"+b.toString(16)).slice(-2); }).join("");
     });
   }
-  /* بيرجع: {state:"active"|"stopped"|"missing"|"unknown"} */
+   
   function remoteState(hash){
     var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 5000) : null;
@@ -2292,8 +2292,8 @@ function init(){
     return id;
   }
   function myDeviceHash(){ return sha256Hex("qimma-device:" + deviceId()); }
-  /* أول جهاز يدخل بالكود يرتبط بيه في Firestore؛ أي جهاز تاني يترفض.
-     فك الربط من صفحة الإدارة بس. */
+   
+
   function claimDevice(hash){
     return myDeviceHash().then(function(dh){
       var url = FS_BASE + hash + "?updateMask.fieldPaths=deviceHash" +
@@ -2319,8 +2319,8 @@ function init(){
       var el = $(id); if(el) el.style.display = unlocked ? "" : "none";
     });
     if(origTeValid){
-      /* الأسئلة الموثقة التفاعلية ميزة تجريبية: وهي مقفولة ترجع
-         لعرض ورقة الامتحان بس زي المنشورة، من غير أسئلة تفاعلية. */
+       
+
       window.teValid = unlocked ? origTeValid : function(){ return false; };
     }
     if(origDataSaverOn){
@@ -2438,8 +2438,8 @@ function init(){
   buildUI();
   var s = stored();
   if(s && REMOVED.indexOf(s.hash)!==-1){ clearStored(); s=null; }
-  /* مقفول لحد ما السيرفر يؤكد: بصمة مزروعة في الجهاز أو مفيش نت
-     (unknown) ما تفتحش التجريبي. */
+   
+
   setUnlocked(false);
   if(s){
     var m0 = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
@@ -2454,14 +2454,14 @@ function init(){
       } else if(rs.state === "stopped" || rs.state === "missing"){
         lockDevice("الكود موقوف.");
       } else {
-        /* unknown: يفضل مقفول، والبصمة تفضل عشان إعادة المحاولة */
+        /* unknown: يفضل مقفول، والبصمه تفضل عشان إعاده المحاوله */
         var m = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
         if(m) m.textContent = "مش قادرين نأكد الكود دلوقتي. اتصل بالنت وافتح تاني، أو اكتب الكود.";
       }
     });
   }
 
-  /* للاختبار الآلي بس (من غير أي كود حقيقي) */
+   
   window.__qimmaTesterGate = {
     isUnlocked: function(){ return unlocked; },
     tryCode: tryCode,
@@ -2511,13 +2511,13 @@ function init(){
 .tw-grade{color:#2ee6a8;font-weight:900}
 </style>
 <script>
-/* واجب + ملفات + كويز أسبوعي — حقيقي عبر Firestore (تجريبي):
-   المدرس المعتمد بس يضيف واجب (كتابة/صورة/ملف/أسئلة تفاعلية)
-   وملفات وكويز أسبوعي. الإجابات الصح في مستند منفصل المدرس بس
-   يقراه. التسليم يرجع للمدرس يصححه بنفسه، أو يطلب تصحيح AI
-   بيتحفظ مسودة عند المدرس بس، ولازم يراجعه ويعتمده قبل ما
-   الدرجة توصل للطالب. الملفات الصغيرة جوه Firestore من غير
-   Storage مدفوع؛ الكبيرة برابط. محتاج قواعد منشورة. */
+ 
+
+
+
+
+
+
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
@@ -2544,7 +2544,7 @@ function fmtAt(ms){try{return new Date(ms).toLocaleString("ar-EG",{weekday:"long
 function isTeacher(){return !!(myTeacher&&myTeacher.status==="approved")}
 function subFor(kind,itemId){return mySubs.filter(function(s){return s.kind===kind&&s.itemId===itemId})[0]||null}
 
-/* ---------- بناء الواجهة ---------- */
+/* بناء الواجهه */
 function questionsBuilder(prefix){
   var box=el("div");box.id=prefix+"Qs";
   var add=el("button","secondary","ضيف سؤال");add.type="button";
@@ -2622,7 +2622,7 @@ function buildHomeworkUI(){
   ask.onclick=function(){location.hash="ask"};
   card.appendChild(ask);
   var st=el("div","tw-status");st.id="hwRealStatus";card.appendChild(st);
-  /* إضافة واجب — للمدرس المعتمد */
+  /* إضافه واجب — للمدرس المعتمد */
   var addBox=el("div");addBox.id="hwAddBox";addBox.style.marginTop="22px";
   addBox.appendChild(el("b",null,"المدرس: ضيف واجب"));
   var title=el("input");title.type="text";title.maxLength=100;title.placeholder="عنوان الواجب";title.id="hwRealTitle";addBox.appendChild(title);
@@ -2701,7 +2701,7 @@ window.addEventListener("hashchange",function(){
   else{var c=$("quizRealCard");if(c)c.classList.add("hidden");}
 });
 
-/* ---------- نشر المدرس ---------- */
+/* نشر المدرس */
 function needTeacher(statusId){
   if(!user){setStatus(statusId,"ادخل بجوجل.");return false}
   if(!isTeacher()){setStatus(statusId,"الإضافة للمدرس المعتمد بس. سجل كمدرس ومحمد يوافق عليك الأول.");return false}
@@ -2787,7 +2787,7 @@ function publishFile(){
   else save("","");
 }
 
-/* ---------- عرض الطالب والتسليم ---------- */
+/* عرض الطالب والتسليم */
 function itemRow(item,kind,idx){
   var sub=subFor(kind,item.id);
   var row=el("div","hw1-row");
@@ -2971,7 +2971,7 @@ function syncAddBoxes(){
     var b=$(id);if(b)b.style.display=isTeacher()?"":"none";});
 }
 
-/* ---------- تصحيح المدرس ---------- */
+/* تصحيح المدرس */
 function renderTeacherInbox(boxId,kind){
   var box=$(boxId);if(!box)return;
   box.innerHTML="";
@@ -3061,7 +3061,7 @@ function aiGrade(s,btn){
   .catch(function(){fail("خدمة الذكاء مش متاحة دلوقتي، صحّح بنفسك أو جرّب بعد شوية.")});
 }
 
-/* ---------- ربط Firestore ---------- */
+/* ربط Firestore */
 function renderAll(){preserveInputs();renderHomeworkReal();renderQuizReal();renderFilesReal();restoreInputs()}
 function clearSubs(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
 function watch(){

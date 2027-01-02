@@ -13,9 +13,9 @@ self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
-  // Network first with a short timeout: slow network falls back to the
-  // cached copy instead of hanging the open; only successful (200)
-  // full responses are cached, keyed without the query string so the
+  
+  
+  
   // cache cannot grow without bound.
   const cacheKey=new Request(u.origin+u.pathname);
   const network=fetch(e.request).then(r=>{

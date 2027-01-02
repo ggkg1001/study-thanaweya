@@ -81,20 +81,20 @@ const lastLoad={users:0,reports:0,moderation:0,expTeachers:0,expAssistants:0,exp
 const tabCollection={problems:'users',reports:'reports',restricted:'moderation',teachers:'expTeachers',assistants:'expAssistants',broadcast:'expBroadcasts',testers:'expTesters'};
 const loaded={users:false,reports:false,moderation:false,expTeachers:false,expAssistants:false,expBroadcasts:false,expTesters:false,expDeviceAlerts:false,expLoginLog:false};
 const drafts={},sending=new Set();
-let bcTitle='',bcBody='',bcSending=false; /* مسودة الإشعار العام (تجريبي) */
+let bcTitle='',bcBody='',bcSending=false;  
 let teachers=[],assistants=[],broadcasts=[],testers=[],role='owner',myPerms=null,myName='';
 let lbMembers={},lbBans=[],lbBindings={},lbLoaded=false,lbPeriod='month',lbSort='score',lbSock=null,lbConnected=false,lbBroker=0,lbLocalBans={};
 let tplTitle='',tplText='',asstName='',asstCode='',testerName='',testerCode='',lastTesterCode='',lastAsstCode='',savedCodes={},shownCodes={},deviceAlerts=[],loginLog=[],asstSort='new',testerSort='new';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Date(t).toLocaleString('ar-EG'):'';
-/* مفتاح «تجريبي» لكل قسم: لما القسم ينزل على الأساسي خلّي قيمته
-   false (أو امسح السطر) فعلامة «تجريبي» تختفي لوحدها من كل مكان. */
+ 
+
 const EXP={usageHours:true,topSubject:true,peakTimes:true,teachers:true,broadcast:true,testers:true,assistants:false};
 const expBadge=k=>EXP[k]?'<span class="badge exp-badge">تجريبي</span>':'';
 function show(id){['login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('notifyBtn').classList.toggle('hidden',id!=='app')}
 function clearAlert(source){if(source&&alertSource!==source)return;alertSource='';$('alert').style.display='none';$('alert').textContent=''}
 function showAlert(text,source){alertSource=source||'action';const a=$('alert');a.textContent=text;a.style.display='block'}
-/* أي خطأ بيبان هنا على طول، ومبيتمسحش اللي اتحمّل قبل كده. */
+ 
 function fail(e,context){
  console.error(e);const c=(e&&e.code)||'';
  const isLogin=(context||'').includes('الدخول');
@@ -118,8 +118,8 @@ function fail(e,context){
 }
 async function sha256Hex(text){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-/* إعادة المحاولة للقراءة بس. الكتابة (رد/تحذير/حظر) مبتتعادش لوحدها
-   عشان متتبعتش مرتين لو الرد ضاع في النت. */
+ 
+
 async function req(url,opts={},tries=4){
  const method=(opts.method||'GET').toUpperCase();
  const retryable=opts.retryable===true||method==='GET';
@@ -154,8 +154,8 @@ async function fs(path,opts={}){
  const s=await token();
  return req(FS+path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.idToken,...(opts.headers||{})}});
 }
-/* قراءة المجموعة كلها صفحة صفحة لحد ما nextPageToken يخلص.
-   مفيش حد صامت: يا كل الصفحات يا خطأ باين. */
+ 
+
 async function listAll(collection,mask){
  const docs=[];const seenTokens=new Set();let pageToken='';
  for(;;){
@@ -191,7 +191,7 @@ function enc(v){
  const f={};for(const k in v)f[k]=enc(v[k]);return {mapValue:{fields:f}};
 }
 const can=k=>role==='owner'||!!(myPerms&&myPerms[k]);
-/* قفل تلقائي بعد 15 دقيقة من غير استخدام */
+/* قفل تلقائي بعد 15 دقيقه من غير استخدام */
 let lastActivity=Date.now(),idleTimer=null;
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastActivity=Date.now()},{passive:true}));
 function startIdleLock(){
@@ -231,8 +231,8 @@ async function enter(){
  if(!code){$('status').textContent='اكتب الكود.';return}
  entering=true;$('enter').disabled=true;$('status').textContent='جاري الدخول…';clearAlert();
  try{
-  /* كود المساعد الأول: حسابه معمول مسبقًا من محمد، فتسجيل دخول بس
-     من غير إنشاء. لو نجح يبقى مساعد، ولو فشل نجرّب كود المالك. */
+   
+
   const asst=await tryAssistantEnter(code);
   if(asst){$('code').value='';await openApp();return}
   const codeHash=await sha256Hex(code);
@@ -260,7 +260,7 @@ async function enter(){
 async function openApp(){
  const s=session();if(!s)throw {code:'no-session'};
  if(s.role==='assistant'){
-  /* الصلاحيات وحالة الإيقاف بتتقرا من السيرفر كل فتح، مش من الجهاز */
+   
   const d=await fs('/expAssistants/'+encodeURIComponent(s.uid));
   const f=Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]));
   if(f.active!==true)throw {code:'assistant-stopped'};
@@ -277,11 +277,11 @@ async function openApp(){
  await listen('all');lastAuto=Date.now();if(tab==='stats')loadStats();
  if(poll)clearInterval(poll);poll=setInterval(autoRefresh,30000);
 }
-/* تحديث تلقائي خفيف حماية لحصّة Firebase: كل دقيقتين للتبويب
-   المفتوح بس، وبيقف تمامًا والصفحة مخفية. التحديث اليدوي بيجيب الكل. */
+ 
+
 function autoRefresh(){
  if(!session()||$('app').classList.contains('hidden'))return;
- if(document.hidden&&!notifyEnabled)return; /* التنبيه شغال: نفحص المشاكل حتى والصفحة في الخلفية */
+ if(document.hidden&&!notifyEnabled)return; /* التنبيه شغال: نفحص المشاكل حتى والصفحه في الخلفيه */
  if(tab==='stats'){if(!document.hidden&&Date.now()-lastAuto>=60000){lastAuto=Date.now();loadStats()}return}
  if(Date.now()-lastAuto<120000)return;
  lastAuto=Date.now();listen(document.hidden?'users':tabCollection[tab]);
@@ -307,9 +307,9 @@ async function listen(scope){
   ['moderation','المقيدين',docs=>{
     mods=docs.map(doc=>({uid:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
   }],
-  /* أقسام الإدارة مربوطة بنفس مجموعات البرنامج التجريبي:
-     expTeachers (موافقة المدرسين) وexpAssistants (المساعدين)
-     وexpBroadcasts (الإشعار العام) — للمالك بس. */
+   
+
+
   ['expTeachers','المدرسين',docs=>{
     teachers=docs.map(doc=>({id:doc.name.split('/').pop(),...Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,dec(v)]))}));
     teachers.sort((a,b)=>((a.status==='pending'?0:1)-(b.status==='pending'?0:1))||((b.createdAt||0)-(a.createdAt||0)));
@@ -353,9 +353,9 @@ async function listen(scope){
  render();renderDeviceAlerts();
  $('counts').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');
  if(errors.length){
-  /* «القواعد مش منشورة» بس لو كل الأقسام التجريبية اترفضت.
-     لو قسم واحد بس اترفض والباقي شغال، القواعد منشورة
-     والمشكلة في القسم ده نفسه، فنسميه بالاسم. */
+   
+
+
   const expJobs=jobs.filter(j=>j[0].startsWith('exp'));
   const expDenied=role==='owner'&&expJobs.length>1&&
     expJobs.every(j=>errors.some(e=>e.collection===j[0]&&e.code==='PERMISSION_DENIED'));
@@ -384,7 +384,7 @@ window.actMod=async(uid,name,act)=>{
    if(act==='ban'&&!confirm('تحظر '+name+' من الشات خالص؟'))return;
    if(act==='ban')await setMod(uid,name,'banned',0,'manual');
    else await setMod(uid,name,'restricted',Date.now()+mins*60000,'manual');
-   /* التقييد اتطبق خلاص؛ لو الإشعار فشل نقول كده بالظبط من غير ما نوهم إنه ما اتطبقش */
+    
    try{
     await warnUser(uid,act==='ban'?'اتحظرت من الشات.':'اتقيدت من الشات لحد '+new Date(Date.now()+mins*60000).toLocaleString('ar-EG')+'.');
     $('status').textContent=act==='ban'?'اتحظر.':'اتقيد.';
@@ -415,12 +415,12 @@ function captureDrafts(){
 }
 
 
-/* ===== بحث: تطبيع عربي بسيط (ة/ه، ي/ى، همزات، تشكيل) ===== */
+ 
 const norm=s=>String(s??'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
  .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 const matchesQ=(q,...parts)=>!q||norm(parts.join(' ')).includes(norm(q));
 
-/* ===== ردود جاهزة (محفوظة على الجهاز ده بس) ===== */
+ 
 const TPL_KEY='qimmaSupportTemplates';
 const TPL_DEFAULTS=[
  {title:'ترحيب وطلب تفاصيل',text:'أهلًا {الاسم}، وصلتنا مشكلتك. ممكن تبعت تفاصيل أكتر أو صورة للشاشة اللي ظهرت فيها المشكلة عشان نقدر نساعدك بسرعة؟'},
@@ -468,11 +468,11 @@ function renderTemplatesManager(){
   +'<button class="alt" onclick="addTemplate()">ضيف رد جاهز</button></div>';
 }
 
-/* ===== تنبيه مشكلة جديدة: إشعار متصفح + صوت + عنوان بيومض =====
-   بيشتغل بس بعد ما محمد يدوس الزرار ويوافق على إذن الإشعارات.
-   أول تحميل بيبقى خط أساس (مفيش تنبيه على القديم)، وأي تذكرة
-   جديدة بعد كده بتنبّه. الفحص مع التحديث التلقائي كل دقيقتين
-   أو التحديث اليدوي، وحتى والصفحة في الخلفية لو التنبيه شغال. */
+ 
+
+
+
+
 let notifyEnabled=false,knownTickets=null,audioCtx=null,titleTimer=null;
 const ORIG_TITLE=document.title;
 function notifyUI(){
@@ -529,7 +529,7 @@ async function toggleNotify(){
  }
  notifyEnabled=true;
  try{localStorage.setItem('qimmaSupportNotify','1')}catch(_){}
- beep(); /* تجربة صوت وتفعيل الصوت بدوسة المستخدم */
+ beep(); /* تجربه صوت وتفعيل الصوت بدوسه المستخدم */
  notifyUI();
 }
 $('notifyBtn').onclick=toggleNotify;
@@ -539,8 +539,8 @@ try{
 }catch(_){}
 notifyUI();
 
-/* أكواد المختبرين والمساعدين محفوظة في expCodes للمالك بس،
-   عشان يقدر يشوفها وينسخها لو نسيها. */
+ 
+
 async function saveCode(id,code){try{await patchDoc('/expCodes/'+encodeURIComponent(id),{code,updatedAt:Date.now()});savedCodes[id]=code}catch(_){}}
 window.toggleCode=id=>{shownCodes[id]=!shownCodes[id];render()};
 window.copyCode=async id=>{const c=savedCodes[id];if(!c)return;
@@ -559,17 +559,17 @@ function newCodeBox(code,id){
   +'<div class="acts"><button class="alt" onclick="copyCode(\''+id+'\')">نسخ</button></div></div>';
 }
 
-/* ===== المساعدين: كل مساعد بكوده وصلاحياته، ويتوقف لوحده =====
-   الصراحة: إخفاء التبويبات في الصفحة شكلي بس. الحماية الحقيقية
-   من قواعد Firestore المقترحة (exp-support-rules-addition.txt):
-   حساب Firebase لكل مساعد + مستند expAssistants/{uid} فيه
-   active والصلاحيات، والقواعد بتشيك عليهم في كل عملية، فالإيقاف
-   بيبقى فعلي من السيرفر. لحد ما القواعد تتنشر، المساعد يقدر
-   يدخل بالكود لكن قراءة المشاكل هتترفض (PERMISSION_DENIED)
-   لأن قواعد v65 الحالية للمالك بس.
-   إنشاء الحساب بيحصل من هنا وقت إضافة المساعد (بنفس اشتقاق
-   الكود)، فالحساب موجود قبل ما المساعد يدخل أول مرة ومحدش
-   يقدر يسبقه وينشئه بكلمة سر تانية. */
+ 
+
+
+
+
+
+
+
+
+
+
 const PERM_LABELS={problems:'المشاكل',reports:'البلاغات',moderation:'التقييد',stats:'الإحصائيات',broadcast:'الإشعار العام',teachers:'المدرسين',assistants:'المساعدين',testers:'المختبرين',deviceAlerts:'تنبيهات الجهاز',loginLog:'سجل الدخول',backup:'النسخة الاحتياطية',statsExport:'تصدير الإحصائيات',changeCodes:'تغيير الأكواد',appStatus:'حالة البرنامج',updatesInfo:'آخر تحديث',problemsCount:'عدد المشاكل',subjectStats:'أكتر مادة',peakTimes:'أوقات الذروة',teacherFollows:'المدرسين الأكثر متابعة',leaderboardReview:'مراجعة الصدارة'};
 const PERM_KEYS=Object.keys(PERM_LABELS);
 const emptyPerms=()=>Object.fromEntries(PERM_KEYS.map(k=>[k,false]));
@@ -607,7 +607,7 @@ async function tryAssistantEnter(code){
  }
  saveSession(d);
  try{const sv=session();sv.role='assistant';localStorage.setItem('qimmaSupportSession',JSON.stringify(sv))}catch(_){}
- /* openApp هيشيك active والصلاحيات من expAssistants، ولو موقوف هيرفض */
+  
  return true;
 }
 function applyRoleUI(){
@@ -638,8 +638,8 @@ window.createAssistant=async btn=>{
  if(btn){btn.disabled=true;btn.textContent='بيتعمل…'}
  try{
   clearAlert();
-  /* فحص سريع: قراءة المساعدين للمالك بس. لو اترفضت يبقى القواعد
-     الجديدة مش منشورة، ونقول كده بدل خطأ عام. */
+   
+
   try{await listAll('expAssistants')}
   catch(e){if(e&&(e.code==='PERMISSION_DENIED'||e.code==='permission-denied'))throw {code:'rules-not-published'};throw e}
   const {codeHash,email,password}=await assistantCreds(code);
@@ -649,7 +649,7 @@ window.createAssistant=async btn=>{
   try{d=await req(authUrl('signUp'),{method:'POST',headers:{'Content-Type':'application/json'},body})}
   catch(e){
    if(e.code!=='EMAIL_EXISTS')throw e;
-   /* الكود ده اتعمل بيه حساب قبل كده: لو له مستند مساعد يبقى مكرر */
+    
    d=await req(authUrl('signInWithPassword'),{method:'POST',headers:{'Content-Type':'application/json'},body});
    if(assistants.some(a=>a.uid===d.localId))throw {code:'assistant-duplicate'};
   }
@@ -703,7 +703,7 @@ window.deleteAssistant=async(uid,name)=>{
   await listen('expAssistants');
  }catch(e){fail(e,'مسح المساعد ما كملش')}
 };
-/* تغيير كود مساعد/مختبر + نسخة احتياطية (صلاحيات منفصلة) */
+ 
 function genCode(prefix){
  const alpha='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const buf=new Uint8Array(20);crypto.getRandomValues(buf);
  const raw=[...buf].map(b=>alpha[b%alpha.length]).join('');
@@ -836,11 +836,11 @@ function renderAssistants(q){
  }).join('');
 }
 
-/* ===== موافقة المدرسين: نفس مجموعة expTeachers بتاعة البرنامج =====
-   المدرس بيسجل من البرنامج التجريبي بحالة pending، والموافقة أو
-   الرفض من هنا بتغيّر status في نفس المستند، فالبرنامج يشوفها
-   على طول. الحماية الحقيقية (إن محدش يوافق على نفسه) من القواعد
-   المقترحة بعد نشرها. */
+ 
+
+
+
+
 window.setTeacherStatus=async(id,status,name)=>{
  if(status==='rejected'&&!confirm('ترفض المدرس «'+name+'»؟'))return;
  if(status==='suspended'&&!confirm('توقف المدرس «'+name+'»؟'))return;
@@ -873,11 +873,11 @@ function renderTeachers(q){
  }).join('');
 }
 
-/* إحصائيات تجميعية: أجهزة نشطة في اليوم من بصمات مموّهة، من غير أي
-   بيانات شخصية. القراءة لصاحب الدعم بس حسب القواعد. */
+ 
+
 function dayKey(d){return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-/* عدّ باستعلام تجميعي (aggregation count) من غير قراءة كل مستند:
-   بيتحسب على السيرفر وبيستهلك قراءات أقل بكتير من listAll. */
+ 
+
 async function countDocs(parentPath,collectionId){
  const d=await fs(parentPath+':runAggregationQuery',{method:'POST',retryable:true,
   body:JSON.stringify({structuredAggregationQuery:{
@@ -1075,10 +1075,10 @@ function renderStats(){
   +'</div></div>';
  return out||'<div class="card">دوس تحديث.</div>';
 }
-/* إشعار عام (تجريبي، النسخة دي غير منشورة): بيكتب مستند في
-   expBroadcasts بنفس تسجيل دخول المالك الحالي، ومرسِل FCM
-   بيبعته لموضوع qimma_all_exp في أقرب تشغيل (كل 5 دقائق)
-   وبعدين يعلّمه sentAt. الصفحة نفسها ما بتبعتش إشعارات. */
+ 
+
+
+
 function renderBroadcast(){
  return '<div class="card"><b>إشعار عام</b>'+expBadge('broadcast')
   
@@ -1105,7 +1105,7 @@ window.sendBroadcast=async btn=>{
   $('status').textContent='الإشعار اتسجل وهيتبعت خلال 5 دقائق.';
   await listen('expBroadcasts');
  }catch(e){
-  /* النص اللي كتبته لسه في المسودة ومضاعش */
+  /* النص اللي كتبته لسه في المسوده ومضاعش */
   fail(e,'تسجيل الإشعار العام ما كملش');
   render();
  }finally{bcSending=false}
@@ -1121,11 +1121,11 @@ document.addEventListener('input',e=>{
   if(e.target.id==='tester-code')testerCode=e.target.value;
 });
 
-/* ===== مختبرين النسخة التجريبية (expTesters) =====
-   كل مختبر بكوده لوحده. المستند برقم بصمة الكود SHA-256 وفيه
-   name و hash و active. الكود نفسه ما بيتحفظش هنا ولا في البرنامج.
-   الأكواد القديمة الملغية ممنوعة نهائيًا: لا تظهر ولا تتضاف تاني،
-   وأي مستند قديم ليها يتمسح من Firebase أول ما الصفحة تفتح. */
+ 
+
+
+
+
 const BUILTIN_TESTERS=[];
 const REMOVED_TESTERS=["65e1e35e9bc9be9696eabf4c9b05e2659e007a6f8ed6dbc10a238005b35c2ca9","173692eac90fbfb0f0b3476569097aeca2255cc2e08eb16988425a8884d97a06"];
 function testerRows(){
@@ -1238,10 +1238,10 @@ function testerCard(t){
 }
 
 
-/* ===== مراجعة الصدارة: نقط وساعات لايف + شيل الغشاش =====
-   البيانات من قناة حضور الورك سبيس العامة نفسها اللي البرنامج
-   بينشر فيها، والحظر الثابت في expLeaderboardBans. الشيل بيحصل
-   فورًا من القناة، والحظر بيمنع الرجوع بعد نشر القواعد. */
+ 
+
+
+
 const LB_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 function lbHash(str){
  const cyrb=seed=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
@@ -1403,8 +1403,8 @@ window.resetLeaderboard=async(acct,name,banned,btn)=>{
  if(!confirm('ترجّع '+name+' للصفر؟ نقط وساعات الأسبوع والشهر هتبقى صفر.'))return;
  if(btn){btn.disabled=true;btn.textContent='بيتصفّر…'}
  const resetAt=Date.now();
- /* تصفير فوري في قناة الصدارة نفسها، والبرنامج عند الطالب
-    بيطبّقه على بياناته المحلية أول ما يوصله resetAt. */
+  
+
  lbRows().filter(m=>m.acct===acct).forEach(m=>{
   const zero={...m,monthBase:0,monthPts:0,weekBase:0,weekPts:0,accum:0,
    startedAt:m.status==='studying'?resetAt:0,resetAt,updatedAt:resetAt};
@@ -1521,10 +1521,10 @@ function render(){
  <textarea id="reply-${i}" data-draft="${esc(key)}" maxlength="1500" placeholder="اكتب ردك هنا">${esc(drafts[key]||'')}</textarea>
  <div class="row"><select onchange="applyTemplate(this,${i})"><option value="">رد جاهز…</option>${tplOpts}</select><button ${(sending.has(key)||(t.replies||[]).length>=50)?'disabled':''} onclick="sendReply(${i},this)">${sending.has(key)?'بيتبعت…':((t.replies||[]).length>=50?'وصلت لحد 50 رد':'ابعت الرد')}</button></div></article>`}).join(''):(loaded.users?'<div class="card">'+(q?'مفيش نتائج.':'مفيش مشاكل.')+'</div>':'<div class="card">رسايل الدعم لسه ما اتحمّلتش، دوس تحديث.</div>'));
  window._data=data}
-/* الرد بيتبعت بشرط نسخة المستند (currentDocument.updateTime):
-   لو الطالب كتب حاجة بين القراءة والكتابة، الكتابة بتترفض وبنقرا
-   أحدث نسخة ونضيف الرد عليها، فكلام الطالب مبيتمسحش أبدًا.
-   ومفيش قصّ صامت للردود القديمة. */
+ 
+
+
+
 window.sendReply=async(i,btn)=>{
  const r=window._data[i];if(!r)return;
  const key=ticketKey(r);

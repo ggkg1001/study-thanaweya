@@ -1,31 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-مرسِل إشعارات قمة التجريبي (FCM) — من غير سيرفر مدفوع.
-
-بيشتغل كل 5 دقائق من GitHub Actions (أو يدويًا من أي مكان):
-  1) يقرأ حصص المدرسين من مجموعة Firestore اسمها expTeacherLessons
-     (teacherId, teacherName, subject, startsAt) ويبعت تنبيه FCM
-     لموضوع teacher_<teacherId> لأول تشغيل تلاقي فيه الحصة هتبدأ
-     خلال 17 دقيقة أو أقل (ولسه ما بدأتش)، وبعدين يعلّمها
-     reminderSentAt عشان ما تتكررش. كده مع تشغيل كل 5 دقائق
-     التنبيه بيطلع عادة قبل الحصة بـ12-17 دقيقة (حوالي 15)، ولو
-     تشغيل اتأخر، التنبيه لسه بيتلقط وبيطلع متأخر بدل ما يضيع.
-  2) يقرأ الإعلانات العامة من expBroadcasts (title, body, createdAt)
-     ويبعت اللي لسه ما اتبعتش لموضوع qimma_all_exp ويعلّمه sentAt.
-
-المصادقة: مفتاح حساب خدمة Firebase من متغير البيئة
-FIREBASE_SERVICE_ACCOUNT (نص JSON كامل، زي ما بيتحط في GitHub Secrets،
-أو مسار ملف JSON). لو المتغير مش موجود، السكربت بيخرج بهدوء
-برسالة واضحة وكود خروج 0 — مش بيعتبرها فشل.
-
-الاعتماديات: مكتبات بايثون القياسية + cryptography لتوقيع JWT
-(أو google-auth لو موجودة). في GitHub Actions الـworkflow
-بينزّل cryptography قبل التشغيل.
-
-وضع تجريبي: --dry-run (أو DRY_RUN=1) بيقرأ ويطبع اللي كان هيتبعت
-من غير ما يبعت ولا يعلّم أي مستند.
-"""
+"""مرسِل إشعارات قمه التجريبي (FCM) — من غير سيرفر مدفوع."""
 
 import argparse
 import base64
@@ -39,24 +14,24 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-# ---------------------------------------------------------------- ثابتات
+# ثابتات
 LESSONS_COLLECTION = "expTeacherLessons"
 BROADCASTS_COLLECTION = "expBroadcasts"
 ALL_TOPIC = "qimma_all_exp"
 TEACHER_TOPIC_PREFIX = "teacher_"
 
-# نافذة التنبيه — الهدف يوصل قبل الحصة بحوالي 15 دقيقة:
-# الحد الأعلى 17 دقيقة: أول تشغيل (كل 5 دقائق) يلاقي الحصة جوه
-# النافذة بيكون قبلها بـ12-17 دقيقة عادة، فمش بيطلع بدري 20 دقيقة.
-# الحد الأدنى صفر (لحظة البدء): لو GitHub Actions اتأخر، التنبيه
-# بيطلع متأخر شوية بدل ما يتلغي خالص — حد أدنى زي 10 أو 12 دقيقة
-# كان هيضيّع التنبيه كله لو التشغيل اتأخر عن النافذة.
+
+
+
+
+
+
 # منع التكرار بـreminderSentAt بعد أول إرسال ناجح.
 WINDOW_MIN_SECONDS = 0
 WINDOW_MAX_SECONDS = 17 * 60
 
-# عمر الرسالة على أجهزة FCM لو الجهاز أوفلاين:
-# تنبيه الحصة ملوش لازمة بعد ما تبدأ، فـTTL لحد البدء + دقيقتين.
+# عمر الرساله على أجهزه FCM لو الجهاز أوفلاين:
+
 # الإعلان العام يعيش يوم واحد.
 BROADCAST_TTL_SECONDS = 24 * 60 * 60
 
@@ -68,7 +43,7 @@ FIRESTORE_BASE = "https://firestore.googleapis.com/v1"
 FCM_BASE = "https://fcm.googleapis.com/v1"
 DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"
 
-# FCM topic: حروف وأرقام و - _ . ~ % بس.
+
 TOPIC_RE = re.compile(r"^[A-Za-z0-9\-_.~%]+$")
 
 
@@ -76,15 +51,9 @@ def log(msg):
     print(msg, flush=True)
 
 
-# ------------------------------------------------- قراءة مفتاح حساب الخدمة
+# قراءه مفتاح حساب الخدمه
 def load_service_account():
-    """يرجع dict حساب الخدمة، أو None لو المفتاح مش موجود أصلًا.
-
-    بيقرأ FIREBASE_SERVICE_ACCOUNT (JSON أو مسار ملف)، ولو مش موجود
-    بيجرّب FIREBASE_SERVICE_ACCOUNT_PATH وGOOGLE_APPLICATION_CREDENTIALS.
-    لو القيمة موجودة بس بايظة، بيرمي ValueError عشان الفشل يبقى واضح
-    (غير غياب المفتاح خالص، اللي بنخرج فيه بهدوء).
-    """
+    """يرجع dict حساب الخدمه، أو None لو المفتاح مش موجود أصلًا."""
     raw = (os.environ.get("FIREBASE_SERVICE_ACCOUNT") or "").strip()
     if not raw:
         for var in ("FIREBASE_SERVICE_ACCOUNT_PATH",
@@ -103,7 +72,7 @@ def load_service_account():
             raise ValueError(
                 "FIREBASE_SERVICE_ACCOUNT موجود بس مش JSON سليم: %s" % e)
     else:
-        # القيمة مسار ملف
+        # القيمه مسار ملف
         if not os.path.isfile(raw):
             raise ValueError(
                 "FIREBASE_SERVICE_ACCOUNT بيشاور على ملف مش موجود: %s" % raw)
@@ -119,13 +88,13 @@ def load_service_account():
     return data
 
 
-# ------------------------------------------------------------ OAuth2 / JWT
+# OAuth2 / JWT
 def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
 def _sign_jwt_rs256(sa, token_uri):
-    """يوقّع JWT بمفتاح حساب الخدمة (RS256) باستخدام cryptography."""
+    """يوقّع JWT بمفتاح حساب الخدمه (RS256) باستخدام cryptography."""
     try:
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import padding
@@ -158,7 +127,7 @@ def _sign_jwt_rs256(sa, token_uri):
 
 
 def _token_via_google_auth(sa):
-    """بديل لو cryptography مش موجودة بس google-auth موجودة."""
+    """بديل لو cryptography مش موجوده بس google-auth موجوده."""
     try:
         from google.auth.transport.requests import Request
         from google.oauth2 import service_account
@@ -193,11 +162,9 @@ def get_access_token(sa):
     return token
 
 
-# ------------------------------------------------------------------- HTTP
+# HTTP
 def http_json(url, method="GET", body=None, headers=None, retries=0):
-    """طلب HTTP بيرجع JSON. إعادة المحاولة للقراءة والتعليم بس —
-    إرسال FCM ما بيُعادش هنا، لأن التشغيل اللي بعده (بعد 5 دقائق)
-    هيعيد المحاولة لوحده طالما المستند لسه ما اتعلّمش."""
+    """طلب HTTP بيرجع JSON. إعاده المحاوله للقراءه والتعليم بس —"""
     last_err = None
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, data=body, method=method)
@@ -224,9 +191,9 @@ def http_json(url, method="GET", body=None, headers=None, retries=0):
     raise last_err
 
 
-# ------------------------------------------------------- Firestore REST
+# Firestore REST
 def decode_value(v):
-    """يفك قيمة Firestore REST ل قيمة بايثون عادية."""
+    """يفك قيمه Firestore REST ل قيمه بايثون عاديه."""
     if not isinstance(v, dict):
         return None
     if "stringValue" in v:
@@ -250,11 +217,7 @@ def decode_value(v):
 
 
 def parse_time_ms(value):
-    """يحوّل أي شكل وقت معروف لملي ثانية من epoch، أو None.
-
-    بيقبل: timestamp نصي (ISO 8601 من Firestore)، رقم بالملي ثانية،
-    رقم بالثواني (بيتعرّف من حجمه)، أو نص ISO.
-    """
+    """يحوّل أي شكل وقت معروف لملي ثانيه من epoch، أو None."""
     if value is None:
         return None
     if isinstance(value, bool):
@@ -263,7 +226,7 @@ def parse_time_ms(value):
         n = float(value)
         if n <= 0:
             return None
-        # ثواني epoch حوالين 1.7e9، ملي ثانية حوالين 1.7e12.
+        # ثواني epoch حوالين 1.7e9، ملي ثانيه حوالين 1.7e12.
         if n < 100_000_000_000:  # أقل من 1e11 => ثواني
             n *= 1000
         return int(n)
@@ -294,7 +257,7 @@ class Firestore:
             FIRESTORE_BASE, project_id)
 
     def list_collection(self, collection, field_paths):
-        """يقرأ المجموعة كلها صفحة صفحة (mask للحقول المطلوبة بس)."""
+        """يقرأ المجموعه كلها صفحه صفحه (mask للحقول المطلوبه بس)."""
         docs = []
         page_token = ""
         while True:
@@ -315,7 +278,7 @@ class Firestore:
                 return docs
 
     def mark_field_ms(self, doc_name, field, ms):
-        """يعلّم مستند بحقل وقت (ملي ثانية، زي باقي أوقات قمة)."""
+        """يعلّم مستند بحقل وقت (ملي ثانيه، زي باقي أوقات قمه)."""
         url = "%s/%s?updateMask.fieldPaths=%s" % (
             FIRESTORE_BASE, doc_name, urllib.parse.quote(field))
         body = json.dumps(
@@ -324,16 +287,16 @@ class Firestore:
                   headers=self.headers, retries=2)
 
 
-# ------------------------------------------------------------------- FCM
+# FCM
 def send_fcm(project_id, access_token, topic, title, body, data,
              ttl_seconds=None, collapse_key=None):
     url = "%s/projects/%s/messages:send" % (FCM_BASE, project_id)
     android = {"priority": "high"}
     if ttl_seconds is not None:
-        # FCM بيقبل TTL بصيغة مدة زي "900s" (الحد الأقصى 4 أسابيع).
+
         android["ttl"] = "%ds" % max(0, int(ttl_seconds))
     if collapse_key:
-        # لو نسختين اتحجزوا والجهاز أوفلاين، الأخيرة بس توصل.
+        # لو نسختين اتحجزوا والجهاز أوفلاين، الأخيره بس توصل.
         android["collapse_key"] = collapse_key[:64]
     message = {
         "topic": topic,
@@ -351,9 +314,9 @@ def send_fcm(project_id, access_token, topic, title, body, data,
     )
 
 
-# ------------------------------------------------- منطق الاختيار (نقي)
+
 def lesson_due(fields, now_ms):
-    """الحصة تستحق تنبيه دلوقتي؟ (تبدأ خلال 17 دقيقة، وما اتبعتش)"""
+    """الحصه تستحق تنبيه دلوقتي؟ (تبدأ خلال 17 دقيقه، وما اتبعتش)"""
     if fields.get("reminderSentAt"):
         return False
     starts_ms = parse_time_ms(fields.get("startsAt"))
@@ -364,7 +327,7 @@ def lesson_due(fields, now_ms):
 
 
 def lesson_ttl_seconds(fields, now_ms):
-    """TTL تنبيه الحصة: لحد ما تبدأ + دقيقتين، بين دقيقة و20 دقيقة."""
+    """TTL تنبيه الحصه: لحد ما تبدأ + دقيقتين، بين دقيقه و20 دقيقه."""
     starts_ms = parse_time_ms(fields.get("startsAt"))
     if starts_ms is None:
         return 15 * 60
@@ -373,9 +336,7 @@ def lesson_ttl_seconds(fields, now_ms):
 
 
 def lesson_message(fields, now_ms=None):
-    """(topic, title, body, data, ttl, collapse_key) أو None لو
-    بيانات الحصة ناقصة/بايظة. نص التنبيه بيقول الوقت الحقيقي
-    المتبقي، فلو الإرسال اتأخر الكلام يفضل صح."""
+    """(topic, title, body, data, ttl, collapse_key) أو None لو"""
     teacher_id = str(fields.get("teacherId") or "").strip()
     if not teacher_id:
         return None
@@ -422,7 +383,7 @@ def broadcast_pending(fields):
                 and str(fields.get("body") or "").strip())
 
 
-# --------------------------------------------------------------- التشغيل
+# التشغيل
 def run(dry_run=False, now_ms=None):
     """يرجع كود خروج: 0 تمام (أو مفيش مفتاح)، 1 فشل جزئي/كلي."""
     try:
@@ -451,7 +412,7 @@ def run(dry_run=False, now_ms=None):
     failures = 0
     sent = 0
 
-    # --- تنبيهات الحصص ---
+    # تنبيهات الحصص
     try:
         lessons = fs.list_collection(
             LESSONS_COLLECTION,
@@ -489,12 +450,12 @@ def run(dry_run=False, now_ms=None):
             sent += 1
             log("اتبعت تنبيه حصة لموضوع %s: %s" % (topic, title))
         except Exception as e:
-            # اتبعت بس التعليم فشل: ممكن يتبعت تاني في التشغيل الجاي.
+
             log("تنبيه: تنبيه الحصة اتبعت لموضوع %s بس تعليم "
                 "reminderSentAt فشل (%s) — ممكن يتكرر مرة." % (topic, e))
             failures += 1
 
-    # --- الإعلانات العامة ---
+    # الإعلانات العامه
     try:
         broadcasts = fs.list_collection(
             BROADCASTS_COLLECTION,
@@ -504,7 +465,7 @@ def run(dry_run=False, now_ms=None):
         broadcasts = []
         failures += 1
 
-    # الأقدم الأول عشان ترتيب الإعلانات يفضل زي ما اتكتبت.
+
     broadcasts.sort(key=lambda d: parse_time_ms(d["fields"].get("createdAt"))
                     or 0)
     for doc in broadcasts:
