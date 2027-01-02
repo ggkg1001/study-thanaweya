@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قمة — ميتنج تجريبي</title>
+<title>قمة - تجريبي</title>
 <script src="peerjs.min.js"></script>
 <style>
   *{box-sizing:border-box;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
@@ -154,6 +154,23 @@
     .code-card .code{font-size:20px;letter-spacing:1px}
     .code-card .cbtns button{padding:7px 9px;font-size:12px}
   }
+@media (max-width:360px){
+    .wrap{padding:14px 10px 190px}
+    #pageTitle{font-size:24px}
+    #teacherList{grid-template-columns:1fr 1fr;gap:8px}
+    .teacher-card{min-height:190px;padding:14px 6px 12px}
+    .teacher-name{font-size:18px}.teacher-follow{padding:9px 16px;font-size:15px}
+    #teacherFilters{gap:6px}#teacherFilters button{padding:9px 10px;font-size:13px}
+    .hw1-row{padding:14px 12px;gap:9px}.hw1-ico{width:48px;height:48px;flex-basis:48px;font-size:22px}
+    .hw1-name{font-size:17px}.hw1-send{padding:11px 13px;font-size:15px}
+    .bar{right:6px;left:6px;padding:10px 4px 8px}.bar .ctrl{font-size:10px}
+    .bar .ctrl .ic{width:44px;height:44px;font-size:20px}
+    #extraBar{right:6px;left:6px;bottom:104px}
+    #panel{right:6px!important;left:6px!important}
+    .code-card .cbtns button{padding:7px 7px;font-size:11px}
+    .join-row #joinBtn{flex-basis:76px}
+    #expNav button{font-size:11px!important}
+  }
 </style>
 
 <style id="qimma-theme-fix">
@@ -170,11 +187,39 @@
 :root:not([data-theme="dark"]) #qimmaExpLockOverlay>div{background:#ffffff!important;border-color:#ecdef5!important;color:#2c2145!important}
 :root:not([data-theme="dark"]) #qimmaExpLockOverlay input{background:#f6effc!important;border-color:#ecdef5!important;color:#2c2145!important}
 </style>
+<style id="qimma-audit-fix">
+/* مراجعة محلية: نهاري كامل للمكونات التجريبية + نصوص طويلة ما تكسرش الشكل */
+body,.card,.exp-row,.teacher-card,.teacher-name,.hw1-name,.hw1-meta,.tw-note,#chatLog,#peopleList,#attendanceList{overflow-wrap:anywhere}
+:root:not([data-theme="dark"]) #meetingCard,:root:not([data-theme="dark"]) #upcomingCard,:root:not([data-theme="dark"]) .teacher-card{background:#ffffff;border-color:#ecdef5;color:#2c2145}
+:root:not([data-theme="dark"]) #meetingCard #googleName,:root:not([data-theme="dark"]) .teacher-meta,:root:not([data-theme="dark"]) #upcomingList .up-sub,:root:not([data-theme="dark"]) .light-note,:root:not([data-theme="dark"]) .light-consent{color:#7d739f}
+:root:not([data-theme="dark"]) #upcomingList .up-main{color:#2c2145}
+:root:not([data-theme="dark"]) #upcomingList .up-time{background:#f6effc;color:#b96a00}
+:root:not([data-theme="dark"]) #expNav{border-bottom-color:#ecdef5}
+:root:not([data-theme="dark"]) #expNav button{color:#7d739f}
+:root:not([data-theme="dark"]) #expNav button.on{color:#2c2145}
+:root:not([data-theme="dark"]) #teacherRegisterPanel,:root:not([data-theme="dark"]) #teacherMorePanel{background:#ffffff;border-color:#ecdef5}
+:root:not([data-theme="dark"]) #teacherFilters button{background:#fff;color:#7d739f;border-color:#ecdef5}
+:root:not([data-theme="dark"]) #teacherFilters button.on{color:#241243}
+:root:not([data-theme="dark"]) .code-card{background:#fff;border-color:#ecdef5}
+:root:not([data-theme="dark"]) .code-card .cbtns button{background:#f6effc;color:#2c2145}
+:root:not([data-theme="dark"]) #panel{background:#ffffff!important;border-color:#ecdef5!important;color:#2c2145}
+:root:not([data-theme="dark"]) .bar{background:rgba(255,255,255,.97);border-color:#ecdef5}
+:root:not([data-theme="dark"]) .bar .ctrl{color:#2c2145}
+:root:not([data-theme="dark"]) #extraBar .chip{background:rgba(255,255,255,.97);border-color:#ecdef5;color:#2c2145}
+:root:not([data-theme="dark"]) .hw1-title,:root:not([data-theme="dark"]) .hw1-name{color:#2c2145}
+:root:not([data-theme="dark"]) .hw1-sub,:root:not([data-theme="dark"]) .hw1-meta,:root:not([data-theme="dark"]) .tw-note{color:#7d739f}
+:root:not([data-theme="dark"]) .hw1-row,:root:not([data-theme="dark"]) .hw1-detail{background:#ffffff;border-color:#ecdef5}
+:root:not([data-theme="dark"]) .hw1-tabs{background:#f6effc;border-color:#ecdef5}
+:root:not([data-theme="dark"]) .hw1-tabs button{color:#7d739f}
+:root:not([data-theme="dark"]) .hw1-tabs button.on{color:#241243}
+:root:not([data-theme="dark"]) .hw1-q{background:#f6effc;border-color:#ecdef5}
+:root:not([data-theme="dark"]) .hw1-q label{color:#2c2145}
+:root:not([data-theme="dark"]) .tw-status{color:#b96a00}
+</style>
 <script>(function(){try{var d=JSON.parse(localStorage.getItem("study-appdata-v1")||"{}");document.documentElement.dataset.theme=(d.theme==="dark"||d.theme==="light")?d.theme:((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 </head>
 <body>
 <div id="qimmaExpLockOverlay" style="position:fixed;inset:0;z-index:99999;background:#140a2d;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box"><div dir="rtl" style="background:#2f1a5e;border:1px solid #5a3fa8;border-radius:18px;padding:22px;max-width:430px;width:100%;color:#fff;box-sizing:border-box"><div style="font-size:22px;font-weight:800;margin-bottom:14px">كود التجريبي</div><input id="qimmaExpCode2" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="الكود" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1.5px solid #5a3fa8;background:#1c0d3d;color:#fff;font-size:17px;direction:ltr;text-align:center;letter-spacing:1px"><button id="qimmaExpUnlock2" type="button" style="width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;background:#f5c542;color:#241243;font-size:16px;font-weight:800;cursor:pointer">دخول</button><p id="qimmaExpLockMsg2" role="status" style="color:#ffd97a;min-height:22px;margin:10px 0 0"></p></div></div>
-<script>try{var qv=JSON.parse(localStorage.getItem("qimmaExpTester")||"null");if(qv&&typeof qv.hash==="string"&&/^[0-9a-f]{64}$/.test(qv.hash))document.getElementById("qimmaExpLockOverlay").style.display="none";}catch(e){}</script>
 
 <div class="wrap">
   <button id="backBtn" class="off" type="button" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -388,7 +433,7 @@
 const MAX_PEOPLE = 6;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const AUTOTEST = params.get("autotest"); // host | guest  (للاختبار الآلي فقط)
+const AUTOTEST = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==="file:") ? params.get("autotest") : null; // اختبار آلي محلي بس، مش من لينك متبعت
 
 let peer=null, localStream=null, myName="", roomCode="", isHost=false;
 let hostConn=null;                 // guest -> host data connection
@@ -398,7 +443,9 @@ const names=new Map(); let knownPeople=new Set();             // peerId -> displ
 let kicked=false, roomClosed=false, leftRoom=false;
 const hands=new Set(), micStates=new Map();
 let handUp=false, sharing=false, screenTrack=null, camTrackBeforeShare=null;
-let recorder=null, recChunks=[], recConsents=null, recording=false, hostMutedMe=false;
+let enteringRoom=false;
+let recorder=null, recChunks=[], recConsents=null, recording=false, recordingBy="", hostMutedMe=false;
+let joinedConfirmed=false, joinTimer=null; const kickedPeers=new Set(), kickedNames=new Set(); const pendingCalls=new Map(); let chatTimes=[];
 const remoteStreams=new Map();
 
 function setStatus(t){ $("status").textContent=t; const s=$("status2"); if(s) s.textContent=t; document.title="قمة ميتنج: "+t; }
@@ -497,11 +544,16 @@ function watchSpeaking(peerId,stream,tile){
 }
 
 function reportUser(peerId,name){
-  // في النسخة الحقيقية: يتبعت لصفحة الدعم زي بلاغات الشات بالظبط.
-  setStatus("اتسجل بلاغ عن "+name+" (في النموذج التجريبي البلاغ بيظهر هنا بس).");
+  if(!confirm("تبلّغ عن "+name+"؟ البلاغ هيوصل لصفحة الإدارة.")) return;
+  if(window.__qimmaReportMeeting){
+    window.__qimmaReportMeeting(name,roomCode).then(()=>setStatus("البلاغ وصل للإدارة ✅"))
+      .catch(()=>setStatus("البلاغ ما اتبعتش. ادخل بجوجل وجرّب تاني."));
+  }else setStatus("البلاغ ما اتبعتش. ادخل بجوجل وجرّب تاني.");
 }
 
 function kickUser(peerId){
+  kickedPeers.add(peerId);
+  const kn=names.get(peerId); if(kn) kickedNames.add(kn.trim().toLowerCase());
   const c=dataConns.get(peerId);
   if(c) c.send({type:"kick"});
   setTimeout(()=>{ closePeer(peerId); broadcastRoster(); },300);
@@ -523,10 +575,12 @@ function sendAll(msg){
   if(isHost){ dataConns.forEach(c=>{ try{c.send(msg)}catch(e){} }); }
   else if(hostConn&&hostConn.open){ hostConn.send(msg); }
 }
-const RELAY_TYPES=["chat","pin","hand","board","board-clear","mic-state","rec-request","rec-consent","rec-started","rec-stopped","mute-cmd","quiz-question","quiz-results","quiz-close"];
+const RELAY_TYPES=["chat","pin","hand","board","board-clear","mic-state","rec-request","rec-consent","rec-started","rec-stopped","rec-stop-all","mute-cmd","quiz-question","quiz-results","quiz-close"];
+const HOST_ONLY_TYPES=["pin","mute-cmd","quiz-question","quiz-results","quiz-close","rec-stop-all"];
 function applyRoomMsg(msg){
   if(msg.from===peer.id) return;
-  if(msg.type==="chat") addChat(msg.fromName,msg.text);
+  if(HOST_ONLY_TYPES.includes(msg.type)&&msg.from!==hostId(roomCode)) return;
+  if(msg.type==="chat"){ const txt=String(msg.text||"").slice(0,300); if(!chatAllowed(txt)) return; addChat(String(msg.fromName||"طالب").slice(0,40),txt); }
   if(msg.type==="pin"){ pinnedQ=String(msg.text||"").slice(0,200); renderPinned(); }
   if(msg.type==="hand"){ msg.up?hands.add(msg.from):hands.delete(msg.from); refreshPeople(); markHand(msg.from,msg.up);
     if(msg.up) setStatus(msg.fromName+" رفع إيده ✋"); }
@@ -535,8 +589,9 @@ function applyRoomMsg(msg){
   if(msg.type==="board-clear") clearBoard(false);
   if(msg.type==="rec-request") askRecordConsent(msg);
   if(msg.type==="rec-consent") collectConsent(msg);
-  if(msg.type==="rec-started"){ recording=true; $("recBanner").classList.remove("hidden"); syncRecBtn(); }
-  if(msg.type==="rec-stopped"){ recording=false; $("recBanner").classList.add("hidden"); syncRecBtn(); setStatus("التسجيل وقف."); }
+  if(msg.type==="rec-started"){ recording=true; recordingBy=msg.from; $("recBanner").classList.remove("hidden"); syncRecBtn(); }
+  if(msg.type==="rec-stop-all"){ if(recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد."); }
+  if(msg.type==="rec-stopped"){ if(recordingBy&&msg.from!==recordingBy) return; recording=false; recordingBy=""; $("recBanner").classList.add("hidden"); syncRecBtn(); setStatus("التسجيل وقف."); }
   if(msg.type==="mute-cmd" && msg.target===peer.id) applyHostMute(msg.mute);
   if(msg.type==="quiz-question") receiveQuiz(msg);
   if(msg.type==="quiz-results") renderQuizResults(msg.results,msg.closed);
@@ -556,6 +611,14 @@ function broadcastRoster(){
 }
 
 function handleCall(call){
+  if(leftRoom||kicked||roomClosed||kickedPeers.has(call.peer)){ try{call.close()}catch(e){} return; }
+  if(!names.has(call.peer)){
+    // ما نردش على حد مش في القائمة (لسه ما قالش hello / ما جاش roster)
+    if(pendingCalls.size>=MAX_PEOPLE){ try{call.close()}catch(e){} return; }
+    pendingCalls.set(call.peer,call);
+    setTimeout(()=>{ if(pendingCalls.get(call.peer)===call){ pendingCalls.delete(call.peer); if(!names.has(call.peer)){ try{call.close()}catch(e){} } } },10000);
+    return;
+  }
   call.answer(localStream);
   const pid=call.peer;
   calls.set(pid,call);
@@ -576,8 +639,15 @@ function callPeer(pid){
 function wireDataConn(conn){
   dataConns.set(conn.peer,conn);
   conn.on("data",msg=>{
-    if(!msg) return;
+    if(!msg||typeof msg!=="object") return;
+    /* منع انتحال: الضيف رسايله باسمه هو بس، والضيف ما يقبلش غير من صاحب الغرفة */
+    if(isHost){
+      if(msg.from!==conn.peer) return;
+      msg.fromName=names.get(conn.peer)||String(msg.fromName||"طالب").slice(0,40);
+    }else if(conn.peer!==hostId(roomCode)) return;
     if(RELAY_TYPES.includes(msg.type)){
+      if(isHost&&!names.has(conn.peer)) return; /* لسه ما دخلش رسميًا */
+      if(!isHost&&!joinedConfirmed) return;
       if(isHost){ // وزّع على الباقيين وطبّق عندي
         dataConns.forEach(c=>{ if(c.peer!==msg.from){ try{c.send(msg)}catch(e){} } });
       }
@@ -587,18 +657,33 @@ function wireDataConn(conn){
     if(msg.type==="quiz-answer" && isHost){ collectQuizAnswer(msg); return; }
     if(msg.type==="attendance" && !isHost){ attendance=Array.isArray(msg.records)?msg.records:attendance; renderAttendance(); return; }
     if(msg.type==="hello" && isHost){
-      if(names.size>=MAX_PEOPLE){ conn.send({type:"full"}); setTimeout(()=>conn.close(),300); return; }
-      names.set(conn.peer,msg.name||"طالب");
-      recordJoin(conn.peer,msg.name||"طالب");
-      if(recording||recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد.");
-      conn.send({type:"welcome",people:roster(),chat:chatHistory,pinned:pinnedQ}); showJoinToast("دخل "+(msg.name||"طالب")+" الغرفة 👋");
+      const helloName=String(msg.name||"طالب").trim().slice(0,40)||"طالب";
+      if(kickedPeers.has(conn.peer)||kickedNames.has(helloName.toLowerCase())){
+        conn.send({type:"kick"}); setTimeout(()=>conn.close(),300); return;
+      }
+      if(!names.has(conn.peer)&&names.size>=MAX_PEOPLE){ conn.send({type:"full"}); setTimeout(()=>conn.close(),300); return; }
+      names.set(conn.peer,helloName);
+      recordJoin(conn.peer,helloName);
+      if(recording||recorder){
+        // التسجيل يقف عند اللي بيسجل نفسه (ممكن يكون ضيف)، مش عند صاحب الغرفة بس
+        sendAll({type:"rec-stop-all"});
+        if(recorder) stopRecording("دخل طالب جديد، فالتسجيل وقف لحد ما الكل يوافق من جديد.");
+        else setStatus("دخل طالب جديد، فطلبنا وقف التسجيل لحد ما الكل يوافق من جديد.");
+      }
+      conn.send({type:"welcome",people:roster(),chat:chatHistory,pinned:pinnedQ}); showJoinToast("دخل "+helloName+" الغرفة 👋");
+      const pc=pendingCalls.get(conn.peer); if(pc){ pendingCalls.delete(conn.peer); handleCall(pc); }
       broadcastRoster(); broadcastAttendance();
       if(currentQuiz&&!currentQuiz.closed) conn.send({type:"quiz-question",quizId:currentQuiz.id,q:currentQuiz.q,opts:currentQuiz.opts,from:peer.id,fromName:myName});
-      setStatus("دخل "+(msg.name||"طالب")+" — "+names.size+" في الغرفة");
+      setStatus("دخل "+helloName+" — "+names.size+" في الغرفة");
     }
     if(msg.type==="welcome"){
       (msg.chat||[]).forEach(m=>addChat(m.name,m.text));
       if(msg.pinned){ pinnedQ=msg.pinned; renderPinned(); }
+    }
+    if(msg.type==="welcome" && !isHost && !joinedConfirmed){
+      joinedConfirmed=true; clearTimeout(joinTimer); enteringRoom=false;
+      const at=localStream&&localStream.getAudioTracks()[0]; if(at&&!hostMutedMe) at.enabled=true;
+      enterRoomUI();
     }
     if(msg.type==="welcome" || msg.type==="roster"){
       (msg.people||[]).forEach(p=>{
@@ -612,6 +697,7 @@ function wireDataConn(conn){
       });
       (msg.people||[]).forEach(pp=>{ if(pp.id!==peer.id&&knownPeople.size&&!knownPeople.has(pp.id)) showJoinToast("دخل "+pp.name+" الغرفة 👋"); });
       knownPeople=new Set((msg.people||[]).map(pp=>pp.id));
+      [...pendingCalls.entries()].forEach(([pid,pc])=>{ if(names.has(pid)){ pendingCalls.delete(pid); handleCall(pc); } });
       setStatus("متصل — "+names.size+" في الغرفة");
     }
     if(msg.type==="full"){ setStatus("الغرفة مليانة (٦ طلبة)."); leave(false); }
@@ -630,7 +716,7 @@ function wireDataConn(conn){
 }
 
 function enterRoomUI(){
-  leftRoom=false; roomClosed=false; kicked=false;
+  leftRoom=false; roomClosed=false; kicked=false; joinedConfirmed=true;
   $("leaveBtn").querySelector(".lb").textContent=isHost?"إنهاء":"مغادرة";
   $("lobby").classList.add("hidden");
   $("backBtn").classList.add("hidden");
@@ -657,14 +743,22 @@ function startPeer(id,onOpen){
   setTimeout(()=>{ if(!opened) setStatus("مش قادرين نوصل لخدمة الميتنج. اتأكد من النت وجرّب تاني — لو النت شغال والرسالة دي فضلت، الخدمة نفسها واقفة دلوقتي."); },20000);
   peer.on("disconnected",()=>{ setStatus("الاتصال بخدمة الميتنج اتقطع، بنحاول نرجع…"); setTimeout(()=>{ try{peer.reconnect()}catch(e){} },3000); });
   peer.on("error",err=>{ window.__lastErr=err.type;
-    if(err.type==="unavailable-id") setStatus("الكود ده مستخدم، جرّب تنشئ غرفة تاني.");
-    else if(err.type==="peer-unavailable") setStatus("مفيش غرفة بالكود ده. اتأكد من الكود.");
-    else if(err.type==="network"||err.type==="server-error") setStatus("مش قادرين نوصل لخدمة الميتنج، اتأكد من النت وجرّب تاني.");
+    if(err.type==="unavailable-id"){ setStatus("الكود ده مستخدم، جرّب تنشئ غرفة تاني."); failEnter(); }
+    else if(err.type==="peer-unavailable"){ setStatus("مفيش غرفة بالكود ده. اتأكد من الكود."); failEnter(); }
+    else if(err.type==="network"||err.type==="server-error"){ setStatus("مش قادرين نوصل لخدمة الميتنج، اتأكد من النت وجرّب تاني."); if(!joinedConfirmed) failEnter(); }
     else setStatus("حصلت مشكلة: "+err.type);
   });
 }
 
+function failEnter(){
+  clearTimeout(joinTimer); enteringRoom=false; joinedConfirmed=false;
+  if(localStream) localStream.getTracks().forEach(tr=>{ try{tr.stop()}catch(e){} });
+  localStream=null;
+  if(peer){ try{peer.destroy()}catch(e){} peer=null; }
+  hostConn=null; names.clear();
+}
 async function prepare(){
+  if(window.__qimmaAuthWait) { try{ await Promise.race([window.__qimmaAuthWait(),new Promise(r=>setTimeout(r,3000))]); }catch(e){} }
   myName=googleDisplayName();
   if(!myName){ setStatus("ادخل بجوجل، اسمك هيظهر من حساب جوجل."); return false; }
   if(!$("consent").checked){ setStatus("لازم توافق على تشغيل الميكروفون الأول."); return false; }
@@ -675,24 +769,32 @@ async function prepare(){
 }
 
 $("createBtn").onclick=async()=>{
-  if(!await prepare()) return;
+  if(enteringRoom) return; enteringRoom=true;
+  if(!await prepare()){ enteringRoom=false; return; }
   isHost=true; roomCode=AUTOTEST?(params.get("code")||"TEST42"):randCode();
   startPeer(hostId(roomCode),()=>{
     names.set(peer.id,myName);
+    enteringRoom=false;
     enterRoomUI();
     setStatus("الغرفة جاهزة.");
   });
 };
 
 $("joinBtn").onclick=async()=>{
+  if(enteringRoom) return;
   roomCode=($("joinCode").value||"").trim().toUpperCase();
   if(roomCode.length!==6){ setStatus("الكود ٦ حروف/أرقام."); return; }
-  if(!await prepare()) return;
-  isHost=false;
+  enteringRoom=true;
+  if(!await prepare()){ enteringRoom=false; return; }
+  isHost=false; joinedConfirmed=false;
+  // المايك مقفول لحد ما صاحب الغرفة يأكد الدخول (welcome)
+  const at0=localStream&&localStream.getAudioTracks()[0]; if(at0) at0.enabled=false;
+  setStatus("بندخل الغرفة…");
+  joinTimer=setTimeout(()=>{
+    if(!joinedConfirmed){ setStatus("مفيش غرفة بالكود ده، أو صاحبها مش موجود. اتأكد من الكود وجرّب تاني."); failEnter(); }
+  },12000);
   startPeer(guestId(),()=>{
     names.set(peer.id,myName);
-    enterRoomUI();
-    setStatus("بندخل الغرفة…");
     hostConn=peer.connect(hostId(roomCode),{metadata:{name:myName}});
     wireDataConn(hostConn);
     hostConn.on("open",()=>hostConn.send({type:"hello",name:myName}));
@@ -742,11 +844,25 @@ $("camBtn").onclick=async()=>{
         setStatus("الكاميرا اتفتحت.");
       }
     }catch(e){ setStatus("الكاميرا مش متاحة أو مش مسموح بيها. ("+(e&&e.name)+": "+(e&&e.message)+")"); return; }
+  } else if(t.enabled){
+    /* قفل حقيقي: نوقف التراك نفسه مش نخفي الصورة بس */
+    t.stop();
+    const cv=document.createElement("canvas"); cv.width=640; cv.height=480;
+    const cx=cv.getContext("2d"); cx.fillStyle="#241243"; cx.fillRect(0,0,640,480);
+    cx.fillStyle="#cbb8ff"; cx.font="bold 34px sans-serif"; cx.textAlign="center";
+    cx.fillText("الكاميرا مقفولة",320,250);
+    const blank=cv.captureStream(2).getVideoTracks()[0];
+    blank.enabled=false; blank._isBlank=true;
+    if(sharing){ camTrackBeforeShare=blank; }
+    else{
+      localStream.removeTrack(t); localStream.addTrack(blank);
+      calls.forEach(c=>{ const sender=c.peerConnection?.getSenders().find(x=>x.track&&x.track.kind==="video"); if(sender) sender.replaceTrack(blank); });
+      addTile(peer.id,myName,localStream,true);
+    }
+    setStatus("الكاميرا اتقفلت.");
   } else {
-    t.enabled=!t.enabled;
-    setStatus(t.enabled
-      ? (sharing?"الكاميرا اتفتحت، وهتظهر أول ما توقف مشاركة الشاشة.":"الكاميرا اتفتحت.")
-      : "الكاميرا اتقفلت.");
+    t.enabled=true;
+    setStatus(sharing?"الكاميرا اتفتحت، وهتظهر أول ما توقف مشاركة الشاشة.":"الكاميرا اتفتحت.");
   }
   syncButtons();
 };
@@ -754,12 +870,26 @@ $("camBtn").onclick=async()=>{
 function leave(reload=true){
   leftRoom=true;
   if(peer) recordLeave(peer.id);
+  if(recorder&&recorder.state!=="inactive"){ try{recorder.stop()}catch(e){} }
+  recording=false; recordingBy=""; recConsents=null; joinedConfirmed=false; clearTimeout(joinTimer); pendingCalls.clear();
   calls.forEach(c=>{try{c.close()}catch(e){}}); calls.clear();
   dataConns.forEach(c=>{try{c.close()}catch(e){}}); dataConns.clear();
+  if(screenTrack){ try{screenTrack.stop()}catch(e){} screenTrack=null; }
+  if(camTrackBeforeShare){ try{camTrackBeforeShare.stop()}catch(e){} camTrackBeforeShare=null; }
+  sharing=false;
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
   if(peer) try{peer.destroy()}catch(e){}
   if(reload) location.reload();
-  else { $("room").classList.add("hidden"); $("bar").style.display="none"; $("extraBar").style.display="none"; $("lobby").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); $("pageTitle").classList.remove("hidden"); $("pageSub").classList.remove("hidden"); $("expNav").classList.remove("hidden"); }
+  else {
+    peer=null; localStream=null; hostConn=null; isHost=false; roomCode=""; enteringRoom=false;
+    names.clear(); hands.clear(); micStates.clear(); remoteStreams.clear(); knownPeople=new Set();
+    chatHistory=[]; pinnedQ=""; handUp=false; hostMutedMe=false; currentQuiz=null; myQuiz=null;
+    $("grid").innerHTML=""; $("chatLog").innerHTML=""; $("peopleList").innerHTML="";
+    $("quizPlay").innerHTML=""; $("quizResults").innerHTML="";
+    Object.values(PANELS).forEach(([pid])=>$(pid).classList.add("hidden")); syncPanelBtns();
+    $("modal").classList.add("hidden"); $("recBanner").classList.add("hidden"); renderPinned();
+    $("room").classList.add("hidden"); $("bar").style.display="none"; $("extraBar").style.display="none"; $("lobby").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); $("pageTitle").classList.remove("hidden"); $("pageSub").classList.remove("hidden"); $("expNav").classList.remove("hidden");
+  }
 }
 $("leaveBtn").onclick=()=>{
   if(isHost && peer){
@@ -794,8 +924,7 @@ function syncPanelBtns(){
 function togglePanel(which){
   const panelId=PANELS[which][0];
   const willOpen=$(panelId).classList.contains("hidden");
-  Object.values(PANELS).forEach(([pid])=>$(pid).classList.add("hidden"));
-  if(willOpen) $(panelId).classList.remove("hidden");
+  $(panelId).classList.toggle("hidden",!willOpen);
   if(which==="people"&&!$(panelId).classList.contains("hidden")) refreshPeople();
   if(which==="attendance"&&!$(panelId).classList.contains("hidden")) renderAttendance();
   if(which==="quiz"&&!$(panelId).classList.contains("hidden")) syncQuizHostBox();
@@ -812,9 +941,17 @@ document.querySelectorAll("[data-close-panel]").forEach(b=>{
 syncPanelBtns();
 
 // ---------- chat ----------
+const CHAT_BAD=["كس امك","ابن الشرموطة","شرموطة","متناك","زبر","طيزك","fuck you","bitch"];
+function chatAllowed(txt){
+  const n=String(txt||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/ة/g,"ه");
+  return !CHAT_BAD.some(w=>n.includes(w.replace(/ة/g,"ه")));
+}
 let chatHistory=[], pinnedQ="";
 function googleDisplayName(){
   if(AUTOTEST) return myName||"";
+  // لو Firebase Auth جاهز، الاسم منه هو بس (مش من localStorage)
+  if(window.__qimmaAuthState&&window.__qimmaAuthState.ready)
+    return String(window.__qimmaAuthState.name||"").trim().slice(0,40);
   try{
     let raw=""; try{ if(window.AndroidBrowser&&AndroidBrowser.loadData) raw=AndroidBrowser.loadData()||""; }catch(e){}
     if(!raw) raw=localStorage.getItem("study-appdata-v1")||"";
@@ -835,6 +972,10 @@ function addChat(name,text){ chatHistory.push({name:name,text:text}); if(chatHis
 }
 function sendChat(){
   const t=$("chatInput").value.trim(); if(!t) return;
+  const nowMs=Date.now(); chatTimes=chatTimes.filter(x=>nowMs-x<10000);
+  if(chatTimes.length>=6){ setStatus("استنى ثانية قبل ما تبعت تاني."); return; }
+  if(!chatAllowed(t)){ setStatus("الرسالة دي مش هتتبعت."); return; }
+  chatTimes.push(nowMs);
   $("chatInput").value=""; addChat(myName,t);
   sendAll({type:"chat",text:t.slice(0,300)});
 }
@@ -865,7 +1006,7 @@ function refreshPeople(){
     row.textContent=(hands.has(id)?"✋ ":"")+name+(id===peer.id?" (انت)":"")+(id===hostId(roomCode)?" 👑 صاحب الغرفة":"")+"  "+(micOn===false?"🔇":"🎙️");
     if(isHost&&id!==peer.id){
       const mute=document.createElement("button");
-      mute.textContent=micStates.get(id)===false?"شغّل مايكه":"اكتمه";
+      mute.textContent=micStates.get(id)===false?"اسمح بالمايك":"اكتمه";
       mute.style.cssText="margin-right:10px;padding:4px 12px;font-size:13px;border-radius:20px;background:#4a2f8f;color:#fff";
       mute.onclick=()=>{ sendAll({type:"mute-cmd",target:id,mute:micStates.get(id)!==false}); };
       const kick=document.createElement("button");
@@ -881,10 +1022,10 @@ function refreshPeople(){
 function applyHostMute(mute){
   hostMutedMe=mute;
   const t=localStream?.getAudioTracks()[0];
-  if(t) t.enabled=!mute;
-  micStates.set(peer.id,!mute); syncButtons(); refreshPeople();
-  sendAll({type:"mic-state",on:!mute});
-  setStatus(mute?"صاحب الغرفة كتم الميكروفون بتاعك.":"صاحب الغرفة شغّل الميكروفون بتاعك.");
+  if(mute&&t) t.enabled=false; /* فك الكتم سماح بس، تشغيل المايك بقرار الطالب */
+  micStates.set(peer.id,!!(t&&t.enabled)); syncButtons(); refreshPeople();
+  sendAll({type:"mic-state",on:!!(t&&t.enabled)});
+  setStatus(mute?"صاحب الغرفة كتم الميكروفون بتاعك.":"صاحب الغرفة سمح لك تشغّل الميكروفون، شغّله من زرار المايك لو عاوز.");
 }
 
 // ---------- whiteboard ----------
@@ -979,7 +1120,7 @@ function askRecordConsent(msg){
   $("modalNo").onclick=()=>{ $("modal").classList.add("hidden"); sendAll({type:"rec-consent",to:msg.from,ok:false}); };
 }
 function collectConsent(msg){
-  if(!recConsents||msg.to!==peer.id) return;
+  if(!recConsents||msg.to!==peer.id||!names.has(msg.from)) return;
   if(!msg.ok){ recConsents=null; setStatus(msg.fromName+" مش موافق على التسجيل، فمش هيتسجل."); return; }
   recConsents.add(msg.from);
   if(recConsents.size>=names.size){ recConsents=null; startRecording(); }
@@ -1006,18 +1147,19 @@ function startRecording(){
         const a=document.createElement("a");
         a.href=URL.createObjectURL(blob); a.download=fname; a.click();
       }
-      recorder=null; recording=false; $("recBanner").classList.add("hidden"); syncRecBtn();
+      recorder=null; recording=false; recordingBy=""; $("recBanner").classList.add("hidden"); syncRecBtn();
     };
     recorder.start(1000);
-    recording=true; $("recBanner").classList.remove("hidden"); syncRecBtn();
+    recording=true; recordingBy=peer.id; $("recBanner").classList.remove("hidden"); syncRecBtn();
     sendAll({type:"rec-started"});
     setStatus("التسجيل بدأ بموافقة الكل.");
   }catch(e){ setStatus("التسجيل مش مدعوم على الجهاز ده."); }
 }
 function stopRecording(why){
+  const wasMine=!!recorder;
   if(recorder&&recorder.state!=="inactive") recorder.stop();
-  recording=false; $("recBanner").classList.add("hidden"); syncRecBtn();
-  sendAll({type:"rec-stopped"});
+  recording=false; recordingBy=""; $("recBanner").classList.add("hidden"); syncRecBtn();
+  if(wasMine) sendAll({type:"rec-stopped"});
   if(why) setStatus(why);
 }
 
@@ -1132,7 +1274,8 @@ function renderTeachers(){
     b.onclick=()=>{
       TDB.follows=following?TDB.follows.filter(x=>x!==t.id):[...TDB.follows,t.id];
       saveTeachers(); renderTeachers(); checkLessonReminders();
-      reportFollow(t,!following);
+      if(window.__qimmaFollowTeacher) window.__qimmaFollowTeacher(t,!following);
+      else reportFollow(t,!following);
       fcmTopic(teacherTopic(t.id),!following);
     };
     card.append(av,nm,meta,b); list.append(card);
@@ -1159,13 +1302,9 @@ function renderTeachers(){
     const row=document.createElement("div");
     row.style.cssText="padding:8px 0;border-bottom:1px solid #4a2f8f";
     row.textContent=t.name+" — "+t.subject+(t.phone?" — "+t.phone:"");
-    const ok=document.createElement("button"); ok.textContent="وافق"; ok.className="on";
-    ok.style.cssText="margin-right:10px;padding:6px 14px;font-size:14px";
-    ok.onclick=()=>{ t.status="approved"; saveTeachers(); renderTeachers(); };
-    const no=document.createElement("button"); no.textContent="ارفض"; no.className="leave";
-    no.style.cssText="margin-right:6px;padding:6px 14px;font-size:14px";
-    no.onclick=()=>{ t.status="rejected"; saveTeachers(); renderTeachers(); };
-    row.append(ok,no); $("pendingList").append(row);
+    const wait=document.createElement("span"); wait.className="note";
+    wait.textContent=" — مستني موافقة محمد من صفحة الإدارة";
+    row.append(wait); $("pendingList").append(row);
   });
 }
 document.querySelectorAll("#teacherFilters button").forEach(b=>{
@@ -1189,13 +1328,25 @@ $("tRegister").onclick=()=>{
   $("tStatus").textContent="طلبك وصل، وحسابك هيشتغل بعد موافقة محمد يدويًا.";
   $("tName").value=$("tSubject").value=$("tPhone").value="";
 };
-$("lessonAdd").onclick=()=>{
+$("lessonAdd").onclick=async()=>{
   const teacherId=$("lessonTeacher").value, title=$("lessonTitle").value.trim(), when=$("lessonWhen").value;
   if(!teacherId||!title||!when){ setStatus("اختار المدرس واكتب عنوان الحصة ومعادها."); return; }
-  TDB.lessons.push({id:"l"+Date.now(),teacherId,title,when:new Date(when).toISOString()});
-  saveTeachers(); renderTeachers(); checkLessonReminders();
-  setStatus("الحصة اتضافت، والطلبة اللي بيتابعوا المدرس هيجيلهم إشعار قبلها.");
+  if(!window.__qimmaAddRealLesson){ setStatus("استنى ثانية، الخدمة بتحمل…"); return; }
+  const r=await window.__qimmaAddRealLesson(teacherId,title,new Date(when).getTime());
+  if(r&&r.ok){ $("lessonTitle").value=""; $("lessonWhen").value=""; setStatus("الحصة اتضافت، والطلبة اللي بيتابعوك هيجيلهم إشعار قبلها."); }
+  else setStatus((r&&r.msg)||"الحصة ما اتضافتش.");
 };
+window.addEventListener("qimma-real-teachers",()=>{
+  const real=window.__qimmaRealTeachers||[];
+  const realLessons=window.__qimmaRealLessons||[];
+  // المعتمد الحقيقي من Firestore هو مصدر الكروت؛ المحلي للمتابعة بس
+  TDB.teachers=real.map(x=>({id:x.id,name:x.name||"مدرس",subject:x.subject||"",status:"approved",real:true}));
+  TDB.lessons=realLessons.map(x=>({id:x.id,teacherId:x.teacherId,title:x.title||"حصة",
+    when:new Date(x.startsAt).toISOString(),real:true}));
+  TDB.follows=TDB.follows.filter(id=>real.some(x=>x.id===id));
+  saveTeachers(); renderTeachers(); checkLessonReminders();
+  if(typeof renderUpcoming==="function") renderUpcoming();
+});
 // التنبيهات بزرارها لوحدها: الطالب يشغلها ويقفلها من هنا أو من
 // الصفحة الرئيسية، والاختيار محفوظ على الجهاز ومش مربوط بأي ميزة تانية.
 const NOTIF_OFF_KEY="qimmaExpNotifOff";
@@ -1472,7 +1623,7 @@ $("quizClose").onclick=()=>{
   if(!isHost||!currentQuiz){ setStatus("مفيش كويز شغال تقفله."); return; }
   currentQuiz.closed=true;
   const results=quizResultsData();
-  sendAll({type:"quiz-close",results});
+  sendAll({type:"quiz-close",results:Object.assign({},results,{rows:[]})});
   renderQuizResults(results,true);
   setStatus("الكويز اتقفل والنتيجة ظهرت للكل.");
 };
@@ -1491,13 +1642,14 @@ function quizResultsData(){
 function collectQuizAnswer(msg){
   if(!currentQuiz||currentQuiz.closed||msg.quizId!==currentQuiz.id) return;
   if(currentQuiz.answers.has(msg.from)) return; // إجابة واحدة لكل طالب
+  if(!Number.isInteger(msg.pick)||msg.pick<0||msg.pick>=currentQuiz.opts.length) return;
   currentQuiz.answers.set(msg.from,msg.pick);
   const results=quizResultsData();
   renderQuizResults(results,false);
-  sendAll({type:"quiz-results",results});
+  sendAll({type:"quiz-results",results:Object.assign({},results,{rows:[]})});
 }
 function receiveQuiz(msg){
-  myQuiz={id:msg.quizId,q:msg.q,opts:msg.opts||[],answered:false};
+  myQuiz={id:msg.quizId,q:String(msg.q||"").slice(0,300),opts:(Array.isArray(msg.opts)?msg.opts:[]).slice(0,6).map(o=>String(o).slice(0,200)),answered:false};
   const play=$("quizPlay"); play.innerHTML="";
   const h=document.createElement("b"); h.textContent="❓ "+msg.q; play.append(h);
   myQuiz.opts.forEach((opt,i)=>{
@@ -1779,7 +1931,9 @@ if(AUTOTEST){
 "use strict";
 var FB_CONFIG={"apiKey": "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM", "authDomain": "study-thanaweya.firebaseapp.com", "projectId": "study-thanaweya", "storageBucket": "study-thanaweya.firebasestorage.app", "messagingSenderId": "1073653365207", "appId": "1:1073653365207:web:427db3b5a46d7127c6b392"};
 function $(id){return document.getElementById(id)}
-var user=null, db=null, auth=null, teachers=[], photoData="", unsubs=[];
+var user=null, db=null, auth=null, teachers=[], photoData="", unsubs=[], myTeacherDoc=null, authReadyResolve=null;
+window.__qimmaAuthState={ready:false,name:"",uid:""};
+window.__qimmaAuthWait=function(){return new Promise(function(r){if(window.__qimmaAuthState.ready)r();else authReadyResolve=r})};
 function status(t){var el=$("askStatus"); if(el) el.textContent=t||""}
 function errText(e){
   var c=(e&&e.code)||"";
@@ -1812,6 +1966,14 @@ function questionCard(q,canReply){
   }
   if(q.answer){
     var a=document.createElement("div"); a.textContent="💬 رد المدرس: "+q.answer; d.appendChild(a);
+    if(canReply){
+      var ta2=document.createElement("textarea"); ta2.maxLength=2000; ta2.value=q.answer;
+      var eb=document.createElement("button"); eb.type="button"; eb.className="secondary"; eb.textContent="عدّل الرد";
+      eb.onclick=function(){var ans=ta2.value.trim(); if(!ans)return; eb.disabled=true;
+        db.collection("expTeacherQuestions").doc(q.id).update({answer:ans,status:"answered",answeredAt:Date.now()})
+        .then(function(){status("اتعدل الرد ✅")}).catch(function(e){eb.disabled=false;status(errText(e))})};
+      d.appendChild(ta2); d.appendChild(eb);
+    }
   }else if(canReply){
     var ta=document.createElement("textarea"); ta.maxLength=2000; ta.placeholder="ردك…";
     var btn=document.createElement("button"); btn.type="button"; btn.className="primary"; btn.textContent="ابعت الرد";
@@ -1826,6 +1988,14 @@ function questionCard(q,canReply){
     d.appendChild(ta); d.appendChild(btn);
   }else{
     var w=document.createElement("div"); w.className="note"; w.textContent="مستني الرد."; d.appendChild(w);
+  }
+  if(user&&q.studentUid===user.uid){
+    var del=document.createElement("button"); del.type="button"; del.className="off"; del.textContent="امسح سؤالي";
+    del.style.cssText="padding:6px 14px;font-size:14px;margin-top:8px";
+    del.onclick=function(){ if(!confirm("تمسح سؤالك؟"))return; del.disabled=true;
+      db.collection("expTeacherQuestions").doc(q.id).delete()
+      .then(function(){status("اتمسح السؤال.")}).catch(function(e){del.disabled=false;status(errText(e))}) };
+    d.appendChild(del);
   }
   return d;
 }
@@ -1851,7 +2021,22 @@ function watch(){
     });
     if(sel&&keep) sel.value=keep;
     if(!teachers.length) status("مفيش مدرس معتمد.");
+    window.__qimmaRealTeachers=teachers.slice();
+    try{window.dispatchEvent(new Event("qimma-real-teachers"))}catch(e){}
   },function(e){status(errText(e))}));
+  unsubs.push(db.collection("expTeacherLessons").where("startsAt",">",Date.now()-3600000).onSnapshot(function(snap){
+    var lessons=[]; snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;
+      if(typeof d.startsAt==="object"&&d.startsAt&&d.startsAt.toMillis)d.startsAt=d.startsAt.toMillis();
+      lessons.push(d)});
+    window.__qimmaRealLessons=lessons;
+    try{window.dispatchEvent(new Event("qimma-real-teachers"))}catch(e){}
+  },function(){}));
+  unsubs.push(db.collection("expTeachers").doc(user.uid).onSnapshot(function(doc){
+    myTeacherDoc=doc.exists?doc.data():null;
+    var pl=document.getElementById("pendingList");
+    if(pl&&myTeacherDoc&&myTeacherDoc.status==="pending")
+      pl.textContent="طلبك كمدرس مستني موافقة محمد من صفحة الإدارة.";
+  },function(){}));
   unsubs.push(db.collection("expTeacherQuestions").where("studentUid","==",user.uid).onSnapshot(function(snap){
     var items=[]; snap.forEach(function(doc){var q=doc.data()||{};q.id=doc.id;items.push(q)});
     renderList("askList",items,false,"مفيش أسئلة.");
@@ -1865,6 +2050,9 @@ function watch(){
 }
 function syncAuthUI(){
   var name=user?(user.displayName||""):"";
+  window.__qimmaAuthState={ready:true,name:name,uid:user?user.uid:""};
+  if(authReadyResolve){authReadyResolve();authReadyResolve=null}
+  if(typeof syncGoogleName==="function") syncGoogleName();
   document.querySelectorAll(".googleNameBox").forEach(function(el){
     el.textContent=name||"ادخل بجوجل";
   });
@@ -1896,8 +2084,52 @@ function init(){
   try{ firebase.app() }catch(e){ firebase.initializeApp(FB_CONFIG) }
   auth=firebase.auth(); db=firebase.firestore();
   auth.onAuthStateChanged(function(u){user=u;syncAuthUI();watch()});
+  window.__nativeGoogle=function(idToken){
+    var cred=firebase.auth.GoogleAuthProvider.credential(idToken);
+    auth.signInWithCredential(cred).then(function(){status("دخلت بجوجل ✅")})
+      .catch(function(e){status(errText(e))});
+  };
+  window.__nativeGoogleError=function(code){
+    if(code===12501||code===12502)return;
+    status(code===10?"إعداد دخول جوجل للنسخة التجريبية لسه ما كملش (10).":"الدخول بجوجل ما كملش ("+code+").");
+  };
+  window.__qimmaReportMeeting=function(targetName,roomCode){
+    if(!user) return Promise.reject(new Error("signin"));
+    return db.collection("expMeetingReports").add({
+      reporterUid:user.uid,reporterName:(user.displayName||"").slice(0,100),
+      targetName:String(targetName||"طالب").slice(0,100),
+      roomCode:String(roomCode||"").slice(0,12),reason:"manual",status:"new",
+      createdAt:Date.now()});
+  };
+  window.__qimmaFollowTeacher=function(t,on){
+    if(!user||!db) return Promise.resolve(false);
+    var ref=db.collection("expTeacherFollows").doc(t.id);
+    var dev=ref.collection("devices").doc(user.uid);
+    if(on) return ref.set({name:String(t.name||"مدرس").slice(0,100),
+        subject:String(t.subject||"").slice(0,100),updatedAt:Date.now()},{merge:true})
+      .then(function(){return dev.set({uid:user.uid,at:Date.now()})})
+      .then(function(){return true}).catch(function(){return false});
+    return dev.delete().then(function(){return true}).catch(function(){return false});
+  };
+  window.__qimmaAddRealLesson=function(teacherId,title,startsAt){
+    if(!user) return Promise.resolve({ok:false,msg:"ادخل بجوجل الأول."});
+    if(!myTeacherDoc||myTeacherDoc.status!=="approved")
+      return Promise.resolve({ok:false,msg:"إضافة الحصة للمدرس المعتمد بس."});
+    if(teacherId!==user.uid)
+      return Promise.resolve({ok:false,msg:"تقدر تضيف حصتك انت بس، اختار اسمك."});
+    if(!startsAt||startsAt<Date.now()-3600000)
+      return Promise.resolve({ok:false,msg:"اختار معاد جاي للحصة."});
+    return db.collection("expTeacherLessons").add({
+      teacherId:user.uid,teacherName:(myTeacherDoc.name||user.displayName||"مدرس").slice(0,100),
+      subject:(myTeacherDoc.subject||"").slice(0,100),title:String(title).slice(0,100),
+      startsAt:startsAt,createdAt:Date.now()})
+      .then(function(){return {ok:true}})
+      .catch(function(e){return {ok:false,msg:errText(e)}});
+  };
   var signBtn=$("askSignIn");
   if(signBtn) signBtn.onclick=function(){
+    if(window.AndroidMeeting&&AndroidMeeting.googleSignIn){AndroidMeeting.googleSignIn();return}
+    if(window.AndroidBrowser&&AndroidBrowser.googleSignIn){AndroidBrowser.googleSignIn();return}
     var provider=new firebase.auth.GoogleAuthProvider();
     auth.signInWithPopup(provider).catch(function(e){status(errText(e))});
   };
@@ -1922,11 +2154,12 @@ function init(){
     var t=teachers.filter(function(x){return x.id===teacherId})[0];
     var text=($("askText").value||"").trim();
     if(!t){status("اختار مدرس معتمد الأول.");return}
+    if(!user.displayName||user.displayName.length>100){status("اسم حساب جوجل مش ظاهر، ادخل بجوجل تاني.");return}
     if(!text&&!photoData){status("اكتب سؤالك أو ارفع صورة.");return}
     send.disabled=true;
     db.collection("expTeacherQuestions").add({
       studentUid:user.uid,
-      studentName:(user.displayName||"طالب").slice(0,100),
+      studentName:(user.displayName||""),
       teacherId:t.id, teacherUid:t.ownerUid||"",
       teacherName:(t.name||"مدرس").slice(0,100),
       text:text.slice(0,1000), image:photoData||"",
@@ -1942,10 +2175,15 @@ function init(){
   /* تسجيل المدرس بقى حقيقي: طلب في Firestore ومحمد يوافق من الإدارة */
   var reg=$("tRegister");
   if(reg) reg.onclick=function(){
-    var name=($("tName").value||"").trim(), subject=($("tSubject").value||"").trim();
+    var subject=($("tSubject").value||"").trim();
+    var phone=(($("tPhone")&&$("tPhone").value)||"").trim();
     var st=$("tStatus");
-    if(!name||!subject){if(st)st.textContent="اكتب الاسم واختار المادة.";return}
     if(!user){if(st)st.textContent="ادخل بجوجل، وبعدين سجل كمدرس.";return}
+    var name=(user.displayName||"").trim();
+    if($("tName"))$("tName").value=name;
+    if(!name){if(st)st.textContent="اسم حساب جوجل مش ظاهر، ادخل بجوجل تاني.";return}
+    if(!subject){if(st)st.textContent="اختار المادة.";return}
+    if(phone&&!/^[+0-9][0-9\s-]{5,19}$/.test(phone)){if(st)st.textContent="رقم التواصل مش مظبوط.";return}
     reg.disabled=true;
     var ref=db.collection("expTeachers").doc(user.uid);
     ref.get().then(function(doc){
@@ -1954,7 +2192,11 @@ function init(){
         if(st)st.textContent="انت مدرس معتمد خلاص ✅ أسئلة طلبتك هتظهر في «اسأل مدرس».";
         return null;
       }
-      var payload={name:name.slice(0,100),subject:subject.slice(0,100),
+      if(d&&(d.status==="rejected"||d.status==="suspended")){
+        if(st)st.textContent=d.status==="suspended"?"حسابك كمدرس موقوف، كلّم الدعم.":"طلبك اترفض قبل كده، كلّم الدعم لو عاوز تراجع.";
+        return null;
+      }
+      var payload={name:name.slice(0,100),subject:subject.slice(0,100),contactPhone:phone.slice(0,20),
         status:d?(d.status||"pending"):"pending",ownerUid:user.uid,updatedAt:Date.now()};
       if(!d) payload.createdAt=Date.now();
       return ref.set(payload,{merge:true}).then(function(){
@@ -1968,7 +2210,11 @@ function init(){
   window.__qimmaAskReal={refresh:watch,user:function(){return user}};
   if(typeof renderAsk==="function"){ renderAsk=function(){} }
 }
-loadSdk(init);
+/* قبل ما الخدمة تحمل: امنع النموذج المحلي القديم من استقبال سؤال/تسجيل وهمي */
+  var earlySend=$("askSend"); if(earlySend) earlySend.onclick=function(){status("استنى ثانية، الخدمة بتحمل…")};
+  var earlyReg=$("tRegister"); if(earlyReg) earlyReg.onclick=function(){var st=$("tStatus"); if(st)st.textContent="استنى ثانية، الخدمة بتحمل…"};
+  if(typeof renderAsk==="function"){ renderAsk=function(){} }
+  loadSdk(init);
 })();
 </script>
 <!-- QIMMA-ASK-TEACHER-REAL:END -->
@@ -1980,8 +2226,9 @@ loadSdk(init);
    الجهاز. في الكود بصمات SHA-256 بس، مش الأكواد نفسها. الإلغاء:
    لو قواعد Firestore منشورة، التطبيق بيبص على expTesters/{hash}
    ولو active=false يقفل حتى لو الكود مدمج. لو القواعد مش منشورة
-   أو مفيش نت، بيرجع للبصمات المدمجة. ده قفل استخدام عادي، مش
-   حماية ضد حد بيعدّل الكود نفسه. */
+   أو مفيش نت، البوابة بتفضل مقفولة (fail-closed): بصمة محفوظة
+   على الجهاز لوحدها ما تفتحش. ده قفل استخدام عادي، مش حماية
+   ضد حد بيعدّل الكود نفسه. */
 (function(){
   "use strict";
   var BUILTIN = [];
@@ -1990,7 +2237,7 @@ loadSdk(init);
   var API_KEY = "AIzaSyAgaPO5wKAy-w_hvjNkvLgfr4-cB3usKjM";
   var STORE_KEY = "qimmaExpTester";
   var CARD_IDS = ["expDataSaverCard","expCatchupCard","expDayCard","expMockCard",
-    "expFocusCard","expMeetingCard","expStudentCard","expToolsCard"];
+    "expFocusCard","expMeetingCard","expStudentCard","expToolsCard","studentClimb"];
   var unlocked = false;
   var origTeValid = (typeof window.teValid === "function") ? window.teValid : null;
   var origDataSaverOn = (typeof window.expDataSaverOn === "function") ? window.expDataSaverOn : null;
@@ -2191,23 +2438,27 @@ loadSdk(init);
   buildUI();
   var s = stored();
   if(s && REMOVED.indexOf(s.hash)!==-1){ clearStored(); s=null; }
+  /* مقفول لحد ما السيرفر يؤكد: بصمة مزروعة في الجهاز أو مفيش نت
+     (unknown) ما تفتحش التجريبي. */
+  setUnlocked(false);
   if(s){
-    /* فتح فوري من الجهاز، وبعدين تحقق إلغاء من Firestore في الخلفية */
-    setUnlocked(true);
+    var m0 = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
+    if(m0) m0.textContent = "بنأكد الكود…";
     remoteState(s.hash).then(function(rs){
-      if(rs.state === "stopped")
-        lockDevice("الكود موقوف.");
-      else if(rs.state === "missing" && s.src === "firestore")
-        lockDevice("الكود موقوف.");
-      else if(rs.state === "active"){
+      if(rs.state === "active"){
         checkDevice(s.hash, rs).then(function(cd){
-          if(cd === "other") lockDevice("الكود مربوط بجهاز تاني.");
-          else if(cd === "ok" && s.src !== "firestore") save(s.hash, "firestore");
+          if(cd === "ok"){ save(s.hash, "firestore"); setUnlocked(true); }
+          else if(cd === "other") lockDevice("الكود مربوط بجهاز تاني.");
+          else lockDevice("جرّب تاني وانت متصل بالنت.");
         });
+      } else if(rs.state === "stopped" || rs.state === "missing"){
+        lockDevice("الكود موقوف.");
+      } else {
+        /* unknown: يفضل مقفول، والبصمة تفضل عشان إعادة المحاولة */
+        var m = $("qimmaExpLockMsg2") || $("qimmaExpLockMsg");
+        if(m) m.textContent = "مش قادرين نأكد الكود دلوقتي. اتصل بالنت وافتح تاني، أو اكتب الكود.";
       }
     });
-  } else {
-    setUnlocked(false);
   }
 
   /* للاختبار الآلي بس (من غير أي كود حقيقي) */
@@ -2218,11 +2469,16 @@ loadSdk(init);
     recheck: function(){
       var cur = stored(); if(!cur) return Promise.resolve("locked");
       return remoteState(cur.hash).then(function(rs){
-        if(rs.state === "stopped" || (rs.state === "missing" && cur.src === "firestore")){
-          lockDevice("الكود موقوف.");
-          return "locked";
+        if(rs.state === "active"){
+          return checkDevice(cur.hash, rs).then(function(cd){
+            if(cd === "ok"){ setUnlocked(true); return "unlocked"; }
+            lockDevice(cd === "other" ? "الكود مربوط بجهاز تاني." : "جرّب تاني وانت متصل بالنت.");
+            return "locked";
+          });
         }
-        return unlocked ? "unlocked" : "locked";
+        if(rs.state === "stopped" || rs.state === "missing") lockDevice("الكود موقوف.");
+        else setUnlocked(false);
+        return "locked";
       });
     }
   };
@@ -2269,6 +2525,15 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 var user=null,db=null,auth=null,myTeacher=null,unsubs=[];
 var homework=[],quizzes=[],files=[],mySubs=[],teacherSubs=[],drafts={};
 var hwTab="todo",openItem=null;
+var preserved={}; var photoByItem={}, orderByItem={};
+function preserveInputs(){
+  document.querySelectorAll("[data-preserve]").forEach(function(el){preserved[el.getAttribute("data-preserve")]=el.value});
+  document.querySelectorAll("input[type=radio]:checked").forEach(function(el){preserved["radio:"+el.name]=el.value});
+}
+function restoreInputs(){
+  document.querySelectorAll("[data-preserve]").forEach(function(el){var k=el.getAttribute("data-preserve");if(preserved[k]!=null)el.value=preserved[k]});
+  document.querySelectorAll("input[type=radio]").forEach(function(el){if(preserved["radio:"+el.name]===el.value)el.checked=true});
+}
 var COLORS=["linear-gradient(135deg,#8b5cf6,#6d28d9)","linear-gradient(135deg,#fb923c,#ea580c)","linear-gradient(135deg,#34d399,#059669)","linear-gradient(135deg,#38bdf8,#2563eb)","linear-gradient(135deg,#f472b6,#db2777)"];
 function errText(e){var c=(e&&e.code)||"";
   if(c.indexOf("permission-denied")>-1)return "القواعد لسه ما اتنشرتش.";
@@ -2456,13 +2721,15 @@ function publishHomework(){
     image:"",fileName:"",fileData:"",questions:[],dueAt:due,createdAt:Date.now()});
   function save(answers){
     var ref=db.collection("expHomework").doc();
-    ref.set(base).then(function(){
-      if(answers)return db.collection("expItemAnswers").doc(ref.id).set(
-        {teacherUid:user.uid,answers:answers,createdAt:Date.now()});
-    }).then(function(){
+    var btn=$("hwRealAdd"); if(btn)btn.disabled=true;
+    var batch=db.batch(); batch.set(ref,base);
+    if(answers)batch.set(db.collection("expItemAnswers").doc(ref.id),
+      {teacherUid:user.uid,answers:answers,createdAt:Date.now()});
+    batch.commit().then(function(){
       setStatus("hwRealStatus","الواجب اتنشر لطلبتك ✅");
       $("hwRealTitle").value=$("hwRealDetails").value=$("hwRealDue").value="";
-    }).catch(function(e){setStatus("hwRealStatus",errText(e))});
+    }).catch(function(e){setStatus("hwRealStatus",errText(e))})
+    .then(function(){if(btn)btn.disabled=false});
   }
   if(kind==="interactive"){
     var built=hwBuilder.readQuestions();
@@ -2492,9 +2759,11 @@ function publishQuiz(){
   var built=quizBuilder.readQuestions();
   if(!built){setStatus("quizRealStatus","كمّل كل سؤال واختياراته الأربعة.");return}
   var ref=db.collection("expQuizzes").doc();
-  ref.set(Object.assign(teacherFields(),{title:title,questions:built.questions,createdAt:Date.now()}))
-  .then(function(){return db.collection("expItemAnswers").doc(ref.id).set(
-    {teacherUid:user.uid,answers:built.answers,createdAt:Date.now()})})
+  var batch=db.batch();
+  batch.set(ref,Object.assign(teacherFields(),{title:title,questions:built.questions,createdAt:Date.now()}));
+  batch.set(db.collection("expItemAnswers").doc(ref.id),
+    {teacherUid:user.uid,answers:built.answers,createdAt:Date.now()});
+  batch.commit()
   .then(function(){setStatus("quizRealStatus","الكويز اتنشر لطلبتك ✅");$("quizRealTitle").value=""})
   .catch(function(e){setStatus("quizRealStatus",errText(e))});
 }
@@ -2534,15 +2803,33 @@ function itemRow(item,kind,idx){
   if(sub){
     row.appendChild(el("div","hw1-done",sub.status==="graded"?"✓ اتصحّح":"✓ اتسلّم"));
   }else{
-    var b=el("button","hw1-send",kind==="quiz"?"ابدأ الكويز":(item.kind==="interactive"?"حل الأسئلة":"سلّم صورة"));
+    var b=el("button","hw1-send",kind==="quiz"?"ابدأ الكويز":(item.kind==="interactive"?"حل الأسئلة":"سلّم الواجب"));
     b.type="button";
     b.onclick=function(){openItem=openItem===item.id?null:item.id;renderAll()};
     row.appendChild(b);
   }
   var wrap=el("div");wrap.appendChild(row);
   if(openItem===item.id&&!sub)wrap.appendChild(submitBox(item,kind));
-  if(sub&&sub.status==="graded"&&sub.feedback){
-    var fb=el("div","hw1-detail","ملاحظة المدرس: "+sub.feedback);wrap.appendChild(fb);
+  if(sub){
+    var sd=el("div","hw1-detail");
+    sd.appendChild(el("b",null,sub.status==="graded"?"تسليمك ودرجتك":"تسليمك — مستني تصحيح المدرس"));
+    if(sub.text)sd.appendChild(el("div","tw-note",sub.text));
+    if(sub.image){var sim=el("img");sim.src=sub.image;sim.style.maxWidth="100%";sim.style.borderRadius="14px";sd.appendChild(sim)}
+    if(sub.answers&&sub.answers.length)sd.appendChild(el("div","tw-note","إجاباتك: "+sub.answers.map(function(a){return "أبجد".charAt(a)}).join("، ")));
+    if(sub.status==="graded")sd.appendChild(el("div","tw-grade","الدرجة: "+sub.grade+(sub.feedback?" — "+sub.feedback:"")));
+    wrap.appendChild(sd);
+  }
+  if(isTeacher()&&item.teacherUid===user.uid){
+    var delItem=el("button","off","امسح "+(kind==="quiz"?"الكويز":"الواجب"));delItem.type="button";
+    delItem.style.cssText="padding:6px 14px;font-size:14px;margin:0 0 14px";
+    delItem.onclick=function(){
+      if(!confirm("تمسحه؟ التسليمات اللي وصلت هتفضل عندك."))return;
+      delItem.disabled=true;
+      db.collection(kind==="quiz"?"expQuizzes":"expHomework").doc(item.id).delete()
+      .then(function(){return db.collection("expItemAnswers").doc(item.id).delete().catch(function(){})})
+      .catch(function(e){delItem.disabled=false;alert(errText(e))});
+    };
+    wrap.appendChild(delItem);
   }
   return wrap;
 }
@@ -2557,8 +2844,12 @@ function submitBox(item,kind){
     item.questions.forEach(function(q,qi){
       var qd=el("div","hw1-q");
       qd.appendChild(el("b",null,(qi+1)+". "+q.q));
-      var order=q.choices.map(function(c,i){return i});
-      for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+      var order=orderByItem[item.id+"|"+qi];
+      if(!order||order.length!==q.choices.length){
+        order=q.choices.map(function(c,i){return i});
+        for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+      }
+      orderByItem[item.id+"|"+qi]=order;
       order.forEach(function(ci,pos){
         var lab=el("label");
         var r=el("input");r.type="radio";r.name="tw-"+item.id+"-"+qi;r.value=ci;
@@ -2569,22 +2860,35 @@ function submitBox(item,kind){
       box.appendChild(qd);
     });
   }else{
-    textEl=el("textarea");textEl.maxLength=3000;textEl.placeholder="اكتب حلك هنا…";box.appendChild(textEl);
+    textEl=el("textarea");textEl.maxLength=3000;textEl.placeholder="اكتب حلك هنا…";textEl.setAttribute("data-preserve","subtext:"+item.id);box.appendChild(textEl);
+    box.appendChild(el("div","tw-note","لو المدرس طلب تصحيح ذكاء، عنوان الواجب وحلّك المكتوب هيتبعتوا لخدمة ذكاء خارجية."));
     var lab=el("label",null,"أو صورة الحل");box.appendChild(lab);
     photoEl=el("input");photoEl.type="file";photoEl.accept="image/*";box.appendChild(photoEl);
+    var photoNote=el("div","tw-note",photoByItem[item.id]?"صورة الحل جاهزة ✅":"");
+    box.appendChild(photoNote);
+    photoEl.onchange=function(){
+      var f=photoEl.files&&photoEl.files[0]; if(!f)return;
+      photoNote.textContent="بنجهز الصورة…";
+      compressImage(f,function(data){
+        if(!data){photoNote.textContent="الصورة كبيرة أو مش مقروءة، جرّب صورة أصغر.";return}
+        photoByItem[item.id]=data; photoNote.textContent="صورة الحل جاهزة ✅";
+      });
+    };
   }
   var btn=el("button","primary","سلّم");btn.type="button";
   btn.onclick=function(){
     if(!user){setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","ادخل بجوجل.");return}
+    if(!user.displayName||user.displayName.length>100){setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","اسم حساب جوجل مش ظاهر، ادخل بجوجل تاني.");return}
+    if(item.dueAt&&Date.now()>item.dueAt){setStatus("hwRealStatus","آخر معاد للتسليم عدى.");return}
     var payload={kind:kind,itemId:item.id,itemTitle:item.title.slice(0,100),
       teacherUid:item.teacherUid,teacherId:item.teacherId||item.teacherUid,
-      studentUid:user.uid,studentName:(user.displayName||"طالب").slice(0,100),
+      studentUid:user.uid,studentName:(user.displayName||""),
       text:"",image:"",answers:[],status:"waiting",grade:"",feedback:"",
       createdAt:Date.now(),gradedAt:0};
     function send(){
       btn.disabled=true;
       db.collection("expTeacherSubmissions").doc(item.id+"_"+user.uid).set(payload)
-      .then(function(){openItem=null;
+      .then(function(){openItem=null;delete photoByItem[item.id];
         setStatus(kind==="quiz"?"quizRealStatus":"hwRealStatus","اتسلّم ✅ درجتك هتظهر بعد مراجعة المدرس.");
         renderAll();})
       .catch(function(e){btn.disabled=false;
@@ -2601,10 +2905,11 @@ function submitBox(item,kind){
     }
     payload.text=textEl.value.trim();
     var f=photoEl.files&&photoEl.files[0];
-    if(!payload.text&&!f){setStatus("hwRealStatus","اكتب حلك أو ارفع صورة الحل.");return}
+    if(!payload.text&&!f&&!photoByItem[item.id]){setStatus("hwRealStatus","اكتب حلك أو ارفع صورة الحل.");return}
+    if(photoByItem[item.id]){payload.image=photoByItem[item.id];send();return}
     if(f)compressImage(f,function(data){
       if(!data){setStatus("hwRealStatus","الصورة كبيرة أو مش مقروءة.");return}
-      payload.image=data;send();});
+      photoByItem[item.id]=data; payload.image=data;send();});
     else send();
   };
   box.appendChild(btn);
@@ -2650,6 +2955,14 @@ function renderFilesReal(){
     else{a.target="_blank";a.rel="noopener noreferrer"}
     row.appendChild(a);
     list.appendChild(row);
+    if(isTeacher()&&f.teacherUid===user.uid){
+      var delF=el("button","off","امسح الملف");delF.type="button";
+      delF.style.cssText="padding:6px 14px;font-size:14px;margin:0 0 14px";
+      delF.onclick=function(){if(!confirm("تمسح الملف؟"))return;delF.disabled=true;
+        db.collection("expTeacherFiles").doc(f.id).delete()
+        .catch(function(e){delF.disabled=false;alert(errText(e))})};
+      list.appendChild(delF);
+    }
   });
   syncAddBoxes();
 }
@@ -2675,17 +2988,26 @@ function renderTeacherInbox(boxId,kind){
       d.appendChild(el("div","tw-note","إجاباته: "+s.answers.map(function(a){return "أبجد".charAt(a)}).join("، ")));
     if(s.status==="graded"){
       d.appendChild(el("div","tw-grade","الدرجة: "+s.grade+(s.feedback?" — "+s.feedback:"")));
+      var rg=el("input");rg.type="text";rg.maxLength=30;rg.value=s.grade||"";rg.setAttribute("data-preserve","regrade:"+s.id);d.appendChild(rg);
+      var rfb=el("textarea");rfb.maxLength=1000;rfb.value=s.feedback||"";rfb.setAttribute("data-preserve","refb:"+s.id);d.appendChild(rfb);
+      var rb=el("button","secondary","عدّل الدرجة وابعتها");rb.type="button";
+      rb.onclick=function(){if(!rg.value.trim()){alert("اكتب الدرجة الأول.");return}rb.disabled=true;
+        db.collection("expTeacherSubmissions").doc(s.id).update({grade:rg.value.trim(),feedback:rfb.value.trim(),status:"graded",gradedAt:Date.now()})
+        .catch(function(e){rb.disabled=false;alert(errText(e))})};
+      d.appendChild(rb);
       box.appendChild(d);return;
     }
     var draft=drafts[s.id];
     if(draft)d.appendChild(el("div","tw-status","مسودة تصحيح الذكاء — راجعها وعدّلها قبل الاعتماد:"));
-    var grade=el("input");grade.type="text";grade.maxLength=30;grade.placeholder="الدرجة (مثال: ٨ من ١٠)";
+    var grade=el("input");grade.type="text";grade.maxLength=30;grade.placeholder="الدرجة (مثال: ٨ من ١٠)";grade.setAttribute("data-preserve","grade:"+s.id);
     grade.value=draft?draft.grade:"";d.appendChild(grade);
-    var fb=el("textarea");fb.maxLength=1000;fb.placeholder="ملاحظة للطالب (اختياري)";
+    var fb=el("textarea");fb.maxLength=1000;fb.placeholder="ملاحظة للطالب (اختياري)";fb.setAttribute("data-preserve","fb:"+s.id);
     fb.value=draft?draft.feedback:"";d.appendChild(fb);
     var aiBtn=el("button","secondary","صحّح بالذكاء");aiBtn.type="button";
     aiBtn.onclick=function(){aiGrade(s,aiBtn)};
     d.appendChild(aiBtn);
+    if(s.text&&!(s.answers&&s.answers.length))
+      d.appendChild(el("div","tw-note","تصحيح الذكاء للنص بيبعت عنوان الواجب وحل الطالب لخدمة خارجية (Pollinations)، وبيتحفظ مسودة عندك بس."));
     var okBtn=el("button","primary","اعتمد الدرجة وابعتها للطالب");okBtn.type="button";
     okBtn.onclick=function(){
       if(!grade.value.trim()){alert("اكتب الدرجة الأول.");return}
@@ -2723,6 +3045,7 @@ function aiGrade(s,btn){
     return;
   }
   if(!s.text){fail("التسليم صورة بس، الذكاء ما يقدرش يقراها هنا. صحّحها بنفسك.");return}
+  if(!confirm("هيتبعت عنوان الواجب وحل الطالب لخدمة ذكاء خارجية (Pollinations) عشان يتصحح. أكمل؟")){done();return}
   fetch("https://text.pollinations.ai/openai",{method:"POST",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({model:"openai-fast",temperature:0.2,max_tokens:500,messages:[
@@ -2739,13 +3062,13 @@ function aiGrade(s,btn){
 }
 
 /* ---------- ربط Firestore ---------- */
-function renderAll(){renderHomeworkReal();renderQuizReal();renderFilesReal()}
+function renderAll(){preserveInputs();renderHomeworkReal();renderQuizReal();renderFilesReal();restoreInputs()}
 function clearSubs(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
 function watch(){
   clearSubs();
   if(!user||!db){renderAll();return}
   function coll(name,cb){
-    unsubs.push(db.collection(name).onSnapshot(function(snap){
+    unsubs.push(db.collection(name).orderBy("createdAt","desc").limit(50).onSnapshot(function(snap){
       var items=[];snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;items.push(d)});
       items.sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});cb(items);renderAll();
     },function(e){setStatus("hwRealStatus",errText(e))}));
